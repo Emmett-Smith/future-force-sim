@@ -1,0 +1,83 @@
+# Cycle 2 scoring configuration (analytics-owned).
+#
+# Top-level criterion weights are NOT configurable: they are fixed to the published Cycle 2
+# weights in sim/core/contracts.py::CYCLE2_WEIGHTS. Everything below is a documented, tunable
+# choice of OUR scoring model (the judges' sub-metrics are unpublished), so every value here is
+# notional: true with a rationale. Sub-metric weights inside each criterion must sum to 1.
+#
+# Reference values ("refs") are normalisation anchors. scenario.scoring_refs (scenario YAML)
+# overrides any key of the same name, so the team can retune from the Scenario Package without
+# touching code.
+
+provenance:
+  notional: true
+  rationale: "Sub-metric weights and anchors are the team's model of how a representative-parameter sim scores each published criterion"
+
+criteria:
+  mission_accomplishment:
+    submetrics:
+      objective_control: 0.35     # weighted time-average Blue control of objectives (objective weights from scenario)
+      red_penetration: 0.20       # 1 - furthest Red penetration fraction toward Camp Oland
+      end_state: 0.20             # Camp held (0.6) + Port held (0.4) at end of run
+      friendly_access: 0.15       # 0.5 LOC open fraction + 0.5 port throughput fraction
+      red_culmination: 0.10       # Red culminated before crossing PL DELTA (timeliness)
+  human_risk_survivability:
+    submetrics:
+      personnel_casualties: 0.50  # weighted heaviest per the guide ("Blue personnel casualties weighted heavily")
+      crewed_platform_losses: 0.20
+      uncrewed_loss_share: 0.15   # share of platform losses that were uncrewed (1.0 if no losses)
+      combat_power_retained: 0.15
+  resource_efficiency:
+    submetrics:
+      force_cost: 0.50            # force cost vs budget cap
+      loss_and_expenditure: 0.50  # (loss cost + munitions cost) vs loss_cost_ref_frac x force cost
+  speed_responsiveness:
+    submetrics:
+      sensor_to_shooter: 0.45     # median detection -> first engagement latency
+      time_to_defense: 0.35       # time until >= 80% of defend-mission power is in position
+      decision_latency: 0.20      # median decision-point trigger -> effect start
+  resilience:
+    submetrics:                   # RUN-LEVEL PROXY; design-level blend in stats.py (see design_level)
+      comms_uptime: 0.40
+      kill_chain_completion: 0.35
+      c2_node_survival: 0.25
+  force_efficiency_scalability:
+    submetrics:                   # RUN-LEVEL PROXY; design-level blend in stats.py (see design_level)
+      mission_per_cost: 0.50
+      red_destroyed_per_cost: 0.50
+
+refs:
+  # --- defaults; scenario.scoring_refs overrides any of these ---
+  personnel_cas_ref: 150          # Blue casualties at which the casualty sub-score reaches 0
+  crewed_loss_ref: 20             # crewed platforms lost at which the sub-score reaches 0
+  s2s_good_s: 60                  # sensor-to-shooter latency scored 1.0 at or below
+  s2s_bad_s: 900                  # ... and 0.0 at or above
+  defense_good_s: 7200            # time to establish defense scored 1.0 at or below
+  defense_bad_s: 21600            # ... and 0.0 at or above
+  loss_cost_ref_frac: 0.5         # (losses + expenditure) / force cost scored 0 at or above this
+  # --- analytics-only anchors (notional; rationale in docs/model_notes/analytics.md) ---
+  budget_cap_usd: 1500000000      # fallback when scenario.blue_constraints has no budget_cap_usd
+  force_cost_good_frac: 0.30      # force cost <= 30% of budget cap scores 1.0
+  force_cost_bad_frac: 1.00       # force cost >= budget cap scores 0.0 (over budget is also flagged)
+  decision_good_s: 120            # decision latency scored 1.0 at or below
+  decision_bad_s: 1800            # ... and 0.0 at or above
+  c2_nodes_ref: 3                 # C2 node count assumed when no design is supplied
+  cost_eff_ref: 2.0               # mission score (0..1) per budget fraction that scores 1.0 (=full mission at 50% of cap)
+  attr_eff_ref: 1.5               # Red combat power destroyed (0..1) per budget fraction that scores 1.0
+  camp_end_weight: 0.6            # end-state weight of holding Camp Oland
+  port_end_weight: 0.4            # end-state weight of holding the Port
+  culm_none_no_cross: 0.5         # Red never culminated but never crossed PL DELTA (contained, not broken)
+  culm_after_cross_max: 0.5       # Red culminated after crossing PL DELTA: up to 0.5, decaying with delay
+  neutral: 0.5                    # score used when a sub-metric cannot be measured (no data)
+  defense_none_score: 0.0         # time_to_defense is None (never established) -> this score
+  min_cost_frac: 0.05             # floor on the normalised cost in per-cost ratios (avoid divide-by-zero)
+
+phase_line_limit: PL_DELTA        # Red crossing this line with >= 1 maneuver company = failure (PLAN §6)
+
+design_level:
+  # Final design-level criteria (computed by stats.py from paired excursion runs):
+  #   resilience  = run_proxy_weight * run proxy + (1 - run_proxy_weight) * degraded/nominal mission ratio
+  #   scalability = run_proxy_weight * run proxy + (1 - run_proxy_weight) * scaling score
+  run_proxy_weight: 0.5
+  scaling_down_weight: 0.6        # scaling score = 0.6 * retained-at-0.75 + 0.4 * headroom-closed-at-1.25
+  scaling_up_weight: 0.4

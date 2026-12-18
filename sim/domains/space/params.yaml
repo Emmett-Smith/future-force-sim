@@ -1,0 +1,108 @@
+# Space-domain model constants (owner: space-domain). Loaded by sim/domains/space/common.py.
+#
+# PROVENANCE (PROMPT §1.1): every numeric value is either cited (`source:` id in data/sources.yaml)
+# or `notional: true` with a one-line `rationale`. None of these is a sensitivity parameter; the
+# two global space knobs are ModelParams.space_isr_revisit_h (A-SP-01) and
+# ModelParams.satcom_availability (A-SP-02). The alternative-PNT effect size is
+# ModelParams.gnss_alt_pnt_mitigation (A-EW-08, shared with cyber-ew). Any value below can be
+# promoted to ModelParams later without code changes: common.space_param() looks for a
+# ModelParams field named `space_<group>_<key>` first.
+#
+# Format: <key>: {value: <number | [lo, hi]>, notional: true, rationale: "..."}  (numbers)
+#         <key>: <list / bool>                                                    (switches)
+space:
+  isr:
+    pass_duration_min:
+      {value: 8, notional: true,
+       rationale: "A LEO imaging satellite is in view of a ~50 km area for minutes; window only drives the replay zone"}
+    phase_jitter_frac:
+      {value: 0.1, notional: true,
+       rationale: "Pass times vary around the mean revisit (orbit geometry, tasking queue); +/-10 % of the revisit"}
+    service_revisit_mult:
+      {value: 1.0, notional: true,
+       rationale: "Purchased tasking adds a second pass stream at the baseline revisit, so the combined revisit halves"}
+    red_revisit_mult:
+      {value: 2.0, notional: true,
+       rationale: "Adversary space ISR assumed coarser than Blue national + commercial access (half the pass rate)"}
+    min_formation_platforms:
+      {value: 4, notional: true,
+       rationale: "Platoon-size vehicle groups and larger are visible as formations in medium-resolution imagery"}
+    pd_eo:
+      {value: 0.7, notional: true,
+       rationale: "Probability one cloud-free daylight EO image reveals an eligible formation in open terrain"}
+    pd_sar:
+      {value: 0.6, notional: true,
+       rationale: "SAR images through cloud and at night but vehicle recognition is harder than in optical imagery"}
+    quality_eo:
+      {value: 0.55, notional: true,
+       rationale: "Space reports are coarse, delayed cues (location quality 0.4-0.6); EO classifies slightly better"}
+    quality_sar:
+      {value: 0.5, notional: true,
+       rationale: "Space reports are coarse, delayed cues (location quality 0.4-0.6)"}
+    loc_error_m:
+      {value: 250, notional: true,
+       rationale: "Reported formation centre error (formation extent + geolocation), 1-sigma per axis"}
+    prepared_pd_reduction:
+      {value: 0.5, notional: true,
+       rationale: "Camouflaged, dug-in units are about half as detectable from orbit when fully prepared"}
+    eo_min_ceiling_m:
+      {value: 1000, notional: true,
+       rationale: "Cloud base below ~1 km is taken as extensive low overcast that blocks optical imaging from orbit"}
+    latency_baseline_min:
+      {value: [30, 60], notional: true,
+       rationale: "Untasked national/commercial imagery: downlink, exploitation and dissemination take tens of minutes"}
+    latency_service_min:
+      {value: [15, 30], notional: true,
+       rationale: "Priority commercial tasking with analytics support shortens image-to-report time (order of 15-30 min)"}
+    latency_red_min:
+      {value: [45, 90], notional: true,
+       rationale: "Adversary space ISR dissemination to tactical units assumed slower than Blue's"}
+    # switches (non-numeric)
+    modes_blue_baseline: [eo]        # baseline access = optical only
+    modes_blue_service: [sar]        # purchased service adds SAR (all-weather / night)
+    modes_red: [eo, sar]             # alternating optical / radar passes
+    detect_sea_surface: true         # ships and boats on open water are imaged as well
+    blue_delivery_needs_satcom: true # Blue imagery reports reach the CP by reach-back SATCOM
+
+  pnt:
+    natural_event_rate_per_day:
+      {value: 0.3, notional: true,
+       rationale: "Occasional wide-area GNSS accuracy degradation (space weather / ionospheric scintillation at ~57N, segment anomalies)"}
+    natural_duration_min:
+      {value: [30, 90], notional: true,
+       rationale: "Degradation episodes of tens of minutes to ~1.5 h"}
+    natural_intensity:
+      {value: [0.2, 0.4], notional: true,
+       rationale: "Natural degradation reduces accuracy but rarely denies service"}
+    coa_ew_threshold:
+      {value: 0.7, notional: true,
+       rationale: "Only an EW-heavy Red effort (effective ew_intensity >= 0.7) adds wide-area counter-PNT"}
+    coa_max_intensity:
+      {value: 0.6, notional: true,
+       rationale: "Wide-area counter-PNT degrades but does not fully deny GNSS across the whole AO"}
+    coa_duration_after_h_hour_h:
+      {value: 6, notional: true,
+       rationale: "Wide-area counter-PNT sustained from preparatory fires through the first hours of the attack"}
+
+  satcom:
+    mean_outage_min:
+      {value: 30, notional: true,
+       rationale: "Legacy SATCOM outages (link fades, congestion, interference) last tens of minutes"}
+    pleo_unavailability_mult:
+      {value: 0.3, notional: true,
+       rationale: "Many satellites in view and several ground gateways cut unavailability to ~30 % of legacy"}
+    pleo_mean_outage_min:
+      {value: 10, notional: true,
+       rationale: "Proliferated constellations recover by handing over to another satellite within minutes"}
+    jam_sensitivity:
+      {value: 0.5, notional: true,
+       rationale: "Availability loss at comms-jamming intensity 1.0 at the CP for legacy wide-beam terminals"}
+    pleo_jam_sensitivity:
+      {value: 0.15, notional: true,
+       rationale: "LEO narrow spot beams and many links make terminals harder to jam"}
+    latency_s:
+      {value: 0.6, notional: true,
+       rationale: "GEO path ~0.24 s ground-satellite-ground (35,786 km altitude at light speed) plus access and queueing"}
+    pleo_latency_s:
+      {value: 0.06, notional: true,
+       rationale: "LEO path at ~550 km altitude is a few ms each way plus network routing"}

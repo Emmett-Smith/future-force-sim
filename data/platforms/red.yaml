@@ -1,0 +1,687 @@
+# RED platform catalog (owner: red-ai). Generic THREAT CLASSES for every platform id used in
+# scenario/red_oob_notional.yaml. Names reference well-known public equipment families only as a
+# class label ("BMP-class") so a reader knows roughly what is being abstracted; values are NOT
+# taken from any specific equipment data sheet.
+#
+# PROVENANCE: every numeric value in this file is NOTIONAL (block-level provenance.default with a
+# rationale) unless a per-field `provenance.fields` entry cites a `verified: true` source id from
+# data/sources.yaml. Representative-abstraction level only (PROMPT §1.3): ranges, rates, Pd/Pk
+# tables and effect radii, no munition engineering.
+#
+# Conventions (shared with the Blue catalogs, see docs/model_notes/red.md §Catalog):
+#  * speed_road_kph / speed_xc_kph: ground = road / cross-country march speed; air & sea = cruise
+#    speed (both fields equal).
+#  * sensors.pd = per-look detection probability vs. a medium-signature target at short range in
+#    clear conditions; sensors.range_m = nominal maximum range vs. that target.
+#  * weapons.shots_per_hour = sustained aimed engagements (direct/ATGM/SAM) or rounds (indirect)
+#    per platform per hour; ammo = rounds carried per platform (0 = unlimited for abstraction).
+#  * weapons.pk = single-shot kill probability per target class (for INDIRECT: probability that a
+#    platform inside lethal_radius_m of a round's aim point is killed).
+#  * signature: detectability multiplier, 1.0 = medium ground vehicle.
+#  * combat_value: relative ground combat power per platform used for objective control and
+#    break-points. SCALE (shared with Blue): IFV = 1.0, MBT = 1.6, recon vehicle ~0.5,
+#    dismounted squad/ATGM team ~0.4-0.6, fires/AD/C2/support vehicles 0.1-0.3 (they contribute
+#    little to holding or seizing ground), aircraft/UAS/ships/cyber = 0 (not counted in ground
+#    combat power; their effect is through weapons).
+catalog:
+  owner: red-ai
+  side: red
+  notional: true
+  combat_value_scale: "IFV=1.0, MBT=1.6, recon veh~0.5, dismounted team~0.4-0.6, support veh 0.1-0.3, air/sea/cyber=0"
+  notes: >
+    Generic threat classes for a notional reinforced mechanized battalion and its enablers.
+    All values notional pending verified open sources (e.g. a publicly released threat equipment
+    guide); when data/sources.yaml lists a verified source, add per-field provenance overrides.
+
+platforms:
+  # ------------------------------------------------------------------ command & recon
+  - id: red_hq_vehicle
+    name: "Command vehicle (tracked/wheeled command-post class)"
+    side: red
+    description: "Battalion command post vehicle with long-range radios and a staff; lightly armed."
+    domain: land
+    category: c2
+    target_class: light_armor
+    mobility_class: wheeled
+    crewed: true
+    crew: 4
+    dismounts: 4
+    speed_road_kph: 70
+    speed_xc_kph: 30
+    signature: 1.3
+    combat_value: 0.2
+    unit_cost_usd: 1500000
+    sensors:
+      - {kind: visual, range_m: 3000, pd: 0.5, scan_interval_s: 60, detects: [land]}
+    weapons:
+      - id: hq_mg
+        kind: direct_fire
+        range_m: 1000
+        shots_per_hour: 30
+        pk: {personnel: 0.08, soft_vehicle: 0.04, light_armor: 0.0}
+    comms_range_m: 30000
+    mesh_relay: true
+    reliability_mtbf_h: 150
+    tags: [hq, emitter]
+    provenance:
+      default: {notional: true, rationale: "Generic battalion CP vehicle; values chosen to be plausible for a wheeled command vehicle, no verified source"}
+
+  - id: red_recon_vehicle
+    name: "Reconnaissance vehicle (BRDM/BRM-class)"
+    side: red
+    description: "Armoured reconnaissance vehicle with day/thermal optics and a battlefield surveillance radar."
+    domain: land
+    category: recon
+    target_class: light_armor
+    mobility_class: wheeled
+    crewed: true
+    crew: 3
+    dismounts: 2
+    speed_road_kph: 85
+    speed_xc_kph: 40
+    signature: 0.8
+    combat_value: 0.5
+    unit_cost_usd: 1000000
+    sensors:
+      - {kind: eo_ir, range_m: 6000, pd: 0.7, scan_interval_s: 30, detects: [land]}
+      - {kind: gmti_radar, range_m: 10000, pd: 0.5, scan_interval_s: 60, detects: [land]}
+    weapons:
+      - id: recon_cannon
+        kind: direct_fire
+        range_m: 2000
+        shots_per_hour: 20
+        ammo: 200
+        pk: {personnel: 0.2, soft_vehicle: 0.35, light_armor: 0.12, heavy_armor: 0.01, structure: 0.08, air_rotary: 0.05}
+    comms_range_m: 20000
+    reliability_mtbf_h: 120
+    tags: [recon]
+    provenance:
+      default: {notional: true, rationale: "Generic armoured recon class; ranges/Pk representative of a light autocannon vehicle with thermal optics, no verified source"}
+
+  # ------------------------------------------------------------------ maneuver
+  - id: red_ifv
+    name: "Tracked IFV (BMP-class)"
+    side: red
+    description: "Infantry fighting vehicle with autocannon and ATGM carrying a dismounted infantry squad (squad weapons folded into the vehicle's weapon list)."
+    domain: land
+    category: maneuver
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 3
+    dismounts: 7
+    speed_road_kph: 55
+    speed_xc_kph: 35
+    signature: 1.0
+    combat_value: 1.0
+    unit_cost_usd: 2000000
+    sensors:
+      - {kind: eo_ir, range_m: 3000, pd: 0.6, scan_interval_s: 30, detects: [land]}
+      - {kind: visual, range_m: 2000, pd: 0.5, scan_interval_s: 30, detects: [land, air]}
+    weapons:
+      - id: ifv_autocannon
+        kind: direct_fire
+        range_m: 2000
+        shots_per_hour: 30
+        ammo: 300
+        pk: {personnel: 0.25, soft_vehicle: 0.4, light_armor: 0.15, heavy_armor: 0.02, structure: 0.1, air_rotary: 0.08, air_small: 0.03}
+        cost_per_shot_usd: 300
+      - id: ifv_atgm
+        kind: atgm
+        range_m: 4000
+        min_range_m: 100
+        shots_per_hour: 4
+        ammo: 4
+        pk: {light_armor: 0.6, heavy_armor: 0.45, structure: 0.4, soft_vehicle: 0.6, air_rotary: 0.1}
+        cost_per_shot_usd: 20000
+      - id: ifv_squad_weapons
+        kind: direct_fire
+        range_m: 600
+        shots_per_hour: 20
+        pk: {personnel: 0.15, soft_vehicle: 0.2, light_armor: 0.1, heavy_armor: 0.04, structure: 0.05}
+        cost_per_shot_usd: 100
+    comms_range_m: 12000
+    reliability_mtbf_h: 100
+    tags: [mechanized, carries_dismounts]
+    provenance:
+      default: {notional: true, rationale: "Generic tracked IFV class; combat_value 1.0 is the scale anchor; Pk/ranges representative of autocannon+ATGM IFVs, no verified source"}
+
+  - id: red_mbt
+    name: "Main battle tank (T-72/T-90-class)"
+    side: red
+    description: "Main battle tank with smoothbore main gun (incl. gun-launched ATGM) and coaxial MG."
+    domain: land
+    category: maneuver
+    target_class: heavy_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 3
+    speed_road_kph: 55
+    speed_xc_kph: 38
+    signature: 1.2
+    combat_value: 1.6
+    unit_cost_usd: 4500000
+    sensors:
+      - {kind: eo_ir, range_m: 4000, pd: 0.65, scan_interval_s: 30, detects: [land]}
+    weapons:
+      - id: mbt_main_gun
+        kind: direct_fire
+        range_m: 3000
+        shots_per_hour: 20
+        ammo: 40
+        pk: {heavy_armor: 0.35, light_armor: 0.55, soft_vehicle: 0.6, personnel: 0.15, structure: 0.4, air_rotary: 0.05}
+        cost_per_shot_usd: 5000
+      - id: mbt_gun_atgm
+        kind: atgm
+        range_m: 5000
+        min_range_m: 200
+        shots_per_hour: 2
+        ammo: 4
+        pk: {heavy_armor: 0.45, light_armor: 0.6, structure: 0.4, air_rotary: 0.15}
+        cost_per_shot_usd: 40000
+      - id: mbt_coax
+        kind: direct_fire
+        range_m: 1000
+        shots_per_hour: 30
+        pk: {personnel: 0.2, soft_vehicle: 0.1}
+        cost_per_shot_usd: 50
+    comms_range_m: 12000
+    reliability_mtbf_h: 90
+    tags: [armor]
+    provenance:
+      default: {notional: true, rationale: "Generic MBT class; combat_value 1.6 relative to IFV=1.0 reflects protection+firepower; no verified source"}
+
+  # ------------------------------------------------------------------ fires
+  - id: red_mortar_120
+    name: "120 mm mortar (towed/self-propelled class)"
+    side: red
+    description: "Battalion mortar with prime mover; area fire in direct support of the companies."
+    domain: land
+    category: fires
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 5
+    speed_road_kph: 65
+    speed_xc_kph: 30
+    signature: 0.9
+    combat_value: 0.2
+    unit_cost_usd: 500000
+    weapons:
+      - id: mortar_120
+        kind: indirect
+        range_m: 7000
+        min_range_m: 500
+        shots_per_hour: 40
+        ammo: 80
+        lethal_radius_m: 35
+        pk: {personnel: 0.3, soft_vehicle: 0.25, light_armor: 0.06, heavy_armor: 0.02, structure: 0.05}
+        cost_per_shot_usd: 1500
+    comms_range_m: 12000
+    reliability_mtbf_h: 200
+    tags: [indirect, direct_support]
+    provenance:
+      default: {notional: true, rationale: "Generic 120 mm mortar class; range and abstract lethal radius representative, rates notional; no verified source"}
+
+  - id: red_spg_152
+    name: "152 mm self-propelled howitzer (2S3/2S19-class)"
+    side: red
+    description: "General-support self-propelled artillery (supporting artillery battalion)."
+    domain: land
+    category: fires
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 5
+    speed_road_kph: 55
+    speed_xc_kph: 30
+    signature: 1.2
+    combat_value: 0.2
+    unit_cost_usd: 3000000
+    weapons:
+      - id: spg_152
+        kind: indirect
+        range_m: 24000
+        min_range_m: 3000
+        shots_per_hour: 30
+        ammo: 50
+        lethal_radius_m: 50
+        pk: {personnel: 0.35, soft_vehicle: 0.3, light_armor: 0.1, heavy_armor: 0.04, structure: 0.1}
+        cost_per_shot_usd: 2000
+    comms_range_m: 15000
+    reliability_mtbf_h: 150
+    tags: [indirect, general_support]
+    provenance:
+      default: {notional: true, rationale: "Generic 152 mm SP howitzer class; range/lethal radius representative of medium artillery, rates notional; no verified source"}
+
+  - id: red_mlrs
+    name: "122 mm multiple rocket launcher (BM-21-class)"
+    side: red
+    description: "Truck-mounted area-saturation rocket launcher; one salvo per hour sustained, reloaded by logistics."
+    domain: land
+    category: fires
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 3
+    speed_road_kph: 70
+    speed_xc_kph: 30
+    signature: 1.1
+    combat_value: 0.1
+    unit_cost_usd: 1000000
+    weapons:
+      - id: mlrs_122
+        kind: indirect
+        range_m: 20000
+        min_range_m: 5000
+        shots_per_hour: 40
+        ammo: 40
+        lethal_radius_m: 40
+        pk: {personnel: 0.3, soft_vehicle: 0.25, light_armor: 0.06, heavy_armor: 0.02, structure: 0.08}
+        cost_per_shot_usd: 1000
+    comms_range_m: 15000
+    reliability_mtbf_h: 150
+    tags: [indirect, general_support, salvo]
+    provenance:
+      default: {notional: true, rationale: "Generic 122 mm MRL class; one 40-round salvo per hour as sustained rate; no verified source"}
+
+  # ------------------------------------------------------------------ air defense
+  - id: red_shorad
+    name: "Short-range air-defense system (radar SAM/gun class)"
+    side: red
+    description: "Mobile radar-guided short-range SAM with AD gun; primary Red counter to Blue UAS and helicopters."
+    domain: land
+    category: air_defense
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 3
+    speed_road_kph: 60
+    speed_xc_kph: 35
+    signature: 1.4
+    combat_value: 0.2
+    unit_cost_usd: 15000000
+    sensors:
+      - {kind: air_radar, range_m: 25000, pd: 0.8, scan_interval_s: 10, min_alt_target_m: 10, detects: [air]}
+      - {kind: eo_ir, range_m: 8000, pd: 0.6, scan_interval_s: 10, detects: [air]}
+    weapons:
+      - id: shorad_sam
+        kind: sam
+        range_m: 12000
+        min_range_m: 1000
+        shots_per_hour: 8
+        ammo: 8
+        pk: {air_small: 0.5, air_medium: 0.7, air_rotary: 0.75, air_fixed: 0.6}
+        cost_per_shot_usd: 300000
+      - id: shorad_gun
+        kind: ad_gun
+        range_m: 4000
+        shots_per_hour: 30
+        ammo: 300
+        pk: {air_small: 0.25, air_medium: 0.3, air_rotary: 0.3, air_fixed: 0.1}
+        cost_per_shot_usd: 1000
+    comms_range_m: 20000
+    reliability_mtbf_h: 100
+    tags: [air_defense, emitter, c_uas]
+    provenance:
+      default: {notional: true, rationale: "Generic radar SHORAD class; Pk by air target class representative of point-defence systems, no verified source"}
+
+  - id: red_manpads_team
+    name: "MANPADS team (shoulder-fired IR SAM class)"
+    side: red
+    description: "Vehicle-borne man-portable SAM team; passive (visual/IR) cueing; dismounts to fire."
+    domain: land
+    category: air_defense
+    target_class: personnel
+    mobility_class: wheeled
+    crewed: true
+    crew: 3
+    speed_road_kph: 65
+    speed_xc_kph: 30
+    signature: 0.4
+    combat_value: 0.1
+    unit_cost_usd: 300000
+    sensors:
+      - {kind: visual, range_m: 5000, pd: 0.5, scan_interval_s: 20, detects: [air]}
+    weapons:
+      - id: manpads_sam
+        kind: sam
+        range_m: 5000
+        min_range_m: 500
+        shots_per_hour: 4
+        ammo: 3
+        pk: {air_small: 0.3, air_medium: 0.4, air_rotary: 0.5, air_fixed: 0.4}
+        cost_per_shot_usd: 80000
+    comms_range_m: 8000
+    reliability_mtbf_h: 300
+    tags: [air_defense, vehicle_borne_team, passive]
+    provenance:
+      default: {notional: true, rationale: "Generic MANPADS class; IR seeker poorly suited to small cold UAS (lower air_small Pk); no verified source"}
+
+  # ------------------------------------------------------------------ EW / cyber
+  - id: red_ew_vehicle
+    name: "Ground EW / jamming vehicle (truck-mounted comms & GNSS jammer class)"
+    side: red
+    description: "Electronic attack and RF direction-finding vehicle; jamming areas are created by the cyber-ew domain from EW_SUPPORT missions. Soft-kill vs. small UAS modelled as c_uas_ew."
+    domain: land
+    category: ew
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 4
+    speed_road_kph: 65
+    speed_xc_kph: 25
+    signature: 1.8
+    combat_value: 0.0
+    unit_cost_usd: 10000000
+    sensors:
+      - {kind: esm, range_m: 30000, pd: 0.6, scan_interval_s: 60, detects: [land, air, sea]}
+    weapons:
+      - id: ew_uas_defeat
+        kind: c_uas_ew
+        range_m: 5000
+        shots_per_hour: 20
+        pk: {air_small: 0.3}
+    comms_range_m: 20000
+    reliability_mtbf_h: 80
+    tags: [ew, emitter, jammer]
+    provenance:
+      default: {notional: true, rationale: "Generic ground EW class; strong emitter signature; soft-kill Pk vs small UAS notional; no verified source"}
+
+  - id: red_cyber_team
+    name: "Offensive cyber detachment (remote, in sanctuary)"
+    side: red
+    description: "Remote cyber operators attacking Blue C2 nodes; not physically present in the AO and not targetable."
+    domain: cyber
+    category: cyber
+    target_class: none
+    mobility_class: static
+    crewed: true
+    crew: 8
+    signature: 0.1
+    combat_value: 0.0
+    unit_cost_usd: 2000000
+    comms_range_m: 1000000
+    satcom: true
+    tags: [cyber, sanctuary]
+    provenance:
+      default: {notional: true, rationale: "Abstract remote cyber team; personnel and cost order-of-magnitude only; no verified source"}
+
+  # ------------------------------------------------------------------ UAS / strike
+  - id: red_uas_isr
+    name: "Small fixed-wing ISR UAS (Orlan-class)"
+    side: red
+    description: "Group 2-3 fixed-wing reconnaissance and artillery-spotting UAS with EO/IR payload."
+    domain: air
+    category: isr
+    target_class: air_small
+    mobility_class: uas
+    crewed: false
+    speed_road_kph: 100
+    speed_xc_kph: 100
+    cruise_alt_m: 1000
+    endurance_h: 8
+    turnaround_h: 2
+    signature: 0.3
+    combat_value: 0.0
+    unit_cost_usd: 100000
+    sensors:
+      - {kind: eo_ir, range_m: 5000, pd: 0.6, scan_interval_s: 20, detects: [land, sea]}
+    comms_range_m: 60000
+    gnss_dependent: true
+    autonomy_levels: [human_in_the_loop, human_on_the_loop]
+    default_autonomy: human_on_the_loop
+    reliability_mtbf_h: 50
+    weather_limits: {wind_mps: 15, ceiling_m: 150}
+    tags: [uas, isr, spotter]
+    provenance:
+      default: {notional: true, rationale: "Generic small fixed-wing ISR UAS class; endurance/speed/sensor range representative, no verified source"}
+
+  - id: red_lm
+    name: "Loitering munition / one-way attack UAS (Lancet-class)"
+    side: red
+    description: "Consumable loitering munition with EO terminal seeker; operator-designated targets (HITL by default)."
+    domain: air
+    category: strike
+    target_class: air_small
+    mobility_class: uas
+    crewed: false
+    speed_road_kph: 100
+    speed_xc_kph: 100
+    cruise_alt_m: 300
+    endurance_h: 0.7
+    turnaround_h: 0
+    signature: 0.2
+    combat_value: 0.0
+    unit_cost_usd: 35000
+    sensors:
+      - {kind: eo_ir, range_m: 2000, pd: 0.6, scan_interval_s: 15, detects: [land, sea]}
+    weapons:
+      - id: lm_warhead
+        kind: loitering
+        range_m: 40000
+        shots_per_hour: 1
+        ammo: 1
+        pk: {heavy_armor: 0.35, light_armor: 0.45, soft_vehicle: 0.6, personnel: 0.3, structure: 0.3, surface_vessel: 0.3}
+        cost_per_shot_usd: 0
+        requires_link: true
+        requires_gnss: false
+    comms_range_m: 40000
+    gnss_dependent: true
+    autonomy_levels: [human_in_the_loop, human_on_the_loop, autonomous_within_constraints]
+    default_autonomy: human_in_the_loop
+    reliability_mtbf_h: 20
+    weather_limits: {wind_mps: 12, ceiling_m: 100}
+    tags: [uas, loitering_munition, consumable]
+    provenance:
+      default: {notional: true, rationale: "Generic loitering-munition class; Pk by target class and 40 km reach representative of open reporting on the class, not verified; cost is unit_cost (expended)"}
+
+  - id: red_attack_helo
+    name: "Attack helicopter (Mi-28/Ka-52-class)"
+    side: red
+    description: "Crewed attack helicopter with ATGMs, rockets and cannon; high-value, vulnerable to SHORAD."
+    domain: air
+    category: strike
+    target_class: air_rotary
+    mobility_class: rotary
+    crewed: true
+    crew: 2
+    speed_road_kph: 250
+    speed_xc_kph: 250
+    cruise_alt_m: 50
+    endurance_h: 2.5
+    turnaround_h: 1.0
+    signature: 1.5
+    combat_value: 0.0
+    unit_cost_usd: 16000000
+    sensors:
+      - {kind: eo_ir, range_m: 8000, pd: 0.75, scan_interval_s: 20, detects: [land, sea]}
+      - {kind: gmti_radar, range_m: 8000, pd: 0.6, scan_interval_s: 30, detects: [land]}
+    weapons:
+      - id: helo_atgm
+        kind: air_to_ground
+        range_m: 8000
+        min_range_m: 500
+        shots_per_hour: 8
+        ammo: 8
+        pk: {heavy_armor: 0.55, light_armor: 0.6, soft_vehicle: 0.6, structure: 0.5, surface_vessel: 0.4}
+        cost_per_shot_usd: 60000
+      - id: helo_rockets
+        kind: air_to_ground
+        range_m: 5000
+        shots_per_hour: 20
+        ammo: 40
+        pk: {personnel: 0.15, soft_vehicle: 0.2, light_armor: 0.05, structure: 0.05}
+        cost_per_shot_usd: 1500
+      - id: helo_cannon
+        kind: direct_fire
+        range_m: 2000
+        shots_per_hour: 20
+        ammo: 250
+        pk: {personnel: 0.2, soft_vehicle: 0.3, light_armor: 0.1, air_small: 0.05, air_rotary: 0.1}
+        cost_per_shot_usd: 300
+    comms_range_m: 40000
+    reliability_mtbf_h: 40
+    weather_limits: {wind_mps: 20, ceiling_m: 100}
+    tags: [aviation, crewed_aircraft]
+    provenance:
+      default: {notional: true, rationale: "Generic attack-helicopter class; sortie endurance and weapon reach representative, no verified source"}
+
+  # ------------------------------------------------------------------ engineers / logistics
+  - id: red_engineer
+    name: "Combat engineer vehicle with sapper section (breaching class)"
+    side: red
+    description: "Armoured engineer vehicle plus sappers; breaches obstacles and repairs/bridges gaps for the main effort."
+    domain: land
+    category: engineer
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 2
+    dismounts: 6
+    speed_road_kph: 50
+    speed_xc_kph: 30
+    signature: 1.1
+    combat_value: 0.3
+    unit_cost_usd: 2000000
+    sensors:
+      - {kind: visual, range_m: 2000, pd: 0.5, scan_interval_s: 60, detects: [land]}
+    weapons:
+      - id: eng_mg
+        kind: direct_fire
+        range_m: 1000
+        shots_per_hour: 20
+        pk: {personnel: 0.1, soft_vehicle: 0.05}
+    comms_range_m: 12000
+    reliability_mtbf_h: 100
+    tags: [engineer, breach, gap_crossing]
+    provenance:
+      default: {notional: true, rationale: "Generic engineer/breaching vehicle class; values notional"}
+
+  - id: red_logistics_truck
+    name: "Logistics truck (fuel/ammunition cargo class)"
+    side: red
+    description: "Battalion supply truck; resupplies fuel and ammunition (sim-core logistics)."
+    domain: land
+    category: logistics
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 2
+    speed_road_kph: 70
+    speed_xc_kph: 25
+    signature: 1.0
+    combat_value: 0.0
+    unit_cost_usd: 150000
+    comms_range_m: 10000
+    reliability_mtbf_h: 200
+    tags: [logistics]
+    provenance:
+      default: {notional: true, rationale: "Generic military cargo truck class; values notional"}
+
+  # ------------------------------------------------------------------ maritime
+  - id: red_fac
+    name: "Fast attack craft (missile/gun class)"
+    side: red
+    description: "Small fast combatant with short-range anti-ship missiles and a gun; threatens the port and Blue craft."
+    domain: sea
+    category: maritime
+    target_class: surface_vessel
+    mobility_class: surface_vessel
+    crewed: true
+    crew: 20
+    speed_road_kph: 65
+    speed_xc_kph: 65
+    signature: 1.5
+    combat_value: 0.0
+    unit_cost_usd: 30000000
+    sensors:
+      - {kind: surface_radar, range_m: 30000, pd: 0.8, scan_interval_s: 30, detects: [sea]}
+      - {kind: eo_ir, range_m: 10000, pd: 0.6, scan_interval_s: 30, detects: [sea, air]}
+    weapons:
+      - id: fac_asm
+        kind: anti_ship
+        range_m: 35000
+        shots_per_hour: 2
+        ammo: 4
+        pk: {surface_vessel: 0.6, structure: 0.4}
+        cost_per_shot_usd: 1000000
+      - id: fac_gun
+        kind: naval_gun
+        range_m: 8000
+        shots_per_hour: 30
+        ammo: 200
+        pk: {surface_vessel: 0.15, soft_vehicle: 0.2, structure: 0.15, personnel: 0.15, air_small: 0.08}
+        cost_per_shot_usd: 1000
+    comms_range_m: 40000
+    reliability_mtbf_h: 150
+    weather_limits: {sea_state: 5}
+    tags: [maritime, crewed_vessel]
+    provenance:
+      default: {notional: true, rationale: "Generic missile/gun fast attack craft class; crew and ranges representative, no verified source"}
+
+  - id: red_usv
+    name: "Explosive strike USV (one-way attack class)"
+    side: red
+    description: "Uncrewed explosive boat steered by a remote operator via datalink; one-way attack against vessels and port structures."
+    domain: sea
+    category: strike
+    target_class: surface_vessel
+    mobility_class: surface_vessel
+    crewed: false
+    speed_road_kph: 65
+    speed_xc_kph: 65
+    endurance_h: 12
+    signature: 0.3
+    combat_value: 0.0
+    unit_cost_usd: 250000
+    sensors:
+      - {kind: eo_ir, range_m: 3000, pd: 0.5, scan_interval_s: 20, detects: [sea]}
+    weapons:
+      - id: usv_charge
+        kind: anti_ship
+        range_m: 500
+        shots_per_hour: 1
+        ammo: 1
+        pk: {surface_vessel: 0.5, structure: 0.4}
+        cost_per_shot_usd: 0
+        requires_link: true
+    comms_range_m: 30000
+    gnss_dependent: true
+    autonomy_levels: [human_in_the_loop, human_on_the_loop]
+    default_autonomy: human_in_the_loop
+    reliability_mtbf_h: 30
+    weather_limits: {sea_state: 4}
+    tags: [usv, one_way_attack, consumable]
+    provenance:
+      default: {notional: true, rationale: "Generic explosive USV class; speeds/endurance representative of open reporting on the class, not verified"}
+
+  - id: red_minelayer
+    name: "Small minelaying craft"
+    side: red
+    description: "Small craft that lays a sea-mine danger area (SEA_MINES effect zone created by the maritime domain from an OBSTACLE mission)."
+    domain: sea
+    category: maritime
+    target_class: surface_vessel
+    mobility_class: surface_vessel
+    crewed: true
+    crew: 10
+    speed_road_kph: 30
+    speed_xc_kph: 30
+    signature: 1.0
+    combat_value: 0.0
+    unit_cost_usd: 5000000
+    sensors:
+      - {kind: surface_radar, range_m: 15000, pd: 0.6, scan_interval_s: 30, detects: [sea]}
+    weapons:
+      - id: minelayer_mg
+        kind: naval_gun
+        range_m: 1500
+        shots_per_hour: 20
+        pk: {surface_vessel: 0.03, personnel: 0.1, air_small: 0.05}
+    comms_range_m: 30000
+    reliability_mtbf_h: 150
+    weather_limits: {sea_state: 5}
+    tags: [maritime, minelayer, crewed_vessel]
+    provenance:
+      default: {notional: true, rationale: "Generic small minelaying craft; values notional"}

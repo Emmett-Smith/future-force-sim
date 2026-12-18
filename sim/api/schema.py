@@ -282,6 +282,8 @@ class DesignMCStats(BaseModel):
     histogram: dict[str, list[float]]  # bins (edges), counts
     cost_usd: float
     converged: bool
+    # analytics: design-level resilience/scalability details, P(win) CI, submetric means, etc.
+    extras: dict[str, Any] = Field(default_factory=dict)
 
 
 class MCResults(BaseModel):
@@ -291,6 +293,7 @@ class MCResults(BaseModel):
     n_runs_total: int
     variants: list[str]
     coas: list[str]
+    study: str = ""  # results/mc/<study>/ (analytics)
 
 
 class SensitivityRequest(BaseModel):

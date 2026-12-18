@@ -1,0 +1,447 @@
+# Verified public-sources registry (docs-evidence owns this file).
+#
+# Schema: sim.core.schemas.SourcesFile / Source.
+# Rules (PROMPT.md section 1; docs/evidence/SOURCES_METHOD.md):
+#   * verified: true  -> retrieved in a session on the `accessed` date; the notes say HOW (direct
+#     download, Internet Archive copy of an official URL, or bibliographic record from the Crossref
+#     DOI registry) and WHAT was actually read.
+#   * "Crossref metadata only" entries prove the citation is real (title/authors/venue/pages) but
+#     the full text was NOT read in this session: cite them for METHOD, never for numeric values.
+#   * verified: false -> could not be retrieved; must NOT be cited for values (mark them notional).
+#   * Numbers and exact quotes for each source live in docs/evidence/PARAMETER_EVIDENCE.md.
+# Platform YAML usage:  provenance: {source: SRC_..., note: "PDF p.3, Figure 1"}
+
+sources:
+
+  # ------------------------------------------------------------------------------------------
+  # Competition / scenario
+  # ------------------------------------------------------------------------------------------
+  - id: SRC_FF_COMPETITOR_GUIDE
+    title: "Future Force: The Autonomous Warfare Challenge - Competitor Guide & Challenge Rules"
+    author: null
+    publisher: Vanderbilt Institute of National Security
+    year: 2026
+    url: docs/Future_Force_Competitor_Guide.pdf
+    kind: other
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Competition document supplied to teams; local copy in this repository (14 pp.), read in
+      session. Authoritative for scenario framing, deliverables and Cycle 2 scoring weights only.
+
+  # ------------------------------------------------------------------------------------------
+  # Method: combat modelling, wargaming, force ratios
+  # ------------------------------------------------------------------------------------------
+  - id: SRC_LANCHESTER_1916
+    title: "Aircraft in Warfare: The Dawn of the Fourth Arm"
+    author: Lanchester, Frederick William
+    publisher: Constable and Company, London
+    year: 1916
+    url: https://archive.org/details/aircraftinwarfar00lancrich
+    kind: book
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Full text retrieved (Internet Archive scan of the University of California Libraries copy,
+      marked NOT_IN_COPYRIGHT; djvu text). N-square law stated in section 27, printed p. 48.
+
+  - id: SRC_WASHBURN_KRESS_2009
+    title: Combat Modeling
+    author: Washburn, Alan; Kress, Moshe
+    publisher: Springer US (International Series in Operations Research & Management Science)
+    year: 2009
+    url: https://doi.org/10.1007/978-1-4419-0790-5
+    kind: book
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Crossref metadata only (DOI 10.1007/978-1-4419-0790-5; title, authors, series, year
+      confirmed). Publisher page blocks automated clients; full text not read. Cite for method
+      (Lanchester, salvo, search/detection models), not for numeric values.
+
+  - id: SRC_HUGHES_1995_SALVO
+    title: A salvo model of warships in missile combat used to evaluate their staying power
+    author: Hughes, Wayne P.
+    publisher: Wiley (Naval Research Logistics, vol. 42, no. 2, pp. 267-289)
+    year: 1995
+    url: https://doi.org/10.1002/1520-6750(199503)42:2<267::AID-NAV3220420209>3.0.CO;2-Y
+    kind: article
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Crossref metadata only (journal, volume 42, issue 2, pages 267-289, March 1995 confirmed).
+      Full text not read. Cite for the salvo-model method, not for values.
+
+  - id: SRC_MEARSHEIMER_1989
+    title: "Assessing the Conventional Balance: The 3:1 Rule and Its Critics"
+    author: Mearsheimer, John J.
+    publisher: International Security, vol. 13, no. 4 (MIT Press; JSTOR record)
+    year: 1989
+    url: https://doi.org/10.2307/2538780
+    kind: article
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Crossref metadata only (vol. 13, issue 4, first page 54 confirmed; last page not in the
+      record). Full text not read. Cite as the classic discussion of the 3:1 attacker:defender
+      rule of thumb; do not quote numbers from it without reading it.
+
+  - id: SRC_RAND_RR1253
+    title: "Reinforcing Deterrence on NATO's Eastern Flank: Wargaming the Defense of the Baltics"
+    author: Shlapak, David A.; Johnson, Michael W.
+    publisher: RAND Corporation (RR-1253-A)
+    year: 2016
+    url: https://www.rand.org/pubs/research_reports/RR1253.html
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Landing page and full PDF retrieved directly
+      (https://www.rand.org/content/dam/rand/pubs/research_reports/RR1200/RR1253/RAND_RR1253.pdf,
+      16 pp., DOI 10.7249/RR1253). Baltic wargame outcomes; time-to-capital and force-size
+      findings quoted in PARAMETER_EVIDENCE.md.
+
+  # ------------------------------------------------------------------------------------------
+  # Method: analytics / optimisation software and statistics
+  # ------------------------------------------------------------------------------------------
+  - id: SRC_SALTELLI_2010
+    title: Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index
+    author: Saltelli, Andrea; Annoni, Paola; Azzini, Ivano; Campolongo, Francesca; Ratto, Marco; Tarantola, Stefano
+    publisher: Elsevier (Computer Physics Communications, vol. 181, no. 2, pp. 259-270)
+    year: 2010
+    url: https://doi.org/10.1016/j.cpc.2009.09.018
+    kind: article
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Crossref metadata only (all six authors, volume, issue, pages confirmed). Full text
+      paywalled, not read. Cite for the Sobol total-index estimator used via SALib.
+
+  - id: SRC_SALIB_JOSS_2017
+    title: "SALib: An open-source Python library for Sensitivity Analysis"
+    author: Herman, Jon; Usher, Will
+    publisher: Journal of Open Source Software, vol. 2, no. 9, article 97 (The Open Journal)
+    year: 2017
+    url: https://doi.org/10.21105/joss.00097
+    kind: software
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      JOSS paper page retrieved directly (https://joss.theoj.org/papers/10.21105/joss.00097):
+      published 10 January 2017; citation string and BibTeX confirmed.
+
+  - id: SRC_OPTUNA_2019
+    title: "Optuna: A Next-generation Hyperparameter Optimization Framework"
+    author: Akiba, Takuya; Sano, Shotaro; Yanase, Toshihiko; Ohta, Takeru; Koyama, Masanori
+    publisher: "Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining (KDD '19), pp. 2623-2631"
+    year: 2019
+    url: https://doi.org/10.1145/3292500.3330701
+    kind: article
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Crossref record for the KDD paper retrieved (authors, pages 2623-2631, 2019-07-25) and the
+      open preprint abstract page retrieved directly (https://arxiv.org/abs/1907.10902).
+
+  # ------------------------------------------------------------------------------------------
+  # Method: physical environment (sun, radar/visual horizon)
+  # ------------------------------------------------------------------------------------------
+  - id: SRC_NOAA_SOLAR_CALC
+    title: NOAA Solar Calculator - Solar Calculation Details
+    author: null
+    publisher: NOAA Global Monitoring Laboratory
+    year: null
+    url: https://gml.noaa.gov/grad/solcalc/calcdetails.html
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Retrieved directly. States the calculators use equations from Meeus, Astronomical
+      Algorithms; accuracy and 0.833 deg sunrise/sunset refraction quoted in
+      PARAMETER_EVIDENCE.md. Page notes the calculator is no longer actively maintained.
+
+  - id: SRC_NAWCWD_EW_RADAR_HANDBOOK_2013
+    title: "Electronic Warfare and Radar Systems Engineering Handbook, 4th Edition (NAWCWD TP 8347)"
+    author: null
+    publisher: Naval Air Warfare Center Weapons Division, Point Mugu (DTIC ADA617071)
+    year: 2013
+    url: https://apps.dtic.mil/sti/tr/pdf/ADA617071.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      DTIC was in maintenance; full OCR text retrieved from the Internet Archive mirror of the
+      DTIC record (https://archive.org/details/DTIC_ADA617071, dated 2013-10-01). Distribution
+      Statement A (approved for public release). Section 2-9 Radar Horizon / Line of Sight:
+      4/3 earth-radius convention and 1.23 / 1.06 constants. Formula text is OCR-garbled;
+      constants quoted from prose.
+
+  # ------------------------------------------------------------------------------------------
+  # Policy: autonomy and human judgment
+  # ------------------------------------------------------------------------------------------
+  - id: SRC_DODD_3000_09_2023
+    title: "DoD Directive 3000.09, Autonomy in Weapon Systems"
+    author: Office of the Under Secretary of Defense for Policy
+    publisher: U.S. Department of Defense
+    year: 2023
+    url: https://www.esd.whs.mil/portals/54/documents/dd/issuances/dodd/300009p.pdf
+    kind: doctrine
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Official URL and media.defense.gov mirror return HTTP 403 to automated clients; the
+      official PDF was retrieved from the Internet Archive capture of the official URL
+      (snapshot 20241230171945). Effective January 25, 2023; cleared for public release.
+      Definitions (Glossary G.2) and policy 1.2 quoted in PARAMETER_EVIDENCE.md.
+
+  - id: SRC_CRS_IF11150
+    title: "Defense Primer: U.S. Policy on Lethal Autonomous Weapon Systems (IF11150)"
+    author: Sayler, Kelley M.
+    publisher: Congressional Research Service
+    year: 2026
+    url: https://www.congress.gov/crs_external_products/IF/PDF/IF11150/IF11150.15.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: Retrieved directly (version 15, updated March 26, 2026). Plain-language summary of DoDD 3000.09.
+
+  # ------------------------------------------------------------------------------------------
+  # Air: UAS categories, small UAS, loitering munitions, MALE, attack helicopter
+  # ------------------------------------------------------------------------------------------
+  - id: SRC_CRS_IF12797
+    title: "Defense Primer: Categories of Uncrewed Aircraft Systems (IF12797)"
+    author: Gettinger, Daniel M.
+    publisher: Congressional Research Service
+    year: 2024
+    url: https://www.congress.gov/crs_external_products/IF/PDF/IF12797/IF12797.1.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Retrieved directly (October 25, 2024). Figure 1 reproduces the DOD UAS Categorization Chart
+      (source: JP 3-30); figure image extracted and read (weight / altitude / speed per Group 1-5).
+
+  - id: SRC_CRS_IF12668
+    title: "U.S. Army Small Uncrewed Aircraft Systems Programs (IF12668)"
+    author: Gettinger, Daniel M.
+    publisher: Congressional Research Service
+    year: 2026
+    url: https://www.congress.gov/crs_external_products/IF/PDF/IF12668/IF12668.4.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Retrieved directly (version 4, updated May 6, 2026). Army SBS/SRR/MRR/LRR/LASSO requirement
+      figures (weight, endurance, range) and FY2026/FY2027 funding.
+
+  - id: SRC_GAASI_GRAY_EAGLE
+    title: Gray Eagle (product page)
+    author: null
+    publisher: General Atomics Aeronautical Systems, Inc.
+    year: null
+    url: https://www.ga-asi.com/remotely-piloted-aircraft/gray-eagle
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: Manufacturer page retrieved directly; characteristics/performance table (MQ-1C class).
+
+  - id: SRC_AV_PUMA_3_AE
+    title: Puma 3 AE (product page)
+    author: null
+    publisher: AeroVironment, Inc.
+    year: null
+    url: https://www.avinc.com/solution/puma-3-ae/
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: Manufacturer page retrieved directly (redirect from /uas/puma-ae); endurance, range, weight, wingspan.
+
+  - id: SRC_INSITU_SCANEAGLE
+    title: ScanEagle (product page)
+    author: null
+    publisher: Insitu, Inc. (a Boeing company)
+    year: null
+    url: https://www.insitu.com/products/scaneagle
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: Manufacturer page retrieved directly; MTOW, payload, endurance, ceiling, speed.
+
+  - id: SRC_TEXTRON_AEROSONDE_FTUAS
+    title: Aerosonde 4.8 HQ FTUAS (datasheet)
+    author: null
+    publisher: Textron Systems
+    year: 2023
+    url: https://www.textronsystems.com/sites/default/files/_documents/Aerosonde%20FTUAS%20Datasheet_Digital.pdf
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Manufacturer datasheet PDF retrieved directly (c. 2023). Group 3 tactical UAS offered for
+      the Army Future Tactical UAS (RQ-7B Shadow replacement); takeoff weight, endurance, ceiling,
+      payload.
+
+  - id: SRC_SKYDIO_X10D
+    title: Skydio X10D (product page)
+    author: null
+    publisher: Skydio, Inc.
+    year: null
+    url: https://www.skydio.com/x10d
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Manufacturer page retrieved directly (max speed, wind, ceiling). The Skydio X2D page
+      (/x2, /x2d) now redirects to X10D or 404s; X10D is a current Army SRR selection per
+      SRC_CRS_IF12668. Endurance is not stated on the page.
+
+  - id: SRC_AV_SWITCHBLADE_600
+    title: Switchblade 600 (product page)
+    author: null
+    publisher: AeroVironment, Inc.
+    year: null
+    url: https://www.avinc.com/solution/switchblade-600/
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: Manufacturer page retrieved directly; range, endurance, speed, weights, operating altitude.
+
+  - id: SRC_AV_SWITCHBLADE_300_B20
+    title: Switchblade 300 Block 20 (product page)
+    author: null
+    publisher: AeroVironment, Inc.
+    year: null
+    url: https://www.avinc.com/solution/switchblade-300-block-20/
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: Manufacturer page retrieved directly (redirect from /solution/switchblade-300/); range, endurance, speed, weights.
+
+  - id: SRC_BOEING_AH64E
+    title: AH-64 Apache (product page, AH-64E specifications)
+    author: null
+    publisher: The Boeing Company
+    year: null
+    url: https://www.boeing.com/defense/military-rotorcraft/ah-64-apache
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: Manufacturer page retrieved directly; AH-64E specifications block (crew, speed, ceiling) and fleet counts.
+
+  # ------------------------------------------------------------------------------------------
+  # Air and missile defense / counter-UAS
+  # ------------------------------------------------------------------------------------------
+  - id: SRC_CRS_IF11426
+    title: "Department of Defense Counter-Unmanned Aircraft Systems (IF11426)"
+    author: Sayler, Kelley M.
+    publisher: Congressional Research Service
+    year: 2023
+    url: https://www.congress.gov/crs_external_products/IF/PDF/IF11426/IF11426.13.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: Retrieved directly (version 13, updated April 17, 2023). C-UAS programs, directed-energy power levels, FY2023 spending.
+
+  - id: SRC_CRS_IF12397
+    title: "U.S. Army's Maneuver Short-Range Air Defense (M-SHORAD) System (IF12397)"
+    author: Feickert, Andrew
+    publisher: Congressional Research Service
+    year: 2026
+    url: https://www.congress.gov/crs_external_products/IF/PDF/IF12397/IF12397.22.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: Retrieved directly (version 22, updated April 28, 2026). Increment 1 armament, battalion size, fielding.
+
+  - id: SRC_CRS_IF12421
+    title: "The U.S. Army's Indirect Fire Protection Capability System (IF12421)"
+    author: Feickert, Andrew
+    publisher: Congressional Research Service
+    year: 2026
+    url: https://www.congress.gov/crs_external_products/IF/PDF/IF12421/IF12421.14.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: Retrieved directly (version 14, updated November 18, 2026). IFPC Inc 2 interceptors, launcher capacity, FY2026/27 budget.
+
+  - id: SRC_CRS_R46463
+    title: "U.S. Army Short-Range Air Defense Force Structure and Selected Programs: Background and Issues for Congress (R46463)"
+    author: Feickert, Andrew
+    publisher: Congressional Research Service
+    year: 2020
+    url: https://www.congress.gov/crs_external_products/R/PDF/R46463/R46463.2.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: Retrieved directly (July 23, 2020). SHORAD/IFPC force-structure plans (background only).
+
+  - id: SRC_RTX_COYOTE
+    title: Coyote C-UAS (product page)
+    author: null
+    publisher: RTX Raytheon
+    year: null
+    url: https://www.rtx.com/raytheon/what-we-do/integrated-air-and-missile-defense/coyote
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: >-
+      Manufacturer page retrieved directly. Qualitative only (variants Block 2 kinetic, Block 3NK
+      non-kinetic/recoverable; pairs with KuRFS radar in Army LIDS). No range/speed/cost figures.
+
+  # ------------------------------------------------------------------------------------------
+  # Land: fires and combat vehicles (more entries merged from the land / cost workers below)
+  # ------------------------------------------------------------------------------------------
+  - id: SRC_CRS_R46721
+    title: "U.S. Army Long-Range Precision Fires: Background and Issues for Congress (R46721)"
+    author: Feickert, Andrew
+    publisher: Congressional Research Service
+    year: 2021
+    url: https://www.congress.gov/crs_external_products/R/PDF/R46721/R46721.2.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: Retrieved directly (dated March 16, 2021). Cannon, rocket and missile ranges (30 km, ~40 km Excalibur, 70+ km GMLRS, ~300 km ATACMS, PrSM, ERCA).
+
+  - id: SRC_CRS_IF12094
+    title: "The Army's XM-30 Mechanized Infantry Combat Vehicle (IF12094)"
+    author: Feickert, Andrew
+    publisher: Congressional Research Service
+    year: 2026
+    url: https://www.congress.gov/crs_external_products/IF/PDF/IF12094/IF12094.22.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: Retrieved directly (version 22, updated October 15, 2026). Bradley replacement programme; optionally-manned concept; prototype funding.
+
+  - id: SRC_CRS_IF11876
+    title: "The Army's Robotic Combat Vehicle (RCV) Program (IF11876)"
+    author: Feickert, Andrew
+    publisher: Congressional Research Service
+    year: 2025
+    url: https://www.congress.gov/crs_external_products/IF/PDF/IF11876/IF11876.15.pdf
+    kind: report
+    verified: true
+    accessed: '2026-12-18'
+    notes: Retrieved directly (version 15, updated May 20, 2025). RCV Light/Medium/Heavy weight, size and transportability requirements; reported per-copy cost.
+
+  - id: SRC_LM_HIMARS
+    title: HIMARS (product page)
+    author: null
+    publisher: Lockheed Martin
+    year: null
+    url: https://www.lockheedmartin.com/en-us/products/himars.html
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: Manufacturer page retrieved directly (redirect from /high-mobility-artillery-rocket-system.html); munition load-out and FMTV chassis.
+
+  - id: SRC_LM_JAVELIN
+    title: Javelin (product page)
+    author: null
+    publisher: Lockheed Martin
+    year: null
+    url: https://www.lockheedmartin.com/en-us/products/javelin.html
+    kind: web
+    verified: true
+    accessed: '2026-12-18'
+    notes: Manufacturer page retrieved directly; qualitative (man-portable, fire-and-forget, top attack) plus production-rate figure. No range figure on the page.

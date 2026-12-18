@@ -1,0 +1,165 @@
+# Blue cyber / electronic-warfare catalog (owner: cyber-ew).
+#
+# All values are NOTIONAL order-of-magnitude representations of capability *classes* (no specific
+# fielded system is depicted). No public source has been verified for these numbers yet, so every
+# platform carries a notional provenance block with a rationale; docs-evidence may replace
+# individual fields with cited values (per-field `provenance.fields` overrides) once sources are
+# verified in data/sources.yaml.
+#
+# How the cyber-ew domain reads these entries (sim/domains/cyber_ew/):
+#   * category `ew` (or tag `jammer`) on an EW_SUPPORT mission => projects a JAMMING_COMMS zone
+#     (radius tag `jam_radius_m:<m>`, per-platform intensity tag `jam_intensity:<0..1>`).
+#     Blue jammers do NOT jam GNSS unless tagged `jam_gnss`.
+#   * tag `cyber_defense` => defensive cyber team (reduces enemy cyber success probability).
+#   * tag `offensive_cyber` => Blue offensive cyber option against Red C2 nodes
+#     (attack intensity tag `cyber_intensity:<0..1>`).
+#   * sensor kind `esm` => passive RF detection: only detects targets that are radiating.
+catalog:
+  owner: cyber-ew
+  notes: >
+    Notional Blue EW / cyber capability classes. Numeric tags (jam_radius_m, jam_intensity,
+    cyber_intensity) are model parameters covered by each platform's provenance block
+    (provenance.fields.tags) and documented in docs/model_notes/cyber_ew.md.
+
+platforms:
+  - id: blue_ew_team
+    name: "Ground EW team (vehicle-mounted tactical jammer + direction finding)"
+    side: blue
+    description: >
+      Crewed light tactical vehicle carrying a VHF/UHF communications jammer and an ESM /
+      direction-finding receiver. Jams Red radio nets and small-UAS control links within its
+      radius while on an EW_SUPPORT mission; passively locates Red emitters otherwise. Radiating
+      makes it easier for Red to find (x emitter_detect_mult).
+    domain: land
+    category: ew
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 4
+    speed_road_kph: 80
+    speed_xc_kph: 30
+    signature: 1.0
+    combat_value: 0.0
+    unit_cost_usd: 6000000
+    sensors:
+      - {kind: esm, range_m: 25000, pd: 0.5, scan_interval_s: 60, detects: [land, air]}
+    comms_range_m: 20000
+    gnss_dependent: false
+    reliability_mtbf_h: 100
+    tags: [ew, jammer, "jam_radius_m:10000", "jam_intensity:0.6"]
+    provenance:
+      default: {notional: true, rationale: "Generic tactical ground EW vehicle class; crew, speed, cost and ESM performance are order-of-magnitude placeholders, no verified source"}
+      fields:
+        tags: {notional: true, rationale: "10 km ground jamming radius (terrain-limited VHF/UHF) and 0.6 per-vehicle intensity are notional model choices"}
+        sensors: {notional: true, rationale: "Passive ESM/DF range vs. ground radio emitters assumed ~25 km; notional"}
+
+  - id: blue_ew_uas_pod
+    name: "Airborne EW payload on a Group 3 UAS (notional)"
+    side: blue
+    description: >
+      Uncrewed Group 3 fixed-wing aircraft carrying a modular electronic-attack / ESM pod.
+      Airborne line of sight gives a larger jamming footprint than ground jammers; orbits over
+      the forward area on an EW_SUPPORT mission. Its own control datalink is an RF emission, so
+      Red ESM can detect it, and it needs GNSS for navigation.
+    domain: air
+    category: ew
+    target_class: air_medium
+    mobility_class: uas
+    crewed: false
+    crew: 0
+    speed_road_kph: 130
+    speed_xc_kph: 130
+    cruise_alt_m: 2500
+    endurance_h: 10
+    turnaround_h: 2.5
+    signature: 0.6
+    combat_value: 0.0
+    unit_cost_usd: 3500000
+    sensors:
+      - {kind: esm, range_m: 40000, pd: 0.5, scan_interval_s: 60, detects: [land, air, sea]}
+    comms_range_m: 80000
+    mesh_relay: true
+    gnss_dependent: true
+    autonomy_levels: [human_in_the_loop, human_on_the_loop, autonomous_within_constraints]
+    default_autonomy: human_on_the_loop
+    reliability_mtbf_h: 60
+    weather_limits: {wind_mps: 15, ceiling_m: 300}
+    tags: [ew, jammer, uas, "jam_radius_m:20000", "jam_intensity:0.5"]
+    provenance:
+      default: {notional: true, rationale: "Generic Group 3 UAS with EW pod; endurance, speed, cost, weather limits and ESM range are order-of-magnitude placeholders, no verified source"}
+      fields:
+        tags: {notional: true, rationale: "20 km airborne jamming radius and 0.5 per-aircraft intensity (smaller pod power than a ground vehicle) are notional model choices"}
+
+  - id: blue_cyber_team
+    name: "Defensive cyber protection team (forward element)"
+    side: blue
+    description: >
+      Defensive cyberspace operations element that hardens, monitors and restores Blue C2
+      networks. Not physically targetable (operates from Camp Oland / remotely). Each team
+      multiplicatively reduces Red cyber success probability by cyber_defense_per_team, capped at
+      cyber_defense_cap.
+    domain: cyber
+    category: cyber
+    target_class: none
+    mobility_class: static
+    crewed: true
+    crew: 10
+    signature: 0.1
+    combat_value: 0.0
+    unit_cost_usd: 3000000
+    comms_range_m: 1000000
+    satcom: true
+    reliability_mtbf_h: null
+    tags: [cyber, cyber_defense, sanctuary]
+    provenance:
+      default: {notional: true, rationale: "Abstract defensive cyber team; forward-element size and cost are order-of-magnitude placeholders, no verified source"}
+
+  - id: blue_cyber_effects_team
+    name: "Expeditionary cyber effects team (offensive cyber option, notional)"
+    side: blue
+    description: >
+      Optional offensive cyber capability attacking Red command-and-control nodes (battalion HQ).
+      Successful attacks create CYBER_C2 effects on Red HQs (delay / degrade / deny), summarised
+      as blackboard["cyber_ew.red_c2_degraded"] for Red coordination. Not targetable.
+    domain: cyber
+    category: cyber
+    target_class: none
+    mobility_class: static
+    crewed: true
+    crew: 6
+    signature: 0.1
+    combat_value: 0.0
+    unit_cost_usd: 2500000
+    comms_range_m: 1000000
+    satcom: true
+    tags: [cyber, offensive_cyber, "cyber_intensity:0.5"]
+    provenance:
+      default: {notional: true, rationale: "Abstract tactical offensive cyber team; size, cost and attack tempo are order-of-magnitude placeholders, no verified source"}
+      fields:
+        tags: {notional: true, rationale: "Attack intensity 0.5 (half of a dedicated adversary cyber detachment at full effort) is a notional model choice"}
+
+  - id: blue_esm_sensor
+    name: "Passive RF sensor node (unattended ESM / SIGINT)"
+    side: blue
+    description: >
+      Unattended, emplaced passive receiver that detects and locates radiating Red emitters
+      (jammers, HQ radio traffic, air-defense radars, UAS datalinks). It cannot detect emitters
+      that are silent (EMCON) and does not radiate itself (low signature).
+    domain: land
+    category: isr
+    target_class: soft_vehicle
+    mobility_class: static
+    crewed: false
+    crew: 0
+    signature: 0.2
+    combat_value: 0.0
+    unit_cost_usd: 400000
+    sensors:
+      - {kind: esm, range_m: 30000, pd: 0.6, scan_interval_s: 30, detects: [land, air, sea]}
+    comms_range_m: 15000
+    autonomy_levels: [autonomous_within_constraints]
+    default_autonomy: autonomous_within_constraints
+    reliability_mtbf_h: 200
+    tags: [esm, passive, sensor_node]
+    provenance:
+      default: {notional: true, rationale: "Generic unattended passive RF sensor class; range, Pd, cost and reliability are order-of-magnitude placeholders, no verified source"}
