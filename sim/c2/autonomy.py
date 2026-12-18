@@ -248,7 +248,7 @@ class AutonomySystem:
     def _operator_load(self, world: Any) -> None:
         rt = self.rt
         cap = 0.0
-        for nid, st in rt.node_status.items():
+        for st in rt.node_status.values():
             if st.get("alive") and not st.get("denied") and st.get("kind") in ("main_cp", "tac_cp", "ship", "fires_cell"):
                 cap += C2_CONSTANTS.hitl_capacity_main if st["kind"] == "main_cp" else C2_CONSTANTS.hitl_capacity_other
         cand = [

@@ -1,7 +1,8 @@
 """Fallback behaviour (Phase.DECISION, name ``core.default_behavior``).
 
 Only acts where no domain package installed a behaviour:
-the Blue part is skipped if ``blackboard["land.behavior_installed"]``, the Red part if
+Blue entities of a domain are skipped if ``blackboard["land|air|maritime.behavior_installed"]``
+(per domain: LAND / AIR / SEA+SUBSURFACE), the Red part if
 ``blackboard["red.behavior_installed"]`` (flags are read at setup, after all providers ran).
 
 Blue: every non-reserve entity with a mission position moves there (path from
@@ -42,7 +43,16 @@ class DefaultBehaviorSystem:
 
     def setup(self, world: Any) -> None:
         bb = world.blackboard
-        self.blue_on = not bb.get("land.behavior_installed")
+        # Per-domain hand-off: a domain package that installs its own Blue behaviour sets
+        # "<pkg>.behavior_installed"; the default then ignores Blue entities of that domain.
+        self.skip_domains: set[Domain] = set()
+        if bb.get("land.behavior_installed"):
+            self.skip_domains.add(Domain.LAND)
+        if bb.get("air.behavior_installed"):
+            self.skip_domains.add(Domain.AIR)
+        if bb.get("maritime.behavior_installed"):
+            self.skip_domains.update((Domain.SEA, Domain.SUBSURFACE))
+        self.blue_on = len(self.skip_domains) < 3
         self.red_on = not bb.get("red.behavior_installed")
         self.red_adv = red_advancing(world)
         self.red_units = list(dict.fromkeys(e.unit_id for e in self.red_adv))
@@ -71,7 +81,7 @@ class DefaultBehaviorSystem:
     def _blue(self, world: Any, dt: float) -> None:
         rate = dt / (float(world.params.prepare_time_h) * 3600.0)
         bp = float(world.params.blue_unit_breakpoint)
-        for uid in self.blue_defend_units:
+        for uid in (self.blue_defend_units if Domain.LAND not in self.skip_domains else ()):
             if uid not in self.withdrawn and world.unit_strength(uid) < bp:
                 self.withdrawn.add(uid)
                 for e in world.units.get(uid, ()):
@@ -81,7 +91,8 @@ class DefaultBehaviorSystem:
                             e.status = EntityStatus.WITHDRAWING
         for e in world.alive(Side.BLUE):
             mis = e.mission
-            if mis is None or mis.target_xy is None or e.status is EntityStatus.RESERVE:
+            if mis is None or mis.target_xy is None or e.status is EntityStatus.RESERVE \
+                    or e.platform.domain in self.skip_domains:
                 continue
             m = e.mobility
             if m is not None and m.moving:
