@@ -1,0 +1,242 @@
+# Morning Report — Future Force Simulator overnight build (18 Dec 2026)
+
+**Bottom line.** The simulator is built and working end to end. That covers the engine (two fidelities), all
+domains, Red AI with adaptive worst-case search, Cycle 2 scoring, the Monte Carlo ensemble, sensitivity analysis,
+the optimizer, the API and the analyst web UI with Quick Start. A full production sweep ran overnight: 1,056 Monte
+Carlo runs over 4 designs × 5 model variants × 8 Red COAs, plus sensitivity, adaptive Red and the optimizer. The
+evidence points to one design pattern: a **balanced crewed/uncrewed force** (`baseline_balanced`) is the most
+*robust* (P(win) 0.93 and the tightest spread). An **autonomy-heavy force** (`autonomy_max`) has the best average
+score and the lowest casualties, but it is fragile under heavy EW. All numbers come from a *notional* scenario and
+mostly notional parameters, so read them as relative design evidence, not predictions of the judges' ICONS results.
+
+---
+
+## 1. What was built
+
+| Area | What exists | Where |
+|---|---|---|
+| Contracts & schemas | Runtime contracts, Pydantic YAML schemas with provenance enforcement, API contract | `sim/core/contracts.py`, `sim/core/schemas.py`, `sim/api/schema.py` |
+| Scenario | Notional Oland AO (48×36 km synthetic Baltic littoral: coast and port to the west, Vessa river, 3 land avenues + 1 littoral), 6 weighted objectives, 4 phase lines, weather and daylight, notional ROE, Red OOB (reinforced mech battalion + enablers), 8 Red COAs | `scenario/*.yaml` |
+| Engine | Deterministic hybrid time-step engine with an event queue and a seeded RNG tree (same seed gives a byte-identical event log). ECS-lite entities with counts. Procedural terrain, LOS with 4/3-earth curvature, A* pathing, daylight model, generic sensing/engagement/damage, objective control, metrics, replay frames | `sim/core/` |
+| Two fidelities + ensemble | Aggregate mode (stochastic Lanchester: aimed fire ≈ square law, area fire ≈ linear law) and entity mode (per platform, LOS, per-shot Pk) share the same tables. Five ensemble variants: baseline, attrition-heavy, sensor-dominant, EW-contested, conservative-autonomy | `sim/fidelity/` |
+| Domains | **Land:** defend/dig-in, withdrawal, counterattack, area fires (ROE-checked), obstacles/engineers, urban defender, UGVs. **Air:** sortie availability, weather grounding, ISR orbits, loitering munitions (single use, launch-rate-limited, flight time), AD/C-UAS, attack aviation. **Maritime:** patrol, Red littoral attack, sea mines + mine countermeasures, port throughput. **Space:** ISR passes (EO/SAR), SATCOM availability, alt-PNT. **Cyber/EW:** jamming (comms/GNSS), radar jamming, cyber delay/degrade/deny on CPs, emitter detectability | `sim/domains/` |
+| C2 & autonomy | Comms graph (NetworkX) with jamming, SATCOM and relays, CP succession; track sharing with latency (the kill chain); authority by autonomy level × ROE × link state; lost-link behaviours; orders; **decision points** (trigger → authority → options → default/contingency) with a Blue policy; Decision Support matrix export (CSV/PNG/mermaid) | `sim/c2/` |
+| Red AI | Company state machine (assembly → march → approach → assault → consolidate), H-hour, prep fires, feints, reserve commitment, breakpoints and battalion culmination; tasking of fires, UAS, LMs, EW, cyber, helicopters and the maritime group; **adaptive worst-case Red** ((μ+λ) evolutionary search + UCB1); optional LLM planner (off, needs a key) | `sim/red/` |
+| Analytics | Cycle 2 scoring with the exact published weights and documented sub-metrics; parallel **resumable** MC (Parquet + DuckDB); stats (CI, worst variant, P(win), 3-run-average distribution, convergence); design-level resilience (EW / CP-loss / ISR-loss excursions) and scalability (±25%); OAT + Sobol sensitivity; NSGA-II optimizer with Pareto front; figures and exports | `sim/analytics/` |
+| API + UI | FastAPI + WebSockets (live replay streaming, job progress). React + Blueprint (dark) + MapLibre + deck.gl + milsymbol workstation: map layers, replay timeline, Force Builder, Red COA, MC dashboard, sensitivity, optimizer, AAR, Decision Support, Export, **Quick Start** | `sim/api/`, `web/` |
+| Evidence docs | `ASSUMPTIONS.md` (generated: 55 global assumptions with sensitivity, plus scenario, Red, catalog and domain constants), `docs/MODEL_REFERENCE.md` (every model in plain language), `data/sources.yaml` (33 sources, each retrieved and verified), `DECISIONS.md` (16 logged decisions) | repo root, `docs/` |
+
+## 2. How to run it
+
+```bash
+make setup     # once: Python venv + npm install
+make dev       # API :8000 + UI :5173 → open http://127.0.0.1:5173 → press "Quick Start"
+make test      # full test suite (make test-fast skips slow golden tests)
+make mc / make sensitivity / make optimize / make assumptions / make model-reference
+python scripts/adaptive_red.py             # worst-case Red per design
+bash scripts/overnight_production.sh       # the full overnight evidence pipeline (≈1.5 h on 8 cores)
+```
+Results: `results/mc/production/` (Parquet; query with `sim.analytics.results_db.load_runs("production")`),
+`results/sensitivity/`, `results/adaptive/`, `results/optimizer/`, `results/figures/` (300-dpi PNG + SVG),
+`results/production.log`.
+
+## 3. Test status
+
+TEST_STATUS_PLACEHOLDER
+
+## 4. Results
+
+### 4.1 Sample designs: production Monte Carlo (aggregate, 6 seeds × 5 variants × 8 COAs = 240 runs each, + resilience/scalability excursions)
+
+| Design | Concept | Cost | Mean score (95% CI) | P(win) | Worst variant | Robust | 3-run-avg P10 |
+|---|---|---|---|---|---|---|---|
+| `baseline_balanced` | Crewed mech/infantry core + UAS ISR + LMs + fires, layered AD/C-UAS | $1.32B | **69.3** [68.4, 70.1] | **0.93** | conservative_autonomy (67.9) | yes | **68.4** |
+| `autonomy_max` | Uncrewed-heavy (UGVs, UAS, LMs, swarm), HOTL/autonomous within ROE, thin crewed core | $1.25B | **70.0** [68.2, 71.8] | 0.78 | ew_contested (59.1) | yes | 58.5 |
+| `sensor_strike_mesh` | Dense ISR + loitering munitions + long-range fires, thin crewed screen | $1.20B | 62.5 [60.4, 64.5] | 0.60 | ew_contested (49.3) | **no** | 35.2 |
+| `legacy_heavy` | Conventional crewed armor/mech-heavy | $1.15B | 60.5 [59.6, 61.4] | 0.76 | ew_contested (57.6) | yes | 60.5 |
+
+Robust = P(win) ≥ 0.5 in the worst variant. 3-run-avg P10 = the 10th percentile of the average of 3 runs, which
+mimics the judges' "run 3 times and average" protocol (the bad-luck case).
+
+**Per-criterion means (0–100):**
+
+| Design | Mission (50%) | Human risk (15%) | Resource (10%) | Speed (10%) | Resilience (10%) | Force eff. (5%) |
+|---|---|---|---|---|---|---|
+| baseline_balanced | **82.6** | 42.3 | 41.3 | 53.4 | **94.3** | 54.0 |
+| autonomy_max | 78.0 | **68.0** | 39.6 | **54.0** | 85.1 | **58.9** |
+| sensor_strike_mesh | 68.5 | 52.5 | 40.6 | 49.4 | 83.8 | 58.7 |
+| legacy_heavy | 77.9 | 13.8 | 28.4 | 49.3 | 89.1 | 55.3 |
+
+**Mean total score by model variant** (design-level scores, with resilience/scalability blended in; from `results/summary/by_variant.csv`):
+
+| Design | baseline | attrition-heavy | sensor-dominant | EW-contested | conservative-autonomy |
+|---|---|---|---|---|---|
+| baseline_balanced | 70.6 | 69.6 | 70.0 | 68.2 | 67.9 |
+| autonomy_max | 75.7 | 74.1 | 77.2 | **59.1** | 63.9 |
+| sensor_strike_mesh | 68.0 | 69.8 | 71.4 | **49.3** | **53.8** |
+| legacy_heavy | 60.8 | 59.2 | 62.7 | 57.6 | 61.9 |
+
+**Mean total score by Red COA** (the standard COA is `frontal_central`; `results/summary/by_coa.csv`):
+
+| Design | frontal (std) | northern env. | southern flank | feint N / main S | EW-heavy | drone swarm | hasty 3-axis | littoral |
+|---|---|---|---|---|---|---|---|---|
+| baseline_balanced | 73.0 | **63.0** | 66.3 | 68.4 | 72.0 | 71.5 | 67.4 | 72.4 |
+| autonomy_max | 71.1 | 78.3 | 64.4 | 79.7 | 66.6 | 74.7 | **60.8** | 64.4 |
+| sensor_strike_mesh | 60.6 | 67.0 | 58.8 | 74.5 | 59.9 | 72.3 | **46.1** | 60.5 |
+| legacy_heavy | 63.1 | **53.2** | 58.7 | 59.9 | 61.7 | 64.0 | 62.7 | 60.4 |
+
+**Losses (means per run):** Blue casualties: legacy_heavy 291, baseline_balanced 127, sensor_strike_mesh 115,
+autonomy_max 60. Crewed platforms lost: 49 / 20 / 26 / 13 respectively. Red keeps 28% of its combat power against
+autonomy_max, compared with 49% against legacy_heavy.
+
+### 4.2 Adaptive worst-case Red (evolutionary search over COA parameters, 25 evaluations × 4 seeds per design)
+
+| Design | Standard Red | Adaptive worst Red | Drop | What the worst Red does |
+|---|---|---|---|---|
+| autonomy_max | 77.1 | **63.3** | −13.8 | Hasty central main effort right at H-hour, heavier UAS use, full littoral effort |
+| baseline_balanced | 72.4 | 53.9 | −18.5 | Deliberate attack split ~40/40 between the north (main) and centre, H+1.6 h |
+| legacy_heavy | 63.3 | 42.8 | −20.5 | 82% of maneuver force on the northern avenue, late H-hour |
+| sensor_strike_mesh | 71.9 | 42.5 | −29.4 | Very early (H = T+2 h) hasty three-axis attack, +20% speed, no prep fires, before the mesh is up |
+
+Interpretation: the northern avenue (Route 2 via Hogberg) is the main weak point of the crewed-centric designs.
+Speed and simultaneity defeat the sensor-strike concept before it is established.
+
+### 4.3 Optimizer
+
+NSGA-II search (Optuna) over Blue composition: quantity multipliers per element, autonomy level per element,
+positioning template, reserve fraction, and add-ons from a platform menu. It ran under the $1.5B cap, seeded with the
+4 sample designs, for 10 generations × 12 candidates, evaluating 115 unique designs on common random numbers. The
+objective was *robust score = mean − 0.5·std* over variant × COA cells. The Pareto front is score vs cost vs expected
+casualties (`results/summary/figures/pareto_front.png`).
+
+| Design | Search robust score | Search mean | Cost | Expected Blue casualties | Pareto |
+|---|---|---|---|---|---|
+| `opt_production_01` | 84.9 | 85.4 | $1.07B | 0.6 | yes |
+| `opt_production_02` | 84.8 | 85.5 | $1.14B | 0.0 | yes |
+| `opt_production_03` | 84.7 | 85.2 | $1.12B | 0.6 | no |
+| `opt_production_04` | 84.4 | 85.0 | $1.13B | 0.4 | yes |
+| `opt_production_05` | 84.1 | 84.6 | $1.14B | 0.0 | yes |
+
+**Partial validation** across all 5 variants × all 8 COAs. This was 208 runs, 24–44 per design, before it was
+stopped for time: these designs run ~10× slower because they field hundreds of uncrewed platforms.
+
+| Design | Mean | P(win) | Baseline | Attrition | Sensor-dom. | EW-contested | Cons. autonomy | Casualties |
+|---|---|---|---|---|---|---|---|---|
+| opt_production_01 | 83.9 | 0.98 | 86.9 | 85.3 | 86.1 | 78.4 | 82.6 | 6.2 |
+| opt_production_02 | 83.7 | 0.98 | 86.4 | 85.2 | 85.7 | 76.9 | 84.1 | 5.4 |
+| opt_production_03 | 84.5 | 0.98 | 86.8 | 84.9 | 85.9 | 81.2 | 83.6 | 3.2 |
+| opt_production_04 | 83.5 | 0.98 | 86.4 | 85.2 | 85.5 | 78.2 | 82.1 | 7.8 |
+| opt_production_05 | 83.4 | 1.00 | 84.7 | 84.1 | 85.2 | 80.6 | 82.4 | 1.5 |
+
+All five are derived from `autonomy_max`. They use a *defense-in-depth* positioning template, no held reserve, and a
+mix of human-on-the-loop and human-in-the-loop autonomy. They add uncrewed ISR/strike layers in the north and centre,
+field ~750–880 uncrewed and ~80 crewed platforms, and cost $1.07–1.14B, which is *less* than any sample design.
+
+**Treat these with caution.** They score highest exactly where the model is least certain: uncrewed-system
+effectiveness (A-AUT-01/02, top of the sensitivity ranking, still applied to both sides), notional LM/UGV Pk and
+cost, and a human-risk criterion that rewards having almost no people forward. They are strong *hypotheses* for a
+hybrid design, not answers. The YAML is in `results/summary/optimizer_designs/` (loadable in the Force Builder).
+Before relying on one: finish its MC, run `scripts/adaptive_red.py` against it, and check that it still wins with
+side-split autonomy parameters.
+
+### 4.4 Top designs: summary for the team
+
+| Rank | Design | Why it ranks here | Mean | P(win) | Worst variant | Adaptive-Red worst | Main risk |
+|---|---|---|---|---|---|---|---|
+| 1 | `opt_production_03` (optimizer) | Highest validated mean, best EW-contested score of the optimized set, 3 casualties | 84.5* | 0.98* | 81.2 (EW)* | not yet run | Rests on notional autonomy performance; partial validation only |
+| 2 | `opt_production_05` (optimizer) | P(win) 1.00 in partial validation, lowest casualties | 83.4* | 1.00* | 80.6 (EW)* | not yet run | As above |
+| 3 | `baseline_balanced` | **Most robust fully-validated design**: tightest spread across variants (67.9–70.6), 3-run P10 68.4, best mission score (82.6) | 69.3 | 0.93 | 67.9 (cons. autonomy) | 53.9 (north) | Northern avenue; higher casualties (127/run) |
+| 4 | `autonomy_max` | Best fully-validated mean and lowest casualties of the sample designs (60/run); smallest adaptive-Red drop | 70.0 | 0.78 | 59.1 (EW) | 63.3 | EW-contested and conservative-autonomy variants; hasty multi-axis Red |
+| 5 | `legacy_heavy` | Wins often but costs people: human-risk score 13.8, 291 casualties/run | 60.5 | 0.76 | 57.6 (EW) | 42.8 (north) | Casualties; northern envelopment |
+| – | `sensor_strike_mesh` | **Not robust**: collapses under EW (49.3) and a fast multi-axis Red (46.1); adaptive Red 42.5 | 62.5 | 0.60 | 49.3 (EW) | 42.5 | Needs time to set up; network-dependent |
+
+\* partial validation (24–44 runs over all variants × COAs, fewer seeds); the other rows are 240-run production MC.
+
+**Recommended narrative for Cycle 1 (team decision):** lead with a hybrid of `baseline_balanced`'s crewed,
+EW-resilient core (robustness, mission score) and the optimizer's uncrewed depth layers (casualties, cost). Use
+`legacy_heavy` and `sensor_strike_mesh` as contrasts that show why neither pure mass nor pure networking is robust.
+
+## 5. Which assumptions matter most (sensitivity, `baseline_balanced`, standard COA)
+
+OAT swing in mean total score when each parameter moves from the low to the high end of its bracket (3 seeds per
+point; full table in `ASSUMPTIONS.md` and `results/sensitivity/`). Sobol total-order indices (ST) cover the top 6.
+
+| Rank | Assumption | Parameter | Low → high score | Swing | Sobol ST |
+|---|---|---|---|---|---|
+| 1 | A-AUT-01 | `autonomy_pd_mult` (onboard autonomy detection) | 76.3 → 70.9 | −5.4 | 0.63 |
+| 2 | A-RED-04 | `red_ad_mult` (Red AD/C-UAS effectiveness) | 75.4 → 70.8 | −4.6 | 0.26 |
+| 3 | A-C2-06 | `c2_processing_s` (fusion/targeting cell time) | 72.3 → 68.6 | −3.7 | 0.30 |
+| 4 | A-AUT-02 | `autonomy_pk_mult` (autonomous engagement effectiveness) | 67.7 → 71.1 | +3.4 | 0.45 |
+| 5 | A-ATT-03 | `prepared_defense_mult` (dug-in protection) | 73.3 → 70.3 | −3.0 | 0.19 |
+| 6 | A-ATT-06 | `unobserved_fire_mult` (fire on stale tracks) | 69.1 → 71.6 | +2.5 | 0.00 |
+| 7 | A-DET-01 | `pd_mult` (global detection) | 73.8 → 76.2 | +2.3 | – |
+| 8 | A-EW-06 | `emitter_detect_mult` | 73.9 → 71.6 | −2.3 | – |
+
+**Important caveat for the thesis.** The autonomy multipliers (A-AUT-01/02/03) currently apply to *all* uncrewed
+systems on *both* sides, including Red's ISR drones and loitering munitions. Better autonomous detection therefore
+also helps Red find Blue. That is why A-AUT-01 has a negative sign, and the `conservative_autonomy` variant degrades
+Red drones too. This is defensible ("the same technology maturity applies to both sides") but it must be stated.
+Splitting these parameters into Blue and Red versions is the first recommended model change.
+
+What this means for the design argument: the result is driven by **autonomy maturity, Red air defense, and C2
+processing speed** much more than by raw lethality (`pk_mult`) or Red mass. These are exactly the assumptions the
+thesis should defend with evidence, or hedge with design choices (redundant ISR, fast fusion, layered C-UAS).
+
+## 6. Known limitations and blocked items
+
+- **The scenario is notional.** The official Scenario Package was missing, so terrain, objectives, ROE, Red OOB and
+  COAs are inferred from the Competitor Guide. Swap in `scenario/*.yaml` when the package is available; no code
+  changes are needed.
+- **Parameters are mostly notional.** 33 verified public sources exist. Cited values include HIMARS-class and
+  155 mm ranges, several UAS/LM endurance and speed figures, and AH-64 crew. All Pk tables, costs and most
+  performance values are notional with a rationale (see `ASSUMPTIONS.md` §7, which gives the notional fraction per
+  platform). `docs/evidence/PARAMETER_EVIDENCE.md` was not finished.
+- **Throughput:** aggregate MC runs at **68 runs/min** on this 8-core laptop (~7 s per 36 h run per core), below the
+  brief's 100 runs/min target. The profile shows the C2 comms-graph rebuild is ~30% of run time; updating it every
+  2–3 min of sim time instead of every tick is a low-risk fix that was deliberately not applied mid-production.
+  Entity mode runs a 36 h scenario in ~12–30 s (budget 60 s).
+- **Aggregate vs entity agreement:** directional agreement is tested for the ISR effect. The air agent observed far
+  fewer Blue LM launches in entity mode (fewer current tracks under LOS sensing). This needs a QA look before
+  entity-mode results are quoted.
+- **Logistics:** the catalog only (trucks, resupply UGV, charging station; costs and crew are counted). Fuel/ammo
+  consumption and resupply dynamics are `TODO(blocked)` (D-015).
+- **Calibration flags:** Blue area fire kills little (notional Pk/lethal radius vs armor). Red fires on the port do
+  not yet reduce port throughput. Bridges cannot be destroyed. The "uncrewed share of losses" sub-metric follows
+  the guide's wording and rewards losing drones instead of people (by design, but explain it).
+- **Usage limits:** the build was paused twice by API usage limits (02:40–03:20, 04:45–08:20). That forced scope
+  cuts (D-013): minimal space and maritime layers, no logistics dynamics, a lighter QA pass, and no dedicated
+  qa-verify or docs-evidence agent runs after 03:00 (the Orchestrator wrote the QA/golden tests and assembled the
+  docs).
+
+## 7. Recommended next steps (in order)
+
+1. **Get the Scenario Package** and transcribe it into `scenario/` (objectives, ROE, Red OOB/Threat Matrix, maps).
+   Re-run `scripts/overnight_production.sh`.
+2. **Split the autonomy assumptions by side** (A-AUT-01..03 → Blue/Red) and re-run sensitivity. This is the
+   largest single driver.
+3. **Harden the northern avenue** in `baseline_balanced` (obstacle belt + ISR + LM coverage on Route 2 / Hogberg).
+   That is where adaptive Red hurts most. Test with `scripts/adaptive_red.py`.
+4. **Hybridise:** take `autonomy_max`'s uncrewed layers (low casualties, best mean) and give them
+   `baseline_balanced`'s EW resilience (crewed core, PLEO SATCOM, autonomous-within-ROE fallback) to target both a
+   high mean and a high worst case. Use the optimizer seeded with both.
+5. **Cite more parameters.** Prioritise the top-sensitivity assumptions, Red AD/C-UAS effectiveness and C2
+   processing times. Use only sources you have retrieved (`data/sources.yaml` `verified: true`).
+6. Apply the comms-graph cadence speed-up; QA aggregate vs entity LM behaviour; add logistics dynamics if time
+   allows.
+7. For Cycle 1, use: the variant table (robustness), the 3-run-average P10 (judging-protocol risk), the adaptive
+   Red table (resilience), the decision-support matrix export (`/api/designs/<id>/decision-matrix.csv`), and the
+   tornado figure (`results/figures/`).
+
+## 8. Draft AI-use disclosure (for the submission; edit to reflect what the team actually did)
+
+> *Use of generative AI.* The team used Anthropic's Claude (via the Claude Code agentic coding tool) to help build
+> the open-source simulation tool we used for analysis. Claude wrote most of the code for the simulation engine,
+> analytics and web interface from a specification the team wrote, and ran it in an automated overnight build with
+> several AI agents working on separate modules. It also proposed placeholder (notional) parameter values and
+> searched for public sources. Every source cited from the tool's registry was retrieved and checked, and
+> unverifiable values are explicitly labelled notional in our assumptions register. The team set the scenario
+> interpretation, force-design concepts, evaluation criteria and all conclusions. The team reviewed, tested and can
+> explain every model used in this submission. AI-generated text was not used for the thesis or CONOPS narrative
+> without team rewriting and verification.
+
+(The last two sentences are commitments the team must make true before submitting.)

@@ -1,0 +1,80 @@
+{
+  "job_id": "sens_baseline_balanced",
+  "design_id": "baseline_balanced",
+  "method": "sobol",
+  "baseline_score": 73.34798731907478,
+  "params": [
+    {
+      "param": "autonomy_pd_mult",
+      "assumption": "A-AUT-01",
+      "description": "Detection multiplier for uncrewed systems' onboard autonomy",
+      "low": 0.5,
+      "high": 1.2,
+      "score_low": 71.93814280066937,
+      "score_high": 72.50321282031724,
+      "swing": 0.5650700196478766,
+      "S1": 0.299711933587956,
+      "ST": 0.6251294137264641
+    },
+    {
+      "param": "autonomy_pk_mult",
+      "assumption": "A-AUT-02",
+      "description": "Pk multiplier for uncrewed systems engaging at HOTL/AUTONOMOUS",
+      "low": 0.5,
+      "high": 1.2,
+      "score_low": 71.4967396225199,
+      "score_high": 75.92146450022108,
+      "swing": 4.4247248777011805,
+      "S1": -0.11951134572498943,
+      "ST": 0.4540823400469489
+    },
+    {
+      "param": "c2_processing_s",
+      "assumption": "A-C2-06",
+      "description": "Staff processing time at a CP for shared tracks",
+      "low": 15.0,
+      "high": 300.0,
+      "score_low": 72.4967500289559,
+      "score_high": 73.7064683073511,
+      "swing": 1.2097182783952007,
+      "S1": 0.005278051118233349,
+      "ST": 0.29752243789102145
+    },
+    {
+      "param": "red_ad_mult",
+      "assumption": "A-RED-04",
+      "description": "Scales Red air-defense/C-UAS effectiveness",
+      "low": 0.5,
+      "high": 1.5,
+      "score_low": 73.68434088618595,
+      "score_high": 73.51371732904808,
+      "swing": -0.1706235571378727,
+      "S1": 0.15901385963653006,
+      "ST": 0.25750819381967566
+    },
+    {
+      "param": "prepared_defense_mult",
+      "assumption": "A-ATT-03",
+      "description": "Pk multiplier vs. fully prepared (dug-in) defenders",
+      "low": 0.3,
+      "high": 0.8,
+      "score_low": 75.02042304890759,
+      "score_high": 71.52067334168517,
+      "swing": -3.4997497072224206,
+      "S1": 0.25276157345298417,
+      "ST": 0.19271154714758076
+    },
+    {
+      "param": "unobserved_fire_mult",
+      "assumption": "A-ATT-06",
+      "description": "Pk multiplier when firing on stale (not current) tracks",
+      "low": 0.1,
+      "high": 0.6,
+      "score_low": 74.33576017535965,
+      "score_high": 72.689468398698,
+      "swing": -1.6462917766616556,
+      "S1": 0.007971247076986786,
+      "ST": 0.00020128824898855784
+    }
+  ]
+}

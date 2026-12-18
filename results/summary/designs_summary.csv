@@ -1,0 +1,5 @@
+design_id,n,mean_total,ci95_lo,ci95_hi,std_total,p_win,worst_variant,worst_variant_mean,robust,three_run_avg_mean,three_run_avg_std,three_run_avg_p10,cost_usd,converged,mission_accomplishment,human_risk_survivability,resource_efficiency,speed_responsiveness,resilience,force_efficiency_scalability
+autonomy_max,240,70.01,68.21,71.81,14.15,0.775,ew_contested,59.12,True,71.25,8.26,58.49,1247500000,True,77.98,68.05,39.55,53.95,85.13,58.88
+baseline_balanced,240,69.26,68.40,70.11,6.71,0.929,conservative_autonomy,67.86,True,73.01,3.56,68.40,1319690000,True,82.61,42.33,41.32,53.44,94.29,53.99
+sensor_strike_mesh,240,62.47,60.40,64.54,16.31,0.600,ew_contested,49.34,False,60.86,15.29,35.24,1202900000,True,68.55,52.54,40.56,49.43,83.80,58.72
+legacy_heavy,240,60.45,59.55,61.35,7.08,0.762,ew_contested,57.56,True,63.15,2.06,60.53,1151240000,True,77.85,13.85,28.37,49.34,89.12,55.35
