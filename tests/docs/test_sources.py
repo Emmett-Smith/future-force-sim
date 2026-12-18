@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from pydantic import ValidationError
 
 from sim.core.schemas import (
     PLATFORM_DIR,
@@ -126,5 +127,5 @@ def test_data_files_cite_registered_verified_sources(path: Path):
 
 
 def test_source_model_rejects_unknown_fields():
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         Source.model_validate({"id": "SRC_X", "title": "t", "bogus": 1})

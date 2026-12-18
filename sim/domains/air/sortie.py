@@ -39,7 +39,16 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from sim.core.contracts import Domain, EntityStatus, EventType, MissionKind, ModChannel, Phase, Side, WeaponKind
+from sim.core.contracts import (
+    Domain,
+    EntityStatus,
+    EventType,
+    MissionKind,
+    ModChannel,
+    Phase,
+    Side,
+    WeaponKind,
+)
 from sim.core.movement import set_path
 
 NS = "air"
@@ -268,14 +277,14 @@ class AirBehaviorSystem:
             f *= min(1.0, float(nreq) / e.health.count)
         sc["avail"] = f
         r = min(ORBIT_R_MAX, max(ORBIT_R_MIN, float(m.radius_m or ORBIT_R_DEFAULT)))
-        O = sc["orbit"]
-        if _dist((e.pos.x, e.pos.y), O) > r + ARRIVE_M:
+        orbit_c = sc["orbit"]
+        if _dist((e.pos.x, e.pos.y), orbit_c) > r + ARRIVE_M:
             if sc.get("leg") != "transit" or not mob.moving:
-                self._go(e, O)
+                self._go(e, orbit_c)
                 sc["leg"] = "transit"
         elif not mob.moving or sc.get("leg") != "orbit":
             k = (sc.get("k", 0) + 1) % N_ORBIT_WP
             a = 2.0 * math.pi * k / N_ORBIT_WP
-            self._go(e, (O[0] + r * math.cos(a), O[1] + r * math.sin(a)))
+            self._go(e, (orbit_c[0] + r * math.cos(a), orbit_c[1] + r * math.sin(a)))
             sc["k"], sc["leg"] = k, "orbit"
         return f

@@ -30,7 +30,10 @@ def _one(args):
 
 
 def _batch(specs_designs):
-    with ProcessPoolExecutor(max_workers=os.cpu_count()) as ex:
+    # Avoid oversubscription under pytest-xdist: share the cores between xdist workers.
+    n_xdist = int(os.environ.get("PYTEST_XDIST_WORKER_COUNT", "1") or 1)
+    workers = max(1, (os.cpu_count() or 2) // n_xdist)
+    with ProcessPoolExecutor(max_workers=workers) as ex:
         return list(ex.map(_one, specs_designs))
 
 

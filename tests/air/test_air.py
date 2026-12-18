@@ -6,7 +6,15 @@ import math
 import pytest
 
 from sim.core.contracts import (
-    EntityStatus, EventType, Mission, MissionKind, ModChannel, RunSpec, Side, Track, WeaponKind,
+    EntityStatus,
+    EventType,
+    Mission,
+    MissionKind,
+    ModChannel,
+    RunSpec,
+    Side,
+    Track,
+    WeaponKind,
 )
 from sim.core.engine import Engine, build_world, run
 from sim.core.schemas import load_catalog, load_sources, make_params, numeric_leaves

@@ -42,7 +42,15 @@ Results: `results/mc/production/` (Parquet; query with `sim.analytics.results_db
 
 ## 3. Test status
 
-TEST_STATUS_PLACEHOLDER
+Final check, 18 Dec 17:20:
+
+| Suite | Result |
+|---|---|
+| Fast suite (`make test-fast`): unit, property/invariant (Hypothesis), provenance/citation, determinism, API, C2, Red, domains, analytics | **253 passed**, 1 skipped (`PARAMETER_EVIDENCE.md` digest not written) |
+| Slow suite (golden directional scenarios + space integration), run serially (D-018) | **8 passed** |
+| Determinism (same seed → byte-identical event log hash, both fidelities) | passes (in fast suite) |
+| Playwright Quick Start smoke test (real backend; load scenario → sample design → 100-run MC → results) | **passed** (2.6 min) |
+| `tsc --noEmit` (frontend) / `ruff check sim tests` | clean / clean |
 
 ## 4. Results
 

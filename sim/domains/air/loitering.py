@@ -51,8 +51,8 @@ from sim.core.contracts import (
     EffectKind,
     EntityStatus,
     EventType,
-    ModChannel,
     MissionKind,
+    ModChannel,
     Phase,
     SensorKind,
     WeaponKind,
@@ -122,7 +122,6 @@ class LoiteringSystem:
 
     # ---- launch ------------------------------------------------------------------------
     def _launch(self, world: Any, dt: float) -> None:
-        t, ents = world.t, world.entities
         inflight: dict[str, int] = {}
         alive_ents: dict[str, int] = {}
         for f in self.flights:

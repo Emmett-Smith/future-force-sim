@@ -304,14 +304,14 @@ def _domain_constants_section() -> list[str]:
         except Exception:
             continue
 
-        def walk(node: Any, path: str) -> None:
+        def walk(node: Any, path: str, pkg: str = pkg) -> None:
             if isinstance(node, dict) and "value" in node and ("notional" in node or "source" in node):
                 src = node.get("source") or "NOTIONAL"
                 rows.append([f"{pkg.upper()}", f"`{path}`", str(node["value"]), "", src, str(node.get("rationale", ""))])
                 return
             if isinstance(node, dict):
                 for k, v in node.items():
-                    walk(v, f"{path}.{k}" if path else str(k))
+                    walk(v, f"{path}.{k}" if path else str(k), pkg)
         walk(data, pkg)
     L += _table(["ID", "Constant", "Value", "Description", "Source", "Rationale"], rows)
     L += ["", "Cyber/EW constants CE-01..CE-11 are documented in `sim/domains/cyber_ew/common.py` and "
