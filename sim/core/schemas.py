@@ -788,6 +788,11 @@ class ModelParams(Strict):
     aggregate_dt_s: float = Field(default=60.0, description="Aggregate-mode tick (s)")
     entity_dt_s: float = Field(default=10.0, description="Entity-mode tick (s)")
     require_track_to_engage: bool = Field(default=True, description="Shooters need a track (own or shared)")
+    # ---- Excursions (resilience runs; not sensitivity parameters) ------------------------
+    excursion_blue_cp_loss_h: float = Field(
+        default=-1.0, description="If >= 0, the Blue main CP is destroyed at this hour (node-loss resilience excursion)")
+    excursion_isr_loss_frac: float = Field(
+        default=0.0, description="Fraction of Blue ISR platforms lost at Red H-hour (sensor-attrition excursion)")
 
     @classmethod
     def assumption_table(cls) -> list[dict[str, Any]]:
