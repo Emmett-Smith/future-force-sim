@@ -114,13 +114,17 @@ class SensingSystem:
             if not len(cols):
                 continue
             ent_mode = world.fidelity is Fidelity.ENTITY
+            q_exp = float(world.params.track_quality_window_s) / dt if dt > 0 else 1.0  # A-DET-09
             for c in cols.tolist():
                 target = tg[c]
                 for r in np.nonzero(succ[:, c])[0].tolist():
                     o = obs.ents[r]
                     if ent_mode and obs.specs[r].kind in LOS_KINDS and not world.los(o.pos, target.pos):
                         continue
-                    self._detect(world, side, o, obs.specs[r], target, float(P[r, c]))
+                    pq = float(P[r, c])
+                    if q_exp != 1.0:  # quality = P(detected within the quality window), tick-independent
+                        pq = 1.0 - (1.0 - pq) ** q_exp
+                    self._detect(world, side, o, obs.specs[r], target, pq)
                     break
 
     def _detect(self, world: Any, side: Side, obs: Any, spec: Any, target: Any, P: float) -> None:

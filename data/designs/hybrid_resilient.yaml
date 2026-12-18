@@ -45,7 +45,8 @@ design:
     - {id: ARTY, name: "155 mm battery", platform: blue_spg_155, quantity: 6, mission: strike, position: {named: FP_1}, area: EA_EAST, parent: C2_MAIN, relationship: GS}
     - {id: ROCKETS, name: "Rocket platoon", platform: blue_rocket_launcher, quantity: 4, mission: strike, position: {named: FP_2}, area: DEEP, parent: C2_MAIN, relationship: GS}
     - {id: MORTAR, name: "Heavy mortar platoon", platform: blue_mortar_120, quantity: 6, mission: strike, position: {named: BP_C2}, area: CENTRAL, parent: C2_TAC, relationship: DS}
-    - {id: LM_S, name: "Small loitering munitions", platform: blue_lm_small, quantity: 200, autonomy: autonomous_within_constraints, lost_link: autonomous_engage_within_roe, mission: strike, position: {named: LS_CAMP}, area: EA_EAST, parent: C2_TAC}
+    - {id: LM_S, name: "Small loitering munitions - central (forward launch, Hwy bridge)", platform: blue_lm_small, quantity: 120, autonomy: autonomous_within_constraints, lost_link: autonomous_engage_within_roe, mission: strike, position: {named: BP_C1}, area: EA_EAST, parent: C2_TAC}
+    - {id: LM_S_N, name: "Small loitering munitions - north (forward launch, N bridge)", platform: blue_lm_small, quantity: 80, autonomy: autonomous_within_constraints, lost_link: autonomous_engage_within_roe, mission: strike, position: {named: BP_N1}, area: EA_EAST, parent: C2_TAC}
     - {id: LM_L, name: "Large loitering munitions", platform: blue_lm_large, quantity: 72, autonomy: human_on_the_loop, lost_link: hold, mission: strike, position: {named: LS_CAMP}, area: EA_EAST, parent: C2_MAIN}
     # --- Uncrewed ISR / ground
     - {id: SWARM, name: "Autonomous swarm packages", platform: blue_uas_swarm, quantity: 3, autonomy: autonomous_within_constraints, lost_link: autonomous_engage_within_roe, mission: strike, position: {named: LS_CAMP}, area: EA_EAST, parent: C2_TAC}

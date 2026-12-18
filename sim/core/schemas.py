@@ -697,6 +697,8 @@ class ModelParams(Strict):
                                "Typical track-staleness horizon for mobile ground targets", group="detection")
     track_current_s: float = P(120.0, "A-DET-08", "A track last detected longer ago than this is stale: fire on it uses unobserved_fire_mult", 60, 300,
                                "Roughly two to four sensor scan intervals; older locations are unreliable for aimed fire", group="detection")
+    track_quality_window_s: float = P(60.0, "A-DET-09", "Window for track quality: quality = P(detected within the window) = 1-(1-Pd_tick)^(window/dt), floored at 0.3; makes track quality (and positive ID, quality >= 0.5) independent of the tick length", 30, 180,
+                                      "Resolution-independence fix (wave 2 QA): entity mode's 10 s ticks gave per-tick quality 0.3-0.4 and failed positive ID; 60 s = the aggregate tick, so aggregate results are unchanged", group="detection")
     # ---- Attrition ------------------------------------------------------------------
     pk_mult: float = P(1.0, "A-ATT-01", "Global multiplier on single-shot Pk", 0.6, 1.5,
                        "Representative lethality uncertain; bracket", group="attrition")
