@@ -1,0 +1,47 @@
+{
+ "id": "oland_notional",
+ "name": "Defense of Oland (notional)",
+ "georef": {
+  "sw_lon": 20.0,
+  "sw_lat": 56.9,
+  "notional": true,
+  "note": "Display + solar-angle anchor only (approx. Baltic latitude). Terrain is synthetic."
+ },
+ "extent": {
+  "width_m": 48000.0,
+  "height_m": 36000.0
+ },
+ "bounds_lonlat": [
+  [
+   20.0,
+   56.9
+  ],
+  [
+   20.793037251920815,
+   57.22567396417586
+  ]
+ ],
+ "terrain_image_corners": [
+  [
+   20.0,
+   57.22567396417586
+  ],
+  [
+   20.793037251920815,
+   57.22567396417586
+  ],
+  [
+   20.793037251920815,
+   56.9
+  ],
+  [
+   20.0,
+   56.9
+  ]
+ ],
+ "standard_coa": "frontal_central",
+ "blue_constraints": {
+  "budget_cap_usd": 1500000000.0,
+  "personnel_cap": 1500.0
+ }
+}

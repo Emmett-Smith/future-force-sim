@@ -353,7 +353,7 @@ export function buildDynamicLayers(c: DynamicCtx): Layer[] {
       out.push(
         new TextLayer<EntityFrame>({
           id: "unit-labels",
-          data: alive.length <= 120 ? alive : [],
+          data: alive.length <= 40 ? alive : [],
           getPosition: (d) => proj.toLonLat(d.x, d.y),
           getText: (d) => (d.count > 1 ? `${d.name} ×${d.count}` : d.name),
           getColor: (d) => (d.side === "red" ? [255, 170, 170, 200] : [175, 210, 255, 200]),

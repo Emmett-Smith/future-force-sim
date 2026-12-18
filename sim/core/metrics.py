@@ -189,6 +189,14 @@ class MetricsCollector:
         for e in world.entities.values():
             h, pf = e.health, e.platform
             lost = h.initial - h.count
+            # Single-use effectors (loitering munitions, one-way attack craft) that were *expended*
+            # are munitions, not combat losses: move them out of the loss count / loss cost and into
+            # munitions cost (orchestrator fix; see DECISIONS D-016).
+            spent = _expended_platforms(e)
+            spent = min(spent, lost)
+            lost -= spent
+            if spent and e.side is Side.BLUE:
+                self.munitions[Side.BLUE] = self.munitions.get(Side.BLUE, 0.0) + spent * pf.unit_cost_usd
             if e.side is Side.BLUE:
                 cas += h.personnel_initial - h.personnel
                 dep = e.state.get("core", {}).get("deploy_xy") or (e.pos.x, e.pos.y)
@@ -200,7 +208,7 @@ class MetricsCollector:
                     unc_lost += lost
                 plat0 += h.initial
                 cp0 += h.initial * pf.combat_value
-                cp1 += h.count * pf.combat_value
+                cp1 += (h.count + spent) * pf.combat_value
                 cost += h.initial * pf.unit_cost_usd
                 loss += lost * pf.unit_cost_usd
                 if "c2_node" in e.tags and not e.alive:
@@ -209,7 +217,7 @@ class MetricsCollector:
                 r_lost += lost
                 r_cas += h.personnel_initial - h.personnel
                 rcp0 += h.initial * pf.combat_value
-                rcp1 += h.count * pf.combat_value
+                rcp1 += (h.count + spent) * pf.combat_value
         m.blue_personnel_cas = int(cas)
         m.blue_personnel_exposed = int(exposed)
         m.blue_crewed_platforms_lost = int(crewed_lost)
@@ -244,3 +252,12 @@ class MetricsSystem:
             return
         self.next_t = world.t + self.interval
         world.metrics.sample(world, self.interval)
+
+
+def _expended_platforms(e: Any) -> int:
+    """Platforms of this entity consumed by being *used* (not killed): loitering munitions launched
+    (air domain records ``state["air"]["expended"]``) and one-way attack craft that fired."""
+    n = int(e.state.get("air", {}).get("expended", 0) or 0)
+    if "one_way_attack" in e.tags:
+        n += int(sum(w.expended for w in e.weapons if getattr(w.spec.kind, "value", "") == "anti_ship") + 1e-9)
+    return n
