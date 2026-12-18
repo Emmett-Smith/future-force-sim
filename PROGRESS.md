@@ -1,7 +1,7 @@
 # Progress
 
 **Current phase:** Wave 2 (post-DoD model-integrity pass + production re-run) — started 17:18
-**Last updated:** 2026-12-18 17:58
+**Last updated:** 2026-12-18 18:35
 
 ## Done
 - Phases 1–6: contracts/schemas/scenario; deterministic engine (aggregate + entity); terrain/LOS/pathing/daylight;
@@ -18,14 +18,18 @@
 
 - Definition of Done verified 17:20: 253 fast + 8 slow tests pass, Playwright Quick Start passes, tsc/ruff clean (commit 38e878a).
 
-## In progress (wave 2, D-019)
-- sim-core: split autonomy multipliers by side (A-AUT-01/02 Blue; new A-AUT-04/05 Red); implement uncrewed
-  reliability (A-AUT-03 was dead code); minimal logistics dynamics (ammo/fuel resupply; A-LOG-01 was dead code).
-- c2-autonomy: comms-graph update cadence (perf target ≥100 runs/min) + `scripts/bench_aggregate.py`.
-- qa-verify: aggregate-vs-entity loitering-munition launch discrepancy; citation spot-check.
-- docs-evidence: `docs/evidence/PARAMETER_EVIDENCE.md`.
-- Next: integrate + commit; hybrid design (`hybrid_resilient`); production re-run v2 (MC, sensitivity, adaptive Red
-  incl. optimizer designs, optimizer seeded with hybrid); regenerate ASSUMPTIONS/figures; update MORNING_REPORT.
+## Wave 2 done (commits 38ac21b, 57a3722)
+- Autonomy split by side (D-022); uncrewed reliability (D-023); logistics resupply/fuel (D-024); comms cadence
+  (D-025, ~89 runs/min est.); tick-independent track quality fixes entity-mode LM gap (D-026); evidence digest +
+  new citations + provenance fixes (D-020); hybrid_resilient design (D-021, D-027); validator/design-lookup fixes.
+- Tests: 279 fast + 11 slow pass; Playwright passed before wave 2 (re-run after production).
+
+## In progress
+- `scripts/production_v2.sh` started 18:31 (log `results/production_v2.log`): MC 5 designs × 5 variants × 8 COAs ×
+  6 seeds, sensitivity (baseline OAT+Sobol, hybrid OAT), adaptive Red (incl. opt_production_03/05), optimizer v2,
+  MC on v2 top designs, exports.
+- sim-core (worktree): output-identical sensing speed-up toward ≥100 runs/min; merge after production.
+- Next: `make summary`; MORNING_REPORT v2; regenerate ASSUMPTIONS (sensitivity column); Playwright re-run; commit.
 
 ## Blocked / de-scoped (usage limits, D-013)
 - 02:40–03:20 and 04:45–08:20 usage-limit pauses.
