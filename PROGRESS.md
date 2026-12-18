@@ -1,26 +1,24 @@
 # Progress
 
-**Current phase:** 3 (domains) — walking skeleton complete (commit bb50dc4)
-**Last updated:** 2026-12-18 04:05
+**Current phase:** 7 (overnight production runs) — started 09:00
+**Last updated:** 2026-12-18 09:05
 
 ## Done
-- Phase 1: contracts, schemas, notional scenario, Red OOB/COAs, variants, plan, agent definitions.
-- Phase 2 (walking skeleton): deterministic engine (both fidelities), terrain/LOS/pathing/environment,
-  FastAPI + WS replay, Red COA execution + adaptive search, Cycle 2 scoring, resumable parallel MC
-  (~329 runs/min aggregate), sensitivity/optimizer/export modules, cyber/EW domain, 33 verified sources.
-- Timings: aggregate 36 h run ~1.4 s; entity ~12.5 s (budget 60 s).
-- 205 tests green at bb50dc4.
+- Phases 1–6: contracts/schemas/scenario; deterministic engine (aggregate + entity); terrain/LOS/pathing/daylight;
+  Red doctrine + 8 COAs + adaptive search; land, air, maritime, space, cyber/EW, C2/autonomy domains; Cycle 2 scoring;
+  resumable parallel MC; sensitivity (OAT + Sobol); optimizer (NSGA-II); exports/figures; FastAPI + WS;
+  React workstation with Quick Start (Playwright smoke test passes); QA/provenance/golden tests; ASSUMPTIONS.md
+  generated; MODEL_REFERENCE.md assembled.
+- 4 sample designs build strictly and run; 261+ tests green (commit 663b90d).
 
 ## In progress
-- c2-autonomy (comms graph, fusion, authority/ROE, decision points, sample designs)
-- land-domain (catalog, DEFEND/fires/obstacles/UGV), air-domain (catalog, sorties, LM, AD/C-UAS),
-  maritime-domain (minimal: patrol, Red littoral, mines, port throughput), space-domain (minimal: ISR passes, SATCOM, alt-PNT flag)
-- frontend (map/replay/Quick Start/MC dashboard/builder/panels)
+- `scripts/overnight_production.sh` (detached; log `results/production.log`): production MC (4 designs × 5 variants ×
+  8 COAs × 6 seeds + resilience/scalability), sensitivity, adaptive Red, optimizer, MC on optimizer designs, exports.
 
-## Blocked / issues
-- 02:40–03:20 usage-limit pause (D-013).
-- Sample designs need land/air/maritime/space catalog ids (in progress) for strict builds.
+## Blocked / de-scoped (usage limits, D-013)
+- 02:40–03:20 and 04:45–08:20 usage-limit pauses.
+- TODO(blocked): full logistics consumption/resupply system (catalog only, D-015).
+- PARAMETER_EVIDENCE.md digest not finished (sources registry with 33 verified sources is done).
 
 ## Next
-- Integrate domain wave → qa-verify (golden directional tests, determinism, provenance) → docs-evidence
-  (ASSUMPTIONS.md, MODEL_REFERENCE.md) → production MC/sensitivity/optimizer runs → morning report.
+- Morning report (`docs/MORNING_REPORT.md`) from production results; final test run; commit.
