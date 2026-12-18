@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from sim.c2 import provide_systems
+from sim.c2 import C2_CONSTANTS, provide_systems
 from sim.c2.autonomy import roe_check
 from sim.c2.export import decision_matrix_csv, decision_tree_mermaid
 from sim.c2.testing import FakeWorld, entity, platform, sensor, weapon
@@ -281,3 +281,83 @@ def test_engine_integration_smoke():
         if ev.type in (EventType.DECISION_POINT, EventType.COMMS_LOST, EventType.TRACK_SHARED, EventType.ORDER_RECEIVED):
             assert set(EVENT_SCHEMA[ev.type]) <= set(ev.data), ev
     assert 0.0 <= m.comms_uptime_frac <= 1.0
+
+
+# ---- comms refresh cadence (A-C2-10) ---------------------------------------------------------
+def _comms(w: FakeWorld):
+    from sim.c2.comms import CommsSystem
+
+    return next(s for s in w.systems if isinstance(s, CommsSystem))
+
+
+def test_comms_refresh_cadence_and_hold_between_updates():
+    from sim.c2.comms import COMMS_UPDATE_S
+
+    w = world()
+    w.add_entity(entity("UNIT1", Side.BLUE, (20000, 17000)))
+    start(w)  # refresh at t=0
+    n0 = w.c2.n_updates
+    w.entities["UNIT1"].pos.x = 45000  # silently moves out of range: no topology event
+    w.tick()  # t=60 < COMMS_UPDATE_S: link state held
+    assert w.entities["UNIT1"].comms.connected and w.c2.n_updates == n0
+    w.run_until(COMMS_UPDATE_S + 1)  # due refresh picks up the move
+    assert not w.entities["UNIT1"].comms.connected
+    w.run_until(3600)
+    assert w.c2.n_updates == pytest.approx(3600 / COMMS_UPDATE_S + 1, abs=1)
+    assert _comms(w).n_forced == 0
+
+
+def test_topology_events_force_immediate_refresh():
+    w = world()
+    w.add_entity(entity("LEAF", Side.BLUE, (26000, 19200)))
+    start(w)
+    cs, q0 = _comms(w), w.entities["LEAF"].comms.quality
+    w.effects.add(EffectZone("J1", EffectKind.JAMMING_COMMS, Side.RED, Side.BLUE, 0.3, center=(26000, 19200), radius_m=2000))
+    w.tick()  # not due, but a jamming zone started
+    assert cs.n_forced == 1 and w.entities["LEAF"].comms.quality < q0
+    w.effects.zones(EffectKind.JAMMING_COMMS)[0].center = (26500, 19200)  # jammer moves: no forced refresh
+    w.tick()
+    w.tick()
+    assert cs.n_forced == 1
+    w.entities["C2_MAIN"].health.count = 0  # CP destroyed -> succession on this tick
+    t_kill = w.t
+    w.tick()
+    assert w.c2.root_id == "C2_ALT" and w.c2.root_changes[-1]["t"] == t_kill
+    w.c2.invalidate_comms()  # C2 action (EMCON / handover) forces a refresh
+    n = w.c2.n_updates
+    w.tick()
+    assert w.c2.n_updates == n + 1
+
+
+def test_lost_link_timer_fires_between_refreshes():
+    w = world()
+    w.add_entity(entity("UGV", Side.BLUE, (19000, 18000), platform("u"), level=AutonomyLevel.HUMAN_IN_THE_LOOP,
+                        lost_link=LostLinkBehavior.HOLD, mission=MissionKind.SCREEN))
+    start(w)  # refresh at t=0, now t=60
+    w.entities["UGV"].pos.x = 45000
+    w.effects.add(EffectZone("J9", EffectKind.JAMMING_COMMS, Side.RED, Side.BLUE, 0.1, center=(0, 0), radius_m=10))
+    w.tick()  # forced refresh at t=60: UGV disconnected since 60
+    t_lost = w.c2.disconnected_since["UGV"]
+    w.effects.add(EffectZone("J10", EffectKind.JAMMING_COMMS, Side.RED, Side.BLUE, 0.1, center=(0, 0), radius_m=10))
+    w.tick()  # forced refresh at t=120 -> next due refresh at 240, after the timer expiry at 180
+    assert _comms(w).next_t > t_lost + C2_TIMEOUT
+    w.run_until(t_lost + C2_TIMEOUT + 1)  # timer expires at t=180 regardless of refresh phase
+    assert "lost_link" in w.entities["UGV"].tags
+    note = [e for e in w.bus.of(EventType.NOTE) if e.data.get("kind") == "lost_link" and e.actor == "UGV"]
+    assert note and note[0].t == pytest.approx(t_lost + C2_TIMEOUT)
+
+
+def test_cadence_run_is_deterministic():
+    def log():
+        w = world(params=ModelParams())  # unreliable links so the availability draws matter
+        w.add_entity(entity("UNIT1", Side.BLUE, (20000, 17000)))
+        w.add_entity(entity("LEAF", Side.BLUE, (26000, 19200)))
+        start(w)
+        w.effects.add(EffectZone("J1", EffectKind.JAMMING_COMMS, Side.RED, Side.BLUE, 0.6, center=(26000, 19200), radius_m=3000))
+        w.run_until(2 * 3600)
+        return [e.to_json() for e in w.bus.events], w.c2.n_updates
+
+    assert log() == log()
+
+
+C2_TIMEOUT = C2_CONSTANTS.lost_link_timeout_s

@@ -28,6 +28,11 @@ sources:
     notes: >-
       Competition document supplied to teams; local copy in this repository (14 pp.), read in
       session. Authoritative for scenario framing, deliverables and Cycle 2 scoring weights only.
+      Checked 2026-12-18 against the PDF text: p. 5 Mission, "Starting on November 18, 2026,
+      Joint Force Next conducts an area defense centered on Camp Oland"; pp. 11-12 table
+      "Cycle 2 - Simulation Evaluation": Mission Accomplishment 50%, Human Risk & Force
+      Survivability 15%, Resource Efficiency 10%, Speed & Responsiveness 10%, Resilience 10%,
+      Force Efficiency & Scalability 5%.
 
   # ------------------------------------------------------------------------------------------
   # Method: combat modelling, wargaming, force ratios
@@ -232,7 +237,12 @@ sources:
     accessed: '2026-12-18'
     notes: >-
       Retrieved directly (version 4, updated May 6, 2026). Army SBS/SRR/MRR/LRR/LASSO requirement
-      figures (weight, endurance, range) and FY2026/FY2027 funding.
+      figures (weight, endurance, range) and FY2026/FY2027 funding. Re-read 2026-12-18: SBS
+      "weighs less than 0.33 pounds and can fly for at least 15 minutes"; SRR (small quadcopter
+      for platoons) "weighs less than 5 pounds and is able to fly for 30 minutes", current
+      selections Skydio X10D and Teal Black Widow; MRR "range of at least 10 kilometers (6 miles)
+      and an endurance of 30 minutes"; LRR "weight of less than 55 [pounds], a range of 40-60
+      [kilometers] and endurance of 5-10 hours".
 
   - id: SRC_GAASI_GRAY_EAGLE
     title: Gray Eagle (product page)
@@ -279,7 +289,9 @@ sources:
     notes: >-
       Manufacturer datasheet PDF retrieved directly (c. 2023). Group 3 tactical UAS offered for
       the Army Future Tactical UAS (RQ-7B Shadow replacement); takeoff weight, endurance, ceiling,
-      payload.
+      payload. Re-read 2026-12-18 (pdftotext): runway-independent hybrid-quadrotor VTOL
+      configuration; spec column "TAKEOFF WEIGHT 205 lbs", "ENDURANCE 14-hrs", "CEILING >15,000
+      msl." (unit not printed), "PAYLOAD 30-lb available".
 
   - id: SRC_SKYDIO_X10D
     title: Skydio X10D (product page)

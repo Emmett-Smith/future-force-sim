@@ -2,8 +2,11 @@
 
 Plain-language model
 --------------------
-Every 60 s of simulated time (every tick in aggregate mode) the Blue tactical network is
-rebuilt as a graph:
+Every ``COMMS_UPDATE_S`` (120 s) of simulated time - and immediately on the tick a discrete
+topology change is seen (C2 node / relay destroyed, displacing or grounded; a jamming, cyber-C2
+or SATCOM-outage zone starting or ending; SATCOM service lost; command handover; EMCON order;
+Red HQ lost) - the Blue tactical network is rebuilt as a graph. Between refreshes every entity
+keeps its last ``connected`` / ``quality`` / ``latency_s``:
 
 * **Nodes** - every alive Blue entity with a ``comms`` component, plus the command posts and
   relays of the design (``ForceDesign.c2_nodes``), plus one virtual "SATCOM" node.
@@ -18,8 +21,8 @@ rebuilt as a graph:
                                          link is only as good as its worse receiver)
   ``x min(COMMS modifier of both ends)``  other degradations registered by other domains
   ``x 0.5`` per end under a cyber *degrade* effect.
-  A link is usable when quality >= ``jam_link_loss_threshold`` and it passes this minute's
-  availability draw (probability ``comms_base_reliability``).
+  A link is usable when quality >= ``jam_link_loss_threshold`` and it passes this refresh's
+  availability draw (probability ``comms_base_reliability``; held until the next refresh).
 * **SATCOM links** connect SATCOM-capable nodes through the virtual SATCOM node when space
   reports SATCOM available (``world.blackboard["space.satcom_available"]``), each terminal
   available with probability ``satcom_availability x (1 - SATCOM_OUTAGE intensity)``; quality
@@ -49,7 +52,7 @@ import numpy as np
 from scipy.sparse.csgraph import csgraph_from_dense, dijkstra
 
 from sim.c2._util import base_seed, counter_uniform, pair_keys, run_metrics, stable_u64
-from sim.c2.runtime import C2_CONSTANTS, C2Runtime, LinkState
+from sim.c2.runtime import C2_CONSTANTS, COMMS_UPDATE_S, C2Runtime, LinkState
 from sim.core.contracts import (
     Category,
     Comms,
@@ -64,6 +67,9 @@ from sim.core.contracts import (
 
 CP_RANK = {"main_cp": 0, "tac_cp": 1, "ship": 2, "fires_cell": 3}
 REACHBACK_DOMAINS = (Domain.SPACE, Domain.CYBER)
+#: Effect kinds whose zones starting/ending change the network immediately (forced refresh).
+TOPOLOGY_EFFECTS = (EffectKind.JAMMING_COMMS, EffectKind.CYBER_C2, EffectKind.SATCOM_OUTAGE)
+__all__ = ["COMMS_UPDATE_S", "CommsSystem", "TOPOLOGY_EFFECTS", "comms_factor", "cyber_state", "red_c2_modifier"]
 
 
 def _safe_factor(world: Any, channel: ModChannel, e: Any) -> float:
@@ -163,6 +169,13 @@ class CommsSystem:
         self._debounced: dict[str, bool] = {}
         self._streak: dict[str, int] = {}
         self._redundancy: dict[str, int] = {}
+        self._sig: tuple | None = None
+        self._n_ents = -1
+        self._watch: list[str] = []
+        self._blue: list[str] = []
+        self._red: list[str] = []
+        self._ll_next = math.inf
+        self.n_forced = 0
 
     # ------------------------------------------------------------------------------
     def setup(self, world: Any) -> None:
@@ -192,12 +205,69 @@ class CommsSystem:
         return k
 
     def step(self, world: Any, dt: float) -> None:
-        if world.t < self.next_t - 1e-6:
+        """Refresh every ``COMMS_UPDATE_S`` or at once when the topology signature changes.
+
+        Between refreshes the last links/quality/latency are held. If an entity's lost-link
+        timer (``disconnected_since + lost_link_timeout_s``) expires between refreshes, the
+        after-update hooks (autonomy authority / lost-link) still run on that tick."""
+        sig = self._signature(world)
+        due = world.t >= self.next_t - 1e-6
+        if not due and sig == self._sig:
+            if world.t >= self._ll_next - 1e-6:
+                self._schedule_lost_link(world.t)
+                for fn in self.after_update:
+                    fn(world)
             return
+        if not due:
+            self.n_forced += 1
+        self._sig = sig
         self.next_t = world.t + max(self.c.comms_update_s, dt)
         self.update(world)
+        self._schedule_lost_link(world.t)
         for fn in self.after_update:
             fn(world)
+
+    def _schedule_lost_link(self, t: float) -> None:
+        """Earliest lost-link timer expiry strictly after ``t`` (inf if none)."""
+        to = self.c.lost_link_timeout_s
+        self._ll_next = min((s + to for s in self.rt.disconnected_since.values() if s + to > t + 1e-6), default=math.inf)
+
+    def _lists(self, world: Any) -> dict[str, Any]:
+        """Sorted id lists (Blue/Red comms entities, watched C2 nodes/relays), rebuilt only when
+        the entity count changes (entities are only added during a run; comms components are
+        assigned at build/setup)."""
+        ents = world.entities
+        if len(ents) != self._n_ents:
+            self._n_ents = len(ents)
+            kinds, red_hq = self.rt.node_kind, set(getattr(self, "red_hq_ids", ()))
+            ids = sorted(eid for eid, e in ents.items() if e.comms is not None)
+            self._blue = [eid for eid in ids if ents[eid].side is Side.BLUE]
+            self._red = [eid for eid in ids if ents[eid].side is Side.RED]
+            self._watch = [eid for eid in ids if eid in red_hq or (ents[eid].side is Side.BLUE
+                                                                   and (eid in kinds or ents[eid].comms.mesh_relay))]
+            self._watch += sorted(red_hq - set(ids))
+        return ents
+
+    def _signature(self, world: Any) -> tuple:
+        """Cheap per-tick fingerprint of the discrete network state: C2 nodes / relays alive,
+        displacing or grounded; active jamming / cyber / SATCOM-outage zones (ids only, so a
+        jammer moving does not force a refresh); SATCOM service; Red HQ alive; C2 actions
+        (``topology_epoch``: EMCON, CP handover/relocation)."""
+        ents = self._lists(world)
+        nodes = []
+        for eid in self._watch:
+            e = ents.get(eid)
+            if e is None:
+                nodes.append(None)
+            else:
+                nodes.append((e.alive, "c2_displacing" in e.tags, e.status is EntityStatus.GROUNDED))
+        t = world.t
+        try:
+            zones = tuple(sorted(z.id for z in world.effects.zones(None, t) if z.kind in TOPOLOGY_EFFECTS))
+        except Exception:  # noqa: BLE001 - light test worlds
+            zones = ()
+        return (self._n_ents, tuple(nodes), zones, bool(world.blackboard.get("space.satcom_available", True)),
+                self.rt.root_override, self.rt.topology_epoch)
 
     # ------------------------------------------------------------------------------
     def _root(self, world: Any, status: dict[str, dict[str, Any]]) -> str | None:
@@ -222,10 +292,9 @@ class CommsSystem:
         nodes: list[Any] = []
         reach: list[Any] = []
         links_out: dict[str, LinkState] = {}
-        for eid in sorted(world.entities):
-            e = world.entities[eid]
-            if e.side is not Side.BLUE or e.comms is None:
-                continue
+        ents = self._lists(world)
+        for eid in self._blue:
+            e = ents[eid]
             is_c2 = eid in rt.node_kind
             if not e.alive:
                 links_out[eid] = LinkState(cause="destroyed")
@@ -359,10 +428,10 @@ class CommsSystem:
                 hops[v] = hops[u] + 1
                 via[v] = u
                 satflag[v] = satflag[u] or u == hub or v == hub
-            for a in range(nb):
-                for b in range(a + 1, nb):
-                    if Q[a, b] > 0 and np.isfinite(dist[a]) and np.isfinite(dist[b]):
-                        links.append({"a": ids[bb[a]], "b": ids[bb[b]], "quality": round(float(Q[a, b]), 3), "kind": "radio"})
+            fin = np.isfinite(dist[:nb])
+            ua, ub = np.nonzero(np.triu(Q > 0, 1) & fin[:, None] & fin[None, :])  # row-major = old loop order
+            for a, b in zip(ua.tolist(), ub.tolist(), strict=True):
+                links.append({"a": ids[bb[a]], "b": ids[bb[b]], "quality": round(float(Q[a, b]), 3), "kind": "radio"})
             if np.isfinite(dist[hub]):
                 for a in range(nb):
                     if sq[a] > 0 and np.isfinite(dist[a]) and (via[a] == hub or via[hub] == a):
@@ -493,9 +562,10 @@ class CommsSystem:
         rt.red_c2_factor = factor
         world.blackboard["c2.red_hq_alive"] = hq_ok
         thr, jam_e = float(p.jam_link_loss_threshold), float(p.jam_comms_effect)
-        for eid in sorted(world.entities):
-            e = world.entities[eid]
-            if e.side is not Side.RED or e.comms is None or not e.alive:
+        ents = self._lists(world)
+        for eid in self._red:
+            e = ents[eid]
+            if not e.alive:
                 continue
             q = 1.0 - jam_e * _intensity(world, EffectKind.JAMMING_COMMS, e.pos.x, e.pos.y, Side.RED)
             e.comms.connected = q >= thr

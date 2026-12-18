@@ -331,6 +331,7 @@ class DecisionPointSystem:
         if isinstance(to, str) and to in rt.node_kind:  # transfer of command to another CP
             def handover(w: Any, to=to) -> None:
                 rt.root_override = to
+                rt.invalidate_comms()
                 w.emit(EventType.NOTE, side=Side.BLUE, actor=to, target=node, text=f"{to} assumes command", kind="c2_handover")
                 record_dp_effect(w, rec, w.t)
             self._schedule(world.t + C2_CONSTANTS.command_handover_s, handover)
@@ -340,6 +341,7 @@ class DecisionPointSystem:
         if e is None or not e.alive or tgt is None:
             return True
         e.tags.add("c2_displacing")
+        rt.invalidate_comms()
         if e.mobility is not None and e.mobility.mclass is not MobilityClass.STATIC:
             apply_mission(world, e, Mission(MissionKind.MOVE, target_xy=tgt, params={"c2_relocation": reason}), spread_m=0.0)
             self.orders.watch_displacement(e.id, tgt)

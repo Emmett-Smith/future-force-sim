@@ -1,7 +1,8 @@
 # Cycle 2 scoring configuration (analytics-owned).
 #
 # Top-level criterion weights are NOT configurable: they are fixed to the published Cycle 2
-# weights in sim/core/contracts.py::CYCLE2_WEIGHTS. Everything below is a documented, tunable
+# weights in sim/core/contracts.py::CYCLE2_WEIGHTS (Source: SRC_FF_COMPETITOR_GUIDE pp. 11-12,
+# table "Cycle 2 - Simulation Evaluation"). Everything below is a documented, tunable
 # choice of OUR scoring model (the judges' sub-metrics are unpublished), so every value here is
 # notional: true with a rationale. Sub-metric weights inside each criterion must sum to 1.
 #

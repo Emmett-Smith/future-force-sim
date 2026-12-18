@@ -112,7 +112,7 @@ platforms:
     provenance:
       default: {notional: true, rationale: "Representative 155 mm SP howitzer class values matching the red.yaml artillery scale"}
       fields:
-        weapons.0.range_m: {source: SRC_CRS_R46721, note: "Cannon artillery range of about 30 km as stated in the report"}
+        weapons.howitzer_155.range_m: {source: SRC_CRS_R46721, note: "Cannon artillery range of about 30 km as stated in the report"}
   - id: blue_mbt
     name: "Main battle tank (Abrams-class, notional)"
     side: blue
@@ -214,8 +214,8 @@ platforms:
     provenance:
       default: {notional: true, rationale: "Representative rocket-launcher class values; effects radius/Pk are abstract model choices"}
       fields:
-        weapons.0.range_m: {source: SRC_CRS_R46721, note: "GMLRS range of 70+ km as stated in the report's discussion of rocket artillery"}
-        weapons.0.ammo: {source: SRC_LM_HIMARS, note: "Manufacturer page: launcher carries one pod of six GMLRS rockets (or one ATACMS)"}
+        weapons.guided_rocket.range_m: {source: SRC_CRS_R46721, note: "GMLRS range of 70+ km as stated in the report's discussion of rocket artillery"}
+        weapons.guided_rocket.ammo: {source: SRC_LM_HIMARS, note: "Manufacturer page: launcher carries one pod of six GMLRS rockets (or one ATACMS)"}
   - id: blue_mortar_120
     name: "120 mm mortar carrier (notional)"
     side: blue

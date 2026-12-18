@@ -186,6 +186,7 @@ class MetricsCollector:
         cas = exposed = crewed_lost = unc_lost = plat0 = c2_lost = 0
         cp0 = cp1 = rcp0 = rcp1 = cost = loss = 0.0
         r_lost = r_cas = 0
+        fails: dict[Side, int] = {}
         for e in world.entities.values():
             h, pf = e.health, e.platform
             lost = h.initial - h.count
@@ -194,9 +195,16 @@ class MetricsCollector:
             # munitions cost (orchestrator fix; see DECISIONS D-016).
             spent = _expended_platforms(e)
             spent = min(spent, lost)
-            lost -= spent
-            if spent and e.side is Side.BLUE:
-                self.munitions[Side.BLUE] = self.munitions.get(Side.BLUE, 0.0) + spent * pf.unit_cost_usd
+            # Reliability failures of uncrewed systems (logistics.reliability) are mission aborts,
+            # not combat losses: excluded from losses / casualties / loss cost the same way, but
+            # not charged as munitions (platform assumed recovered after the battle).
+            failed = min(_failed_platforms(e), lost - spent)
+            if failed:
+                fails[e.side] = fails.get(e.side, 0) + failed
+            lost -= spent + failed
+            spent += failed  # counts as surviving combat power below
+            if spent > failed and e.side is Side.BLUE:
+                self.munitions[Side.BLUE] = self.munitions.get(Side.BLUE, 0.0) + (spent - failed) * pf.unit_cost_usd
             if e.side is Side.BLUE:
                 cas += h.personnel_initial - h.personnel
                 dep = e.state.get("core", {}).get("deploy_xy") or (e.pos.x, e.pos.y)
@@ -234,6 +242,8 @@ class MetricsCollector:
         m.kill_chain_completions = sum(1 for t in self.tracked if t in self.engaged)
         m.blue_c2_nodes_lost = int(c2_lost)
         m.extra.setdefault("core.red_munitions_cost_usd", self.munitions.get(Side.RED, 0.0))
+        m.extra.setdefault("logistics.blue_uxs_failures", float(fails.get(Side.BLUE, 0)))
+        m.extra.setdefault("logistics.red_uxs_failures", float(fails.get(Side.RED, 0)))
         for k, v in self.overrides.items():
             setattr(m, k, v)
         return m
@@ -252,6 +262,11 @@ class MetricsSystem:
             return
         self.next_t = world.t + self.interval
         world.metrics.sample(world, self.interval)
+
+
+def _failed_platforms(e: Any) -> int:
+    """Platforms lost to reliability failures (``logistics.reliability``; not combat losses)."""
+    return int(e.state.get("reliability", {}).get("failed", 0) or 0)
 
 
 def _expended_platforms(e: Any) -> int:

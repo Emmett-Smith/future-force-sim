@@ -27,7 +27,7 @@ variants:
                 satcom_availability: 0.75, cyber_success_prob: 0.4}
   - id: conservative_autonomy
     name: "Conservative autonomy"
-    description: "Autonomous/uncrewed systems are less capable and less reliable than claimed and need more human oversight time."
+    description: "Blue autonomous/uncrewed systems are less capable and less reliable than claimed and need more human oversight time (Red autonomy is varied separately: A-AUT-04/05, red_uas_mult)."
     rationale: "Guards against over-claiming autonomy; a design that only wins with optimistic autonomy is fragile."
     overrides: {autonomy_pd_mult: 0.7, autonomy_pk_mult: 0.6, uxs_reliability_mult: 0.5, latency_hotl_s: 45,
                 latency_autonomous_s: 15, battery_turnaround_mult: 1.5}

@@ -26,10 +26,18 @@ from typing import Any
 
 import networkx as nx
 
+# NOTIONAL: comms-graph refresh cadence (s of simulated time). Tactical network topology changes
+# on minute scales (a ground unit moves ~1-2 km in 2 min, well inside 10-30 km radio ranges);
+# 120 s equals lost_link_timeout_s so lost-link timing is unchanged, and discrete topology events
+# (C2 node/relay loss, cyber/jamming/SATCOM-outage zone on/off, CP displacement or handover,
+# EMCON orders) force an immediate refresh. Cuts the dominant aggregate-mode C2 cost in half.
+COMMS_UPDATE_S: float = 120.0
+
 
 @dataclass(frozen=True)
 class C2Constants:
-    comms_update_s: float = 60.0
+    comms_update_s: float = COMMS_UPDATE_S
+    coverage_cache_s: float = 60.0  # ISR-coverage trigger cache (policy.py); kept at the old 60 s
     range_fade: float = 0.4
     relay_height_bonus_per_m: float = 1.0 / 400.0
     relay_height_bonus_max: float = 0.5
@@ -65,8 +73,10 @@ class C2Constants:
 C2_CONSTANTS = C2Constants()
 
 _ROWS: list[tuple[str, str, str, str]] = [
-    ("A-C2-10", "comms_update_s", "Comms graph recomputed every 60 s of simulated time (every tick in aggregate mode)",
-     "Network state changes on minute scales; keeps entity mode fast"),
+    ("A-C2-10", "comms_update_s", "Comms graph recomputed every 120 s of simulated time, and immediately when a C2 node "
+     "or relay is lost, a jamming/cyber/SATCOM-outage zone starts or ends, a CP displaces or hands over, or EMCON is ordered; "
+     "between refreshes links, quality and latency are held",
+     "Network state changes on minute scales; 120 s = lost-link timeout; keeps aggregate Monte Carlo within budget"),
     ("A-C2-11", "range_fade", "Radio link quality falls with range: q = 1 - 0.4 (d/R)^2 (0.6 at maximum range)",
      "Signal margin shrinks with distance, so jamming bites hardest on long links"),
     ("A-C2-12", "relay_height_bonus_per_m", "Relay range x (1 + min(0.5, antenna height above sea level / 400 m))",
@@ -168,7 +178,12 @@ class C2Runtime:
     pending_effects: dict[str, dict[str, Any]] = field(default_factory=dict)  # order/message id -> DP record
     counters: dict[str, float] = field(default_factory=dict)
     roe_ctx: Any = None
+    topology_epoch: int = 0  # bumped by C2 actions that change the network (forces a comms refresh)
     _graph: nx.Graph | None = None
+
+    def invalidate_comms(self) -> None:
+        """Ask the comms system to rebuild the graph on its next step (EMCON, CP move/handover)."""
+        self.topology_epoch += 1
 
     # ---- queries ---------------------------------------------------------------------
     def link(self, eid: str) -> LinkState | None:

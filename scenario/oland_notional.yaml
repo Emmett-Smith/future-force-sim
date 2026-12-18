@@ -276,4 +276,4 @@ scenario:
     blue_constraints: {notional: true, rationale: "Order-of-magnitude budget/personnel caps for a reinforced task force"}
     scoring_refs:     {notional: true, rationale: "Normalisation anchors chosen so typical outcomes span 0-1"}
     phase_lines:      {notional: true, rationale: "Control measures placed at natural terrain breaks"}
-    start_time:       {notional: true, rationale: "Guide gives 18 Nov 2026 start; hour assumed 00:00 local"}
+    start_time:       {source: SRC_FF_COMPETITOR_GUIDE, note: "Date from Guide p. 5 ('Starting on November 18, 2026'); the 00:00 local start hour is a model assumption"}

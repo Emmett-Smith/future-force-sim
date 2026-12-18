@@ -88,6 +88,13 @@ def apply_control(world: Any, e: Any, kind: str, payload: dict[str, Any], autono
             e.tags.add("emcon")
         else:
             e.tags.discard("emcon")
+        _invalidate_comms(world)
+
+
+def _invalidate_comms(world: Any) -> None:
+    rt = getattr(world, "c2", None)
+    if rt is not None and hasattr(rt, "invalidate_comms"):
+        rt.invalidate_comms()
 
 
 @dataclass
@@ -231,4 +238,5 @@ class OrdersSystem:
             if d["t_arrive"] is not None and world.t - d["t_arrive"] >= C2_CONSTANTS.cp_setup_s:
                 e.tags.discard("c2_displacing")
                 self._displacing.pop(eid)
+                _invalidate_comms(world)
                 world.emit(EventType.NOTE, side=Side.BLUE, actor=eid, text="command post re-established", kind="c2_reestablished")

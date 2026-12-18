@@ -55,6 +55,7 @@ platforms:
         speed_road_kph: {source: SRC_SKYDIO_X10D, note: "Specs: max flight speed 45 mph (= 72 km/h)"}
         speed_xc_kph: {source: SRC_SKYDIO_X10D, note: "Specs: max flight speed 45 mph (= 72 km/h)"}
         weather_limits.wind_mps: {source: SRC_SKYDIO_X10D, note: "Specs: max gust handling 28.6 mph / 46 km/h (= 12.8 m/s)"}
+        endurance_h: {source: SRC_CRS_IF12668, note: "SRR (platoon quadcopter) requirement: weighs less than 5 pounds and is able to fly for 30 minutes (= 0.5 h); a requirement figure, not a measured spec"}
 
   - id: blue_uas_g2_isr
     name: "Group 2 ISR UAS (ScanEagle-class, notional)"
@@ -100,7 +101,7 @@ platforms:
     speed_road_kph: 110
     speed_xc_kph: 110
     cruise_alt_m: 1500
-    endurance_h: 12
+    endurance_h: 14
     turnaround_h: 2
     signature: 0.5
     combat_value: 0.0
@@ -115,7 +116,9 @@ platforms:
     weather_limits: {wind_mps: 15, ceiling_m: 200}
     tags: [uas, isr]
     provenance:
-      default: {notional: true, rationale: "Representative Group 3 tactical UAS class values (endurance ~half a day, longer-range EO/IR); no data sheet values used"}
+      default: {notional: true, rationale: "Representative Group 3 tactical UAS class values (longer-range EO/IR); only endurance is taken from a data sheet"}
+      fields:
+        endurance_h: {source: SRC_TEXTRON_AEROSONDE_FTUAS, note: "Datasheet (Aerosonde 4.8 HQ, runway-independent Group 3 FTUAS): ENDURANCE 14-hrs"}
 
   - id: blue_uas_g4_male
     name: "Group 4/5 MALE armed UAS (Gray Eagle-class, notional)"

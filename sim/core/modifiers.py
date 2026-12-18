@@ -11,8 +11,11 @@ functions of the world state at tick start and the entity.
 
 Built-in core modifiers (registered by :func:`register_core_modifiers`, names ``core.*``):
 
-* ``DETECT_SENSOR core.autonomy_pd``  uncrewed observer -> ``autonomy_pd_mult``.
-* ``PK_SHOOTER core.autonomy_pk``     uncrewed shooter at HOTL/AUTONOMOUS -> ``autonomy_pk_mult``.
+* ``DETECT_SENSOR core.autonomy_pd``  uncrewed observer -> ``autonomy_pd_mult`` (Blue) /
+  ``red_autonomy_pd_mult`` (Red). Split by side so "better Blue autonomy" does not also help
+  Red drones find Blue.
+* ``PK_SHOOTER core.autonomy_pk``     uncrewed shooter at HOTL/AUTONOMOUS -> ``autonomy_pk_mult``
+  (Blue) / ``red_autonomy_pk_mult`` (Red).
 * ``PK_SHOOTER core.suppression``     shooter -> ``1 - 0.5 * suppression``.
 * ``PK_SHOOTER core.red_fires``       Red INDIRECT weapons -> ``red_fires_mult``.
 * ``PK_SHOOTER core.red_ad``          Red SAM / AD gun / C-UAS weapons -> ``red_ad_mult``.
@@ -87,13 +90,17 @@ _AD_KINDS = (WeaponKind.SAM, WeaponKind.AD_GUN, WeaponKind.C_UAS_KINETIC, Weapon
 
 
 def _autonomy_pd(world: Any, e: Entity, spec: Any) -> float:
-    return 1.0 if e.platform.crewed else float(world.params.autonomy_pd_mult)
+    if e.platform.crewed:
+        return 1.0
+    p = world.params
+    return float(p.red_autonomy_pd_mult if e.side is Side.RED else p.autonomy_pd_mult)
 
 
 def _autonomy_pk(world: Any, e: Entity, spec: Any) -> float:
     if e.platform.crewed or e.autonomy is None or e.autonomy.level not in _AUTONOMOUS_ENGAGE:
         return 1.0
-    return float(world.params.autonomy_pk_mult)
+    p = world.params
+    return float(p.red_autonomy_pk_mult if e.side is Side.RED else p.autonomy_pk_mult)
 
 
 def _suppression_shooter(world: Any, e: Entity, spec: Any) -> float:

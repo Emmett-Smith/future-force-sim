@@ -25,7 +25,8 @@ Per-look probability, with ``u = slant_range / R_eff``::
 
 ``F_sensor`` / ``F_target`` are the products of the named modifiers on channels DETECT_SENSOR /
 DETECT_TARGET (the built-in ``core.autonomy_pd`` makes F_sensor include ``autonomy_pd_mult`` for
-uncrewed observers; jamming, smoke, EMCON, ... are registered by domain packages).
+Blue uncrewed observers and ``red_autonomy_pd_mult`` for Red ones; jamming, smoke, EMCON, ... are
+registered by domain packages).
 Domain filter: each sensor kind detects a default set of domains (``DEFAULT_DETECTS``) unless the
 YAML ``detects`` whitelist says otherwise; air radars ignore air targets below
 ``min_alt_target_m``; space and cyber entities are never detectable.
@@ -47,7 +48,8 @@ Effective single-shot kill probability (both fidelities)
     Pk_eff = pk[target_class] x pk_mult x F_shooter x F_target x S
 
 * ``F_shooter`` = product of PK_SHOOTER modifiers (built-ins: shooter suppression ``1 - 0.5 s``,
-  ``autonomy_pk_mult`` for uncrewed HOTL/AUTONOMOUS shooters, ``red_fires_mult`` /
+  ``autonomy_pk_mult`` (Blue) / ``red_autonomy_pk_mult`` (Red) for uncrewed HOTL/AUTONOMOUS
+  shooters, ``red_fires_mult`` /
   ``red_ad_mult`` for Red indirect / air-defence weapons; domains add GNSS / link effects).
 * ``F_target`` = product of PK_TARGET modifiers (built-ins: prepared defence
   ``1 - (1 - prepared_defense_mult) x posture_prepared`` and the land-cover ``cover_pk_mult``).

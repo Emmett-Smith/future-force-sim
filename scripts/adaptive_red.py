@@ -44,7 +44,7 @@ def main() -> None:
             t0 = time.time()
             calls = [0]
 
-            def evaluate(coa, d=d):
+            def evaluate(coa, d=d, calls=calls):
                 calls[0] += 1
                 cd = coa.model_dump(mode="json")
                 cd["_base"] = coa.id if coa.id in coas else scen.standard_coa

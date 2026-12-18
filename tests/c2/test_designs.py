@@ -108,3 +108,15 @@ if __name__ == "__main__":  # quick budget table: python tests/c2/test_designs.p
             continue
         c, p = totals(dd)
         print(f"{n:22s} cost {c / 1e9:5.3f}B personnel {p:5d} elements {len(dd.elements)}")
+
+
+def test_sample_designs_pass_api_validation():
+    """API/Force-Builder validator must accept every shipped design (C2 nodes are valid targets of
+    relocate_c2 handovers and emcon actions)."""
+    from sim.core.catalog import get_catalog, get_design, get_scenario
+    from sim.core.design_tools import validate_design
+
+    cat, sc = get_catalog(), get_scenario()
+    for did in ["baseline_balanced", "autonomy_max", "legacy_heavy", "sensor_strike_mesh", "hybrid_resilient"]:
+        errors, _ = validate_design(get_design(did), cat, sc)
+        assert errors == [], (did, errors)

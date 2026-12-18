@@ -165,7 +165,13 @@ def design_path(design_id: str) -> Path:
     p = Path(design_id)
     if p.suffix in (".yaml", ".yml") and p.exists():
         return p
-    return DESIGN_DIR / f"{design_id}.yaml"
+    p = DESIGN_DIR / f"{design_id}.yaml"
+    if not p.exists():  # optimizer output (same lookup order as analytics.montecarlo.find_design_path)
+        root = Path(os.environ.get("FFS_RESULTS_DIR", DESIGN_DIR.parent.parent / "results"))
+        alt = root / "optimizer" / "designs" / f"{design_id}.yaml"
+        if alt.exists():
+            return alt
+    return p
 
 
 def get_design(design_id: str) -> ForceDesign:

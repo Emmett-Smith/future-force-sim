@@ -119,14 +119,14 @@ def numeric_leaves(obj: Any, prefix: str = "") -> list[tuple[str, float]]:
         for k, v in obj.items():
             if k in ("provenance",):
                 continue
+            k = k.value if hasattr(k, "value") else k  # enum keys (e.g. pk by TargetClass) -> plain value
             out.extend(numeric_leaves(v, f"{prefix}.{k}" if prefix else str(k)))
     elif isinstance(obj, (list, tuple)):
         for i, v in enumerate(obj):
             key = str(i)
             if isinstance(v, dict):
-                key = str(v.get("id") or v.get("kind") or i)
-                if hasattr(key, "value"):
-                    key = key.value  # type: ignore[attr-defined]
+                raw = v.get("id") or v.get("kind") or i
+                key = str(raw.value if hasattr(raw, "value") else raw)  # enum kinds -> plain value
             out.extend(numeric_leaves(v, f"{prefix}.{key}" if prefix else key))
     return out
 
@@ -739,15 +739,21 @@ class ModelParams(Strict):
                                    "Tactical radio/mesh relay latency", group="c2")
     c2_processing_s: float = P(60.0, "A-C2-06", "Staff processing time at a CP for shared tracks", 15, 300,
                                "Fusion/targeting cell processing time", group="c2")
-    comms_base_reliability: float = P(0.98, "A-C2-07", "Per-tick link availability absent EW", 0.9, 1.0,
+    comms_base_reliability: float = P(0.98, "A-C2-07", "Per-refresh link availability absent EW: each in-range link is up with this probability at each comms-graph refresh (every 120 s, or sooner on a topology event); the draw holds until the next refresh", 0.9, 1.0,
                                       "Tactical networks are not perfectly reliable", group="c2")
     # ---- Autonomy effectiveness ------------------------------------------------------
-    autonomy_pd_mult: float = P(1.0, "A-AUT-01", "Detection multiplier for uncrewed systems' onboard autonomy", 0.5, 1.2,
+    autonomy_pd_mult: float = P(1.0, "A-AUT-01", "Detection multiplier for Blue uncrewed systems' onboard autonomy (Red: A-AUT-04)", 0.5, 1.2,
                                 "Claimed autonomy performance may not be realised", group="autonomy")
-    autonomy_pk_mult: float = P(1.0, "A-AUT-02", "Pk multiplier for uncrewed systems engaging at HOTL/AUTONOMOUS", 0.5, 1.2,
+    autonomy_pk_mult: float = P(1.0, "A-AUT-02", "Pk multiplier for Blue uncrewed systems engaging at HOTL/AUTONOMOUS (Red: A-AUT-05)", 0.5, 1.2,
                                 "Autonomous target recognition errors reduce effectiveness", group="autonomy")
-    uxs_reliability_mult: float = P(1.0, "A-AUT-03", "Multiplier on uncrewed systems' MTBF", 0.4, 1.5,
+    uxs_reliability_mult: float = P(1.0, "A-AUT-03", "Multiplier on Blue uncrewed systems' MTBF (Red uncrewed systems use catalog MTBF x 1.0)", 0.4, 1.5,
                                     "Field reliability of new uncrewed systems uncertain", group="autonomy")
+    red_autonomy_pd_mult: float = P(1.0, "A-AUT-04", "Detection multiplier for Red uncrewed systems' onboard autonomy", 0.5, 1.2,
+                                    "Adversary autonomy performance is as uncertain as Blue's; separate so Blue claims do not move Red", group="autonomy")
+    red_autonomy_pk_mult: float = P(1.0, "A-AUT-05", "Pk multiplier for Red uncrewed systems engaging at HOTL/AUTONOMOUS", 0.5, 1.2,
+                                    "Adversary autonomous target recognition quality unknown; separate from Blue", group="autonomy")
+    uxs_default_mtbf_h: float = P(100.0, "A-AUT-06", "MTBF (operating hours) for an uncrewed platform whose catalog entry gives none", 30, 300,
+                                  "Mid-range of the catalog's notional uncrewed MTBF entries (40-200 h); fallback only", group="autonomy")
     # ---- EW / cyber / space ----------------------------------------------------------
     ew_intensity_mult: float = P(1.0, "A-EW-01", "Scales the intensity of all jamming zones", 0.5, 2.0,
                                  "Adversary EW capability is uncertain and contested", group="ew")
@@ -796,7 +802,7 @@ class ModelParams(Strict):
     obstacle_attrition: float = P(0.04, "A-ENG-02", "Fraction of crossing unit lost to an obstacle belt", 0.0, 0.1,
                                   "Abstract obstacle lethality", group="engineer")
     # ---- Logistics ---------------------------------------------------------------------
-    resupply_rate_mult: float = P(1.0, "A-LOG-01", "Scales resupply throughput from Camp/Port", 0.5, 1.5,
+    resupply_rate_mult: float = P(1.0, "A-LOG-01", "Scales resupply throughput (resupply vehicles and Camp/Port supply points)", 0.5, 1.5,
                                   "Sustainment throughput uncertain", group="logistics")
     battery_turnaround_mult: float = P(1.0, "A-LOG-02", "Scales recharge/turnaround time of uncrewed systems", 0.5, 2.0,
                                        "Charging infrastructure and spares uncertain", group="logistics")

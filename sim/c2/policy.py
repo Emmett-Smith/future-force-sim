@@ -149,7 +149,7 @@ class Perception:
     def coverage(self, world: Any, sector: str | None) -> float:
         key = sector or "_AO"
         cached = self._cov.get(key)
-        if cached and world.t - cached[0] < C2_CONSTANTS.comms_update_s - 1e-6:
+        if cached and world.t - cached[0] < C2_CONSTANTS.coverage_cache_s - 1e-6:
             return cached[1]
         G = self._grid(sector)
         if len(G) == 0:

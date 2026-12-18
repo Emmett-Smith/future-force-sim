@@ -4,10 +4,10 @@ UV := uv
 PORT ?= 8000
 WEB_PORT ?= 5173
 
-.PHONY: help setup dev api web test test-fast lint mc optimize sensitivity assumptions model-reference report clean
+.PHONY: help setup dev api web test test-fast lint mc optimize sensitivity assumptions model-reference report clean bench production-v2 summary
 
 help:
-	@echo "make setup | dev | api | web | test | test-fast | lint | mc | optimize | sensitivity | assumptions"
+	@echo "make setup | dev | api | web | test | test-fast | lint | mc | optimize | sensitivity | assumptions | bench | production-v2 | summary"
 
 setup:
 	test -d .venv || $(UV) venv --python 3.12 .venv
@@ -49,6 +49,15 @@ assumptions:  ## regenerate ASSUMPTIONS.md from code + data
 
 model-reference:  ## assemble docs/MODEL_REFERENCE.md from docs/model_notes/
 	$(PY) scripts/build_model_reference.py
+
+bench:  ## aggregate-mode throughput benchmark (runs/min)
+	$(PY) scripts/bench_aggregate.py
+
+production-v2:  ## full wave-2 evidence pipeline (detached; log results/production_v2.log)
+	nohup bash scripts/production_v2.sh > results/production_v2.log 2>&1 &
+
+summary:  ## git-tracked summary tables for the v2 studies -> results/summary/v2/
+	$(PY) scripts/summarize_study.py --studies production_v2,production_v2_top --out v2
 
 clean:
 	rm -rf .pytest_cache .ruff_cache results/runs results/mc

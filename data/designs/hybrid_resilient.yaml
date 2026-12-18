@@ -1,0 +1,186 @@
+design:
+  id: hybrid_resilient
+  name: "Hybrid Resilient Defense (crewed core + uncrewed depth)"
+  version: "0.1"
+  author: orchestrator
+  tags: [sample, hybrid, combined_arms, uncrewed_depth]
+  description: >
+    Wave-2 hybrid built from the overnight evidence (MORNING_REPORT 4.4): baseline_balanced's crewed,
+    EW-resilient core (three mech companies on the west-bank bridges, tank reserve, three-CP C2 with
+    relays, aerostat and pLEO SATCOM, pre-delegated decision points) plus autonomy_max's uncrewed depth
+    layers (armed UGVs, a larger ISR UGV screen, more loitering munitions, swarm packages), and a
+    hardened northern avenue (Route 2 / Hogberg), which adaptive Red found to be the weak point of the
+    crewed-centric designs. Costs come from the platform catalogs (all notional unless cited).
+  concept: >
+    Same scheme of maneuver as baseline_balanced: deny the Vessa river line forward of Camp Oland.
+    Changes: (1) an armed-UGV platoon and a pre-emplaced obstacle belt hold the northern crossing
+    so that a northern envelopment meets obstacles and uncrewed fires before it reaches crewed
+    positions; (2) more G2 ISR on the northern avenue; (3) a deeper uncrewed strike layer (small and
+    large LMs, swarm packages) in EA EAST, so that more of the attrition happens before Red reaches
+    crewed battle positions (lower human risk); (4) the crewed north company is slimmed to 8 IFVs
+    because the UGV platoon and the belt carry part of its task. Under heavy EW the uncrewed layers fall
+    back to pre-delegated autonomous engagement inside rural EA EAST only (DP2), and the crewed core
+    does not depend on the network to hold.
+  c2_nodes:
+    - {id: C2_MAIN, name: "JFN Main CP (Camp Oland)", kind: main_cp, platform: blue_cp_main, position: {named: CP_MAIN}}
+    - {id: C2_TAC, name: "TF Tactical CP", kind: tac_cp, platform: blue_cp_tac, position: {named: CP_TAC}, parent: C2_MAIN}
+    - {id: C2_ALT, name: "Alternate CP (Port)", kind: main_cp, platform: blue_cp_tac, position: {named: CP_ALT}, parent: C2_MAIN}
+    - {id: C2_RELAY_N, name: "Hogberg Relay", kind: relay, platform: blue_relay_node, position: {named: RELAY_HOGBERG}, parent: C2_TAC}
+    - {id: C2_RELAY_C, name: "Camp Heights Relay", kind: relay, platform: blue_relay_node, position: {named: RELAY_HEIGHTS}, parent: C2_TAC}
+    - {id: C2_AEROSTAT, name: "Camp Aerostat Relay", kind: aerostat, platform: blue_relay_aerostat, position: {xy: [16500, 18500]}, parent: C2_MAIN}
+  elements:
+    # --- Crewed maneuver: west-bank battle positions + reserve
+    - {id: MECH_N, name: "A Co (Mech) - North bridge", platform: blue_ifv, quantity: 8, mission: defend, position: {named: BP_N1}, parent: C2_TAC}
+    - {id: MECH_C, name: "B Co (Mech) - Highway bridge", platform: blue_ifv, quantity: 14, mission: defend, position: {named: BP_C1}, parent: C2_TAC}
+    - {id: MECH_S, name: "C Co (Mech) - South bridge", platform: blue_ifv, quantity: 10, mission: defend, position: {named: BP_S1}, parent: C2_TAC}
+    - {id: TANK_RES, name: "D Co (Tank) - Reserve", platform: blue_mbt, quantity: 14, mission: reserve, reserve: true, position: {named: BP_C2}, parent: C2_MAIN}
+    - {id: HELO_RES, name: "Attack helicopter section - aviation reserve", platform: blue_attack_helo, quantity: 2, mission: reserve, reserve: true, position: {named: LS_AIRFIELD}, start: {named: LS_AIRFIELD}, parent: C2_MAIN}
+    - {id: ATGM_C, name: "Anti-armor platoon (Camp Heights)", platform: blue_atgm_team, quantity: 8, mission: defend, position: {named: BP_C2}, parent: C2_TAC}
+    - {id: INF_CITY, name: "Infantry platoon (Oland City)", platform: blue_inf_squad, quantity: 6, mission: defend, position: {named: BP_CITY}, parent: C2_MAIN}
+    - {id: ENG, name: "Engineer platoon", platform: blue_engineer_squad, quantity: 4, mission: obstacle, position: {named: OBS_C}, parent: C2_TAC}
+    - {id: ENG_N, name: "Engineer section - North belt (pre-emplaced)", platform: blue_engineer_squad, quantity: 2, mission: obstacle, position: {named: OBS_N}, parent: C2_TAC}
+    - {id: OBST_N, name: "Scatterable obstacle systems - North belt", platform: blue_obstacle_system, quantity: 2, mission: obstacle, position: {named: OBS_N}, parent: C2_TAC}
+    - {id: OBST, name: "Scatterable obstacle systems", platform: blue_obstacle_system, quantity: 3, mission: obstacle, position: {named: OBS_C}, parent: C2_TAC}
+    # --- Fires
+    - {id: ARTY, name: "155 mm battery", platform: blue_spg_155, quantity: 6, mission: strike, position: {named: FP_1}, area: EA_EAST, parent: C2_MAIN, relationship: GS}
+    - {id: ROCKETS, name: "Rocket platoon", platform: blue_rocket_launcher, quantity: 4, mission: strike, position: {named: FP_2}, area: DEEP, parent: C2_MAIN, relationship: GS}
+    - {id: MORTAR, name: "Heavy mortar platoon", platform: blue_mortar_120, quantity: 6, mission: strike, position: {named: BP_C2}, area: CENTRAL, parent: C2_TAC, relationship: DS}
+    - {id: LM_S, name: "Small loitering munitions", platform: blue_lm_small, quantity: 200, autonomy: autonomous_within_constraints, lost_link: autonomous_engage_within_roe, mission: strike, position: {named: LS_CAMP}, area: EA_EAST, parent: C2_TAC}
+    - {id: LM_L, name: "Large loitering munitions", platform: blue_lm_large, quantity: 72, autonomy: human_on_the_loop, lost_link: hold, mission: strike, position: {named: LS_CAMP}, area: EA_EAST, parent: C2_MAIN}
+    # --- Uncrewed ISR / ground
+    - {id: SWARM, name: "Autonomous swarm packages", platform: blue_uas_swarm, quantity: 3, autonomy: autonomous_within_constraints, lost_link: autonomous_engage_within_roe, mission: strike, position: {named: LS_CAMP}, area: EA_EAST, parent: C2_TAC}
+    - {id: UGV_ISR, name: "Forward ISR UGV screen", platform: blue_ugv_isr_small, quantity: 24, autonomy: human_on_the_loop, lost_link: hold, mission: screen, position: {named: OP_C}, area: EA_EAST, parent: C2_TAC}
+    - {id: UGV_ARMED_N, name: "Armed UGV platoon - North belt", platform: blue_ugv_armed_medium, quantity: 10, autonomy: human_on_the_loop, lost_link: hold, mission: defend, position: {named: OBS_N}, parent: C2_TAC}
+    - {id: UGV_ARMED, name: "Armed UGV platoon", platform: blue_ugv_armed_medium, quantity: 6, autonomy: human_on_the_loop, lost_link: hold, mission: defend, position: {named: BP_C1}, parent: C2_TAC}
+    - {id: QUAD, name: "Company quadcopters", platform: blue_uas_g1_quad, quantity: 36, autonomy: human_on_the_loop, lost_link: return_to_base, mission: screen, position: {named: BP_C1}, area: CENTRAL, parent: C2_TAC}
+    - {id: G2_N, name: "G2 ISR UAS - North", platform: blue_uas_g2_isr, quantity: 10, autonomy: human_on_the_loop, lost_link: return_to_base, mission: screen, position: {named: OP_N}, area: NORTH, parent: C2_TAC}
+    - {id: G2_S, name: "G2 ISR UAS - South", platform: blue_uas_g2_isr, quantity: 6, autonomy: human_on_the_loop, lost_link: return_to_base, mission: screen, position: {named: OP_S}, area: SOUTH, parent: C2_TAC}
+    - {id: G3, name: "G3 ISR UAS - Deep", platform: blue_uas_g3_isr, quantity: 4, autonomy: human_on_the_loop, lost_link: return_to_base, mission: screen, position: {named: OP_C}, area: DEEP, start: {named: LS_AIRFIELD}, parent: C2_MAIN}
+    - {id: MALE, name: "G4 MALE armed UAS", platform: blue_uas_g4_male, quantity: 3, autonomy: human_in_the_loop, lost_link: return_to_base, mission: screen, position: {sector: DEEP}, area: DEEP, start: {named: LS_AIRFIELD}, parent: C2_MAIN}
+    - {id: SPACE_ISR, name: "Commercial space ISR tasking", platform: blue_space_isr_service, quantity: 1, mission: screen, position: {named: CP_MAIN}, area: DEEP, parent: C2_MAIN, relationship: GS}
+    # --- Air defense / C-UAS
+    - {id: SHORAD, name: "SHORAD platoon", platform: blue_shorad, quantity: 6, mission: air_defense, position: {named: AD_CAMP}, parent: C2_MAIN}
+    - {id: MRAD, name: "MRAD section", platform: blue_mrad, quantity: 2, mission: air_defense, position: {named: AD_CAMP}, parent: C2_MAIN}
+    - {id: CUAS_K, name: "Kinetic C-UAS (Camp/Port)", platform: blue_cuas_kinetic, quantity: 6, mission: air_defense, position: {named: AD_PORT}, parent: C2_MAIN}
+    - {id: CUAS_RF, name: "RF C-UAS (forward BPs)", platform: blue_cuas_rf, quantity: 6, mission: air_defense, position: {named: BP_C1}, parent: C2_TAC}
+    # --- EW / cyber / space enablers
+    - {id: EW, name: "EW teams", platform: blue_ew_team, quantity: 2, mission: ew_support, position: {named: BP_C2}, area: CENTRAL, parent: C2_TAC}
+    - {id: ESM, name: "ESM sensors (Hogberg)", platform: blue_esm_sensor, quantity: 5, mission: screen, position: {named: RELAY_HOGBERG}, area: EA_EAST, parent: C2_TAC}
+    - {id: CYBER, name: "Defensive cyber team", platform: blue_cyber_team, quantity: 1, mission: ew_support, position: {named: CP_MAIN}, parent: C2_MAIN}
+    - {id: SATCOM, name: "pLEO SATCOM terminals", platform: blue_pleo_satcom, quantity: 40, mission: c2, position: {named: CP_MAIN}, parent: C2_MAIN}
+    - {id: ALT_PNT, name: "Assured PNT", platform: blue_alt_pnt, quantity: 1, mission: c2, position: {named: CP_MAIN}, parent: C2_MAIN}
+    # --- Maritime
+    - {id: USV, name: "Patrol USVs", platform: blue_usv_patrol, quantity: 4, autonomy: human_on_the_loop, lost_link: return_to_base, mission: patrol, position: {named: PB_LITTORAL}, parent: C2_ALT}
+    - {id: BOATS, name: "Harbor patrol boats", platform: blue_patrol_boat, quantity: 2, mission: patrol, position: {named: PB_HARBOR}, parent: C2_ALT}
+    - {id: HARBOR_SENS, name: "Harbor sensors", platform: blue_harbor_sensor, quantity: 2, mission: screen, position: {named: BERTH_PORT}, area: LITTORAL, parent: C2_ALT}
+    - {id: COASTAL_ASM, name: "Coastal anti-ship launchers", platform: blue_coastal_asm, quantity: 2, mission: strike, position: {named: AD_PORT}, area: LITTORAL, parent: C2_ALT}
+    - {id: MCM, name: "MCM UUVs", platform: blue_uuv_mcm, quantity: 2, mission: patrol, position: {named: PB_HARBOR}, parent: C2_ALT}
+    # --- Sustainment
+    - {id: LOG_TRUCKS, name: "Supply trucks", platform: blue_supply_truck, quantity: 16, mission: sustain, position: {named: SP_CAMP}, parent: C2_MAIN}
+    - {id: LOG_UGV, name: "Resupply UGVs", platform: blue_ugv_resupply, quantity: 6, mission: sustain, position: {named: SP_CAMP}, parent: C2_MAIN}
+    - {id: CHARGERS, name: "UxS charging stations", platform: blue_charging_station, quantity: 3, mission: sustain, position: {named: LS_CAMP}, parent: C2_MAIN}
+  decision_points:
+    - id: DP1
+      name: "Commit the tank reserve"
+      description: "Commit D Co (Tank) to the axis of the Red main effort once it is identified crossing PL BRAVO."
+      trigger: {kind: phase_line_crossed, params: {phase_line: PL_BRAVO, min_strength_frac: 0.25}}
+      authority: "JFN Commander (Main CP)"
+      decision_time_s: 600
+      default_option: COMMIT_C
+      contingency: "If the Main CP cannot decide (lost or cut off), D Co commits to BP Central 1 on its own after 20 min (pre-briefed default)."
+      options:
+        - id: COMMIT_N
+          name: "Commit north (Hogberg)"
+          when: {red_axis: AA_NORTH}
+          actions: [{kind: commit_reserve, params: {elements: [TANK_RES, HELO_RES], to: BP_N2, mission: counterattack}}]
+        - id: COMMIT_S
+          name: "Commit south (Airfield)"
+          when: {red_axis: AA_SOUTH}
+          actions: [{kind: commit_reserve, params: {elements: [TANK_RES, HELO_RES], to: BP_S2, mission: counterattack}}]
+        - id: COMMIT_C
+          name: "Commit central (Camp Heights / Highway bridge)"
+          actions: [{kind: commit_reserve, params: {elements: [TANK_RES, HELO_RES], to: BP_C1, mission: counterattack}}]
+    - id: DP2
+      name: "Release autonomous engagement in EA EAST"
+      description: "When Red EW degrades the network, pre-delegated authority lets armed uncrewed systems engage autonomously inside rural EA EAST (ROE)."
+      trigger: {kind: comms_degraded, params: {threshold: 0.7, hold_s: 300}}
+      authority: "JFN Commander (pre-delegated)"
+      decision_time_s: 60
+      default_option: RELEASE
+      contingency: "Pre-delegated: executes on the platforms even if the CP is unreachable."
+      options:
+        - id: HOLD_HOTL
+          name: "Keep human-on-the-loop; push EW forward"
+          when: {comms_connected_above: 0.6}
+          actions: [{kind: reposition, params: {elements: [EW], to: BP_C1}}]
+        - id: RELEASE
+          name: "Release autonomous engagement (EA EAST only)"
+          actions:
+            - {kind: set_autonomy, params: {elements: [LM_L, UGV_ARMED, UGV_ARMED_N], level: autonomous_within_constraints}}
+            - {kind: reposition, params: {elements: [EW], to: BP_C1}}
+    - id: DP3
+      name: "Retask ISR to restore coverage"
+      description: "Restore sensor coverage of EA EAST when it drops (attrition, weather, jamming)."
+      trigger: {kind: isr_coverage_below, params: {sector: EA_EAST, threshold: 0.3, hold_s: 300}}
+      authority: "TF Intelligence Officer (TAC CP)"
+      decision_time_s: 300
+      default_option: RETASK_DEEP
+      contingency: "G3 UAS continue their last orders; quadcopters stay with the companies."
+      options:
+        - id: RETASK_NORTH
+          name: "Mass ISR on the northern avenue"
+          when: {red_axis: AA_NORTH}
+          actions: [{kind: retask_isr, params: {elements: [G2_S, G3], area: NORTH}}]
+        - id: RETASK_DEEP
+          name: "Push G2/G3 into EA EAST"
+          actions: [{kind: retask_isr, params: {elements: [G2_N, G2_S, G3], area: EA_EAST}}]
+    - id: DP4
+      name: "Withdraw the forward screen"
+      description: "Preserve the uncrewed screen behind the river once it has lost half its strength."
+      trigger: {kind: blue_strength_below, params: {units: [UGV_ISR, G2_N, G2_S], threshold: 0.5}}
+      authority: "TF Commander (TAC CP)"
+      decision_time_s: 300
+      default_option: WITHDRAW
+      contingency: "UGVs hold in place (lost-link HOLD) and continue to report."
+      options:
+        - id: WITHDRAW
+          name: "Withdraw screen to PL CHARLIE"
+          actions: [{kind: withdraw, params: {elements: [UGV_ISR], to: BP_C1}}]
+    - id: DP5
+      name: "Transfer command to the alternate CP"
+      description: "Main CP destroyed or cyber-denied: alternate CP assumes command; TAC CP goes to EMCON."
+      trigger: {kind: c2_node_lost, params: {node: C2_MAIN}}
+      authority: "JFN Deputy Commander (Alternate CP)"
+      decision_time_s: 300
+      default_option: ALT_TAKES
+      contingency: "Automatic succession: the next surviving CP in order Main > Alternate > TAC exercises command."
+      options:
+        - id: TAC_TAKES
+          name: "TAC CP assumes command (network fragmented)"
+          when: {comms_connected_below: 0.5}
+          actions: [{kind: relocate_c2, params: {node: C2_MAIN, to: C2_TAC}}]
+        - id: ALT_TAKES
+          name: "Alternate CP assumes command; TAC EMCON"
+          actions:
+            - {kind: relocate_c2, params: {node: C2_MAIN, to: C2_ALT}}
+            - {kind: emcon, params: {elements: [C2_TAC], enabled: true}}
+    - id: DP6
+      name: "Activate the obstacle belt on the main axis"
+      description: "Close the crossing on the axis Blue sensors identify as Red's main effort."
+      trigger: {kind: phase_line_crossed, params: {phase_line: PL_ALPHA, min_strength_frac: 0.2}}
+      authority: "TF Commander (TAC CP)"
+      decision_time_s: 300
+      default_option: OBS_CENTRAL
+      contingency: "Engineers emplace the central belt (Highway 1) by default."
+      options:
+        - id: OBS_NORTH
+          name: "Obstacle belt North"
+          when: {red_axis: AA_NORTH}
+          actions: [{kind: activate_obstacle, params: {site: OBS_N, elements: [ENG, OBST]}}]
+        - id: OBS_SOUTH
+          name: "Obstacle belt South"
+          when: {red_axis: AA_SOUTH}
+          actions: [{kind: activate_obstacle, params: {site: OBS_S, elements: [ENG, OBST]}}]
+        - id: OBS_CENTRAL
+          name: "Obstacle belt Central (Highway 1)"
+          actions: [{kind: activate_obstacle, params: {site: OBS_C, elements: [ENG, OBST]}}]

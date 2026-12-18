@@ -208,12 +208,15 @@ def validate_design(design: ForceDesign, catalog: dict[str, Any], scenario: Scen
             for a in opt.actions:
                 ap = a.params
                 for eid in ap.get("elements", []) or []:
-                    if eid not in el_ids:
+                    # emcon may target C2 nodes as well as elements (sim/c2/decision_points.py)
+                    if eid not in el_ids and not (a.kind == "emcon" and eid in node_ids):
                         errors.append(f"{w}/{opt.id}: action {a.kind} references unknown element {eid!r}")
                     elif a.kind == "commit_reserve":
                         committed.add(eid)
                 to = ap.get("to")
-                if isinstance(to, str) and to not in named and to not in sectors:
+                # relocate_c2 'to' is either a C2 node (command handover) or a position (displacement)
+                to_ok = to in node_ids if a.kind == "relocate_c2" else False
+                if isinstance(to, str) and not to_ok and to not in named and to not in sectors:
                     errors.append(f"{w}/{opt.id}: unknown destination {to!r}")
                 elif isinstance(to, dict):
                     try:
