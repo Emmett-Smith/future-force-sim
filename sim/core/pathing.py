@@ -258,8 +258,7 @@ class Pathfinder:
         )
         sr, sc = divmod(s, W)
         dr, dc = abs(sr - gr), abs(sc - gc)
-        h0 = hk * max(dr, dc) + k2 * min(dr, dc) - hk * 0  # octile
-        h0 = hk * (dr + dc) + (k2 - hk) * min(dr, dc)
+        h0 = hk * (dr + dc) + (k2 - hk) * min(dr, dc)  # octile distance
         heap = [(h0, s)]
         push, pop = heapq.heappush, heapq.heappop
         while heap:

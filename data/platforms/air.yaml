@@ -1,0 +1,38 @@
+# BLUE air platform catalog. Owner: air-domain (seeded by sim-core with the walking-skeleton
+# platform; air-domain extends it with the remaining PLAN section 8 ids).
+# PROVENANCE: all numeric values NOTIONAL (block-level provenance.default) unless a per-field
+# entry cites a verified source id in data/sources.yaml.
+catalog:
+  owner: air-domain
+  side: blue
+  notional: true
+platforms:
+  - id: blue_uas_g2_isr
+    name: "Group 2 ISR UAS (ScanEagle-class, notional)"
+    side: blue
+    description: "Small fixed-wing ISR UAS with EO/IR turret."
+    domain: air
+    category: isr
+    target_class: air_small
+    mobility_class: uas
+    crewed: false
+    crew: 0
+    speed_road_kph: 100
+    speed_xc_kph: 100
+    cruise_alt_m: 900
+    endurance_h: 10
+    turnaround_h: 2
+    signature: 0.3
+    combat_value: 0.0
+    unit_cost_usd: 800000
+    sensors:
+      - {kind: eo_ir, range_m: 6000, pd: 0.7, scan_interval_s: 20, detects: [land, sea]}
+    comms_range_m: 50000
+    gnss_dependent: true
+    autonomy_levels: [human_in_the_loop, human_on_the_loop, autonomous_within_constraints]
+    default_autonomy: human_on_the_loop
+    reliability_mtbf_h: 100
+    weather_limits: {wind_mps: 15, ceiling_m: 150}
+    tags: [uas, isr]
+    provenance:
+      default: {notional: true, rationale: "Representative Group 2 fixed-wing ISR UAS class values; no specific data sheet used"}

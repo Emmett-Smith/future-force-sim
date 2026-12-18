@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import json
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -354,7 +354,7 @@ def summarize(df: pd.DataFrame, *, job_id: str, study: str = "", standard_coa: s
     main = df[df["tag"] == ""] if len(df) else df
     return MCResults(
         job_id=job_id,
-        created=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        created=datetime.now(UTC).isoformat(timespec="seconds"),
         designs=designs,
         n_runs_total=int(len(df)),
         variants=variants if variants is not None else (sorted(main["variant"].unique()) if len(main) else []),

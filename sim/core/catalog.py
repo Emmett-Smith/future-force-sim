@@ -19,6 +19,7 @@ from sim.core.schemas import (
     DESIGN_DIR,
     PLATFORM_DIR,
     SCENARIO_DIR,
+    VARIANTS_FILE,
     CatalogFile,
     ForceDesign,
     PlatformSpec,
@@ -28,7 +29,6 @@ from sim.core.schemas import (
     ScenarioSpec,
     Variant,
     VariantsFile,
-    VARIANTS_FILE,
     _read_yaml,
 )
 

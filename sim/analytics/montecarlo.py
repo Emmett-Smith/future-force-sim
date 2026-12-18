@@ -48,7 +48,7 @@ import traceback
 from collections.abc import Callable, Sequence
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -577,7 +577,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(stats.summary_table(res))
     print(f"\nstudy={a.study}  planned={rep.n_planned}  skipped(resumed)={rep.n_skipped}  ran={rep.n_done}  "
           f"failed={rep.n_failed}  wall={time.perf_counter() - t0:.1f}s  runs/min={rep.runs_per_min:.0f}  "
-          f"workers={a.workers or os.cpu_count()}  at {datetime.now(timezone.utc).isoformat(timespec='seconds')}")
+          f"workers={a.workers or os.cpu_count()}  at {datetime.now(UTC).isoformat(timespec='seconds')}")
     if rep.errors:
         print(f"first error: {rep.errors[0]['error']}\n{rep.errors[0]['traceback']}", file=sys.stderr)
     return 0 if rep.n_failed == 0 else 1

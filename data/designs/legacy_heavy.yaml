@@ -1,0 +1,129 @@
+design:
+  id: legacy_heavy
+  name: "Legacy Heavy (crewed armor-mechanized)"
+  version: "0.2"
+  author: c2-autonomy
+  tags: [sample, legacy, crewed_heavy]
+  description: >
+    Comparison design representing a conventional crewed heavy brigade-slice: three mechanized
+    companies, two tank companies, a full 155 mm battalion-minus, attack aviation, SHORAD and a
+    small crewed maritime element. Uncrewed systems are limited to organic quadcopters and G3 ISR
+    under human-in-the-loop control. Used to test whether autonomy-heavy designs actually buy
+    more mission accomplishment per dollar and per person at risk. COST ASSUMPTIONS (notional,
+    pending catalogs): as in baseline_balanced (IFV 4.5M, MBT 10M, SPG 8M, attack helicopter 35M,
+    SHORAD 12M, patrol boat 10M, CP main 30M, TAC CP 9M). Estimated total ~1.03B USD, ~1,010 personnel.
+  concept: >
+    Mass and protection. Crewed mechanized companies defend all three Vessa crossings with tanks
+    forward on Highway 1; a second tank company and the attack-helicopter troop form the reserve.
+    Engineers emplace the obstacle belt on the main axis; massed 155 mm fires and mortars engage
+    whatever crewed observers and HITL G3 UAS can see. Command is traditional and hierarchical:
+    every engagement by an uncrewed system needs a human in the loop, decisions flow from the
+    Main CP through the TAC CP, and the alternate CP is a full second main CP at the Port.
+  c2_nodes:
+    - {id: C2_MAIN, name: "Brigade Main CP (Camp Oland)", kind: main_cp, platform: blue_cp_main, position: {named: CP_MAIN}}
+    - {id: C2_TAC, name: "Brigade TAC CP", kind: tac_cp, platform: blue_cp_tac, position: {named: CP_TAC}, parent: C2_MAIN}
+    - {id: C2_ALT, name: "Alternate Main CP (Port)", kind: main_cp, platform: blue_cp_main, position: {named: CP_ALT}, parent: C2_MAIN}
+    - {id: C2_RELAY_N, name: "Hogberg Relay", kind: relay, platform: blue_relay_node, position: {named: RELAY_HOGBERG}, parent: C2_TAC}
+    - {id: C2_RELAY_C, name: "Camp Heights Relay", kind: relay, platform: blue_relay_node, position: {named: RELAY_HEIGHTS}, parent: C2_TAC}
+  elements:
+    - {id: MECH_N, name: "A Co (Mech) - North bridge", platform: blue_ifv, quantity: 14, mission: defend, position: {named: BP_N1}, parent: C2_TAC}
+    - {id: MECH_C, name: "B Co (Mech) - Highway bridge", platform: blue_ifv, quantity: 14, mission: defend, position: {named: BP_C1}, parent: C2_TAC}
+    - {id: MECH_S, name: "C Co (Mech) - South bridge", platform: blue_ifv, quantity: 14, mission: defend, position: {named: BP_S1}, parent: C2_TAC}
+    - {id: TANK_FWD, name: "D Co (Tank) - Highway 1", platform: blue_mbt, quantity: 14, mission: defend, position: {named: BP_C1}, parent: C2_TAC}
+    - {id: TANK_RES, name: "E Co (Tank) - Reserve", platform: blue_mbt, quantity: 14, mission: reserve, reserve: true, position: {named: BP_C2}, parent: C2_MAIN}
+    - {id: INF_HOG, name: "Infantry Co (-) Hogberg", platform: blue_inf_squad, quantity: 6, mission: defend, position: {named: BP_N2}, parent: C2_TAC}
+    - {id: INF_CITY, name: "Infantry platoon (Oland City)", platform: blue_inf_squad, quantity: 6, mission: defend, position: {named: BP_CITY}, parent: C2_MAIN}
+    - {id: ATGM, name: "Anti-armor platoon", platform: blue_atgm_team, quantity: 6, mission: defend, position: {named: BP_S2}, parent: C2_TAC}
+    - {id: ENG, name: "Engineer company (-)", platform: blue_engineer_squad, quantity: 6, mission: obstacle, position: {named: OBS_C}, parent: C2_TAC}
+    - {id: OBST, name: "Scatterable obstacle systems", platform: blue_obstacle_system, quantity: 2, mission: obstacle, position: {named: OBS_C}, parent: C2_TAC}
+    - {id: ARTY, name: "155 mm battalion (-)", platform: blue_spg_155, quantity: 12, mission: strike, position: {named: FP_1}, area: EA_EAST, parent: C2_MAIN, relationship: GS}
+    - {id: MORTAR, name: "Heavy mortar platoons", platform: blue_mortar_120, quantity: 8, mission: strike, position: {named: BP_C2}, area: CENTRAL, parent: C2_TAC, relationship: DS}
+    - {id: HELO, name: "Attack helicopter troop (reserve)", platform: blue_attack_helo, quantity: 6, mission: reserve, reserve: true, position: {named: LS_AIRFIELD}, start: {named: LS_AIRFIELD}, parent: C2_MAIN}
+    - {id: QUAD, name: "Company quadcopters", platform: blue_uas_g1_quad, quantity: 12, autonomy: human_in_the_loop, lost_link: return_to_base, mission: screen, position: {named: BP_C1}, area: CENTRAL, parent: C2_TAC}
+    - {id: G3, name: "G3 ISR UAS platoon", platform: blue_uas_g3_isr, quantity: 4, autonomy: human_in_the_loop, lost_link: return_to_base, mission: screen, position: {named: OP_C}, area: EA_EAST, start: {named: LS_AIRFIELD}, parent: C2_MAIN}
+    - {id: SHORAD, name: "SHORAD platoon", platform: blue_shorad, quantity: 6, mission: air_defense, position: {named: AD_CAMP}, parent: C2_MAIN}
+    - {id: CUAS_K, name: "Kinetic C-UAS", platform: blue_cuas_kinetic, quantity: 4, mission: air_defense, position: {named: AD_PORT}, parent: C2_MAIN}
+    - {id: EW, name: "EW team", platform: blue_ew_team, quantity: 1, mission: ew_support, position: {named: BP_C2}, area: CENTRAL, parent: C2_TAC}
+    - {id: CYBER, name: "Defensive cyber team", platform: blue_cyber_team, quantity: 1, mission: ew_support, position: {named: CP_MAIN}, parent: C2_MAIN}
+    - {id: BOATS, name: "Patrol boats", platform: blue_patrol_boat, quantity: 4, mission: patrol, position: {named: PB_HARBOR}, parent: C2_ALT}
+    - {id: COASTAL_ASM, name: "Coastal anti-ship launchers", platform: blue_coastal_asm, quantity: 2, mission: strike, position: {named: AD_PORT}, area: LITTORAL, parent: C2_ALT}
+    - {id: LOG_TRUCKS, name: "Supply trucks", platform: blue_supply_truck, quantity: 30, mission: sustain, position: {named: SP_CAMP}, parent: C2_MAIN}
+  decision_points:
+    - id: DP1
+      name: "Commit the tank reserve"
+      description: "Commit E Co (Tank) to the Red main axis once identified crossing PL BRAVO."
+      trigger: {kind: phase_line_crossed, params: {phase_line: PL_BRAVO, min_strength_frac: 0.25}}
+      authority: "Brigade Commander (Main CP)"
+      decision_time_s: 900
+      default_option: COMMIT_C
+      contingency: "If the Main CP is cut off, E Co commits to BP Central 2 after 30 min."
+      options:
+        - id: COMMIT_N
+          name: "Commit north"
+          when: {red_axis: AA_NORTH}
+          actions: [{kind: commit_reserve, params: {elements: [TANK_RES], to: BP_N2, mission: counterattack}}]
+        - id: COMMIT_S
+          name: "Commit south"
+          when: {red_axis: AA_SOUTH}
+          actions: [{kind: commit_reserve, params: {elements: [TANK_RES], to: BP_S2, mission: counterattack}}]
+        - id: COMMIT_C
+          name: "Commit central"
+          actions: [{kind: commit_reserve, params: {elements: [TANK_RES], to: BP_C2, mission: counterattack}}]
+    - id: DP2
+      name: "Commit attack aviation"
+      description: "Attack helicopters strike Red forces threatening the Highway bridge."
+      trigger: {kind: objective_threatened, params: {objective: OBJ_BRIDGE_C, radius_m: 6000}}
+      authority: "Brigade Commander (Main CP)"
+      decision_time_s: 600
+      default_option: HELO_STRIKE
+      contingency: "Helicopters remain in reserve at the airfield (high human risk without command approval)."
+      options:
+        - id: HELO_HOLD
+          name: "Hold aviation (network too degraded to deconflict airspace)"
+          when: {comms_connected_below: 0.5}
+          actions: [{kind: none}]
+        - id: HELO_STRIKE
+          name: "Helicopter strike on Highway 1"
+          actions: [{kind: commit_reserve, params: {elements: [HELO], to: BP_C1, mission: strike}}]
+    - id: DP3
+      name: "Withdraw the forward mechanized companies"
+      description: "Pull a bridge company back to the Camp perimeter when it falls below 50%."
+      trigger: {kind: blue_strength_below, params: {units: [MECH_N, MECH_C, MECH_S, TANK_FWD], threshold: 0.5}}
+      authority: "TF Commander (TAC CP)"
+      decision_time_s: 600
+      default_option: WITHDRAW_C
+      contingency: "Companies fall back on their own below their breakpoint (land-domain behaviour)."
+      options:
+        - id: WITHDRAW_C
+          name: "Withdraw to Camp Heights / perimeter"
+          actions: [{kind: withdraw, params: {elements: [MECH_C, TANK_FWD], to: BP_C3}}]
+    - id: DP4
+      name: "Transfer command to the alternate CP"
+      trigger: {kind: c2_node_lost, params: {node: C2_MAIN}}
+      authority: "Deputy Commander (Alternate CP)"
+      decision_time_s: 600
+      default_option: ALT_TAKES
+      contingency: "Automatic succession Main > Alternate > TAC."
+      options:
+        - id: ALT_TAKES
+          name: "Alternate CP assumes command"
+          actions: [{kind: relocate_c2, params: {node: C2_MAIN, to: C2_ALT}}]
+    - id: DP5
+      name: "Activate the obstacle belt on the main axis"
+      trigger: {kind: phase_line_crossed, params: {phase_line: PL_ALPHA, min_strength_frac: 0.2}}
+      authority: "TF Commander (TAC CP)"
+      decision_time_s: 600
+      default_option: OBS_CENTRAL
+      contingency: "Engineers emplace the central belt by default."
+      options:
+        - id: OBS_NORTH
+          name: "Obstacle belt North"
+          when: {red_axis: AA_NORTH}
+          actions: [{kind: activate_obstacle, params: {site: OBS_N, elements: [ENG, OBST]}}]
+        - id: OBS_SOUTH
+          name: "Obstacle belt South"
+          when: {red_axis: AA_SOUTH}
+          actions: [{kind: activate_obstacle, params: {site: OBS_S, elements: [ENG, OBST]}}]
+        - id: OBS_CENTRAL
+          name: "Obstacle belt Central"
+          actions: [{kind: activate_obstacle, params: {site: OBS_C, elements: [ENG, OBST]}}]

@@ -1,7 +1,7 @@
 # Progress
 
-**Current phase:** 2 (walking skeleton) with early Phase 3 agents started
-**Last updated:** 2026-12-18 02:20
+**Current phase:** 2 (walking skeleton) — resumed 03:20 after usage-limit pause (see D-013)
+**Last updated:** 2026-12-18 03:25
 
 ## Done
 - Phase 1: PROMPT + Competitor Guide read; scenario package absent → notional scenario (D-002).
@@ -22,7 +22,7 @@
 - space-domain: ISR passes, PNT degradation, SATCOM availability.
 
 ## Blocked
-- (none)
+- 02:40–03:20 all agents stopped by the 5-hour usage limit; partial work checkpointed in commit 2205706.
 
 ## Next
 - When engine lands: land-domain, air-domain, maritime-domain, qa-verify wave; integrate + commit each agent's output after review.

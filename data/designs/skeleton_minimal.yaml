@@ -1,0 +1,16 @@
+# Walking-skeleton Blue design (sim-core test fixture): one reinforced mech team on the Highway 1
+# bridge, a howitzer battery, an ISR UAS flight and a small reserve. Not a recommended design;
+# c2-autonomy owns the real sample designs.
+design:
+  id: skeleton_minimal
+  name: "Skeleton minimal (test fixture)"
+  description: "Tiny valid design exercising maneuver, fires, ISR and reserve with the seed catalog."
+  author: sim-core
+  c2_nodes:
+    - {id: CP_MAIN_NODE, name: "JFN Main CP", kind: main_cp, position: {named: CP_MAIN}}
+  elements:
+    - {id: MECH_C1, platform: blue_ifv, quantity: 6, mission: defend, position: {named: BP_C1, spread_m: 400}, parent: CP_MAIN_NODE}
+    - {id: INF_C1, platform: blue_inf_squad, quantity: 6, mission: defend, position: {named: BP_C1, spread_m: 500}, parent: CP_MAIN_NODE}
+    - {id: ARTY_1, platform: blue_spg_155, quantity: 4, mission: strike, position: {named: FP_1, spread_m: 300}, parent: CP_MAIN_NODE}
+    - {id: UAS_ISR, platform: blue_uas_g2_isr, quantity: 3, mission: screen, area: CENTRAL, position: {named: OP_C, spread_m: 1500}, parent: CP_MAIN_NODE}
+    - {id: MECH_RES, platform: blue_ifv, quantity: 4, mission: defend, reserve: true, position: {named: BP_C3}, start: {named: BP_C3}, parent: CP_MAIN_NODE}

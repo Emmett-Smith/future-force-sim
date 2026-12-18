@@ -82,7 +82,7 @@ from typing import Any
 
 import numpy as np
 
-from sim.core.contracts import Domain, Entity, SensorKind, SensorSpec, WeaponKind, WeaponSpec, ModChannel
+from sim.core.contracts import Domain, Entity, ModChannel, SensorKind, SensorSpec, WeaponKind, WeaponSpec
 
 # ---- sensor kind groupings ---------------------------------------------------------------
 KINDS: list[SensorKind] = list(SensorKind)
@@ -127,6 +127,19 @@ def detect_mask(spec: SensorSpec) -> int:
     return m
 
 
+_SPEC_STATIC: dict[int, tuple[SensorSpec, tuple[float, ...]]] = {}
+
+
+def _spec_static(s: SensorSpec) -> tuple[float, ...]:
+    hit = _SPEC_STATIC.get(id(s))
+    if hit is not None and hit[0] is s:
+        return hit[1]
+    v = (s.range_m, s.pd, float(KIND_INDEX[s.kind]), float(detect_mask(s)),
+         s.min_alt_target_m if s.min_alt_target_m is not None else -np.inf)
+    _SPEC_STATIC[id(s)] = (s, v)
+    return v
+
+
 def env_factors(world: Any) -> np.ndarray:
     """F_env per sensor kind (array indexed by KIND_INDEX) for the current environment."""
     env, p = world.env, world.params
@@ -153,15 +166,13 @@ class ObsRows:
         self.x = np.fromiter((e.pos.x for e in self.ents), float, n)
         self.y = np.fromiter((e.pos.y for e in self.ents), float, n)
         self.z = np.fromiter((e.pos.z for e in self.ents), float, n)
-        self.range_m = np.fromiter((s.range_m for s in self.specs), float, n)
-        self.pd = np.fromiter((s.pd for s in self.specs), float, n)
-        self.kind = np.fromiter((KIND_INDEX[s.kind] for s in self.specs), np.int64, n)
+        st = np.array([_spec_static(s) for s in self.specs], dtype=float).reshape(n, 5)
+        self.range_m, self.pd, self.min_alt = st[:, 0], st[:, 1], st[:, 4]
+        self.kind = st[:, 2].astype(np.int64)
+        self.mask = st[:, 3].astype(np.int64)
         self.looks = np.fromiter((r[2] for r in rows), float, n)
         self.n = np.fromiter((e.health.count for e in self.ents), float, n)
         self.fs = np.fromiter((mods.factor(ModChannel.DETECT_SENSOR, e, s) for e, s, _ in rows), float, n)
-        self.mask = np.fromiter((detect_mask(s) for s in self.specs), np.int64, n)
-        self.min_alt = np.fromiter((s.min_alt_target_m if s.min_alt_target_m is not None else -np.inf
-                                    for s in self.specs), float, n)
         if sensor_idx is not None:
             base = world.rng.keys([e.id for e in self.ents])
             with np.errstate(over="ignore"):
@@ -175,15 +186,17 @@ class TgtCols:
 
     __slots__ = ("ents", "x", "y", "z", "sig", "conceal", "moving", "dbit", "is_land", "ft", "n", "keys")
 
-    def __init__(self, world: Any, ents: list[Entity]):
+    def __init__(self, world: Any, ents: list[Entity], static: tuple | None = None):
+        """``static`` = (sig, dbit, keys) from :meth:`static_cols` for the same entity list."""
         mods = world.modifiers
         n = len(ents)
         self.ents = ents
         self.x = np.fromiter((e.pos.x for e in ents), float, n)
         self.y = np.fromiter((e.pos.y for e in ents), float, n)
         self.z = np.fromiter((e.pos.z for e in ents), float, n)
-        self.sig = np.fromiter((e.platform.signature for e in ents), float, n)
-        self.dbit = np.fromiter((DOMAIN_BIT[e.platform.domain] for e in ents), np.int64, n)
+        if static is None:
+            static = TgtCols.static_cols(world, ents)
+        self.sig, self.dbit, self.keys = static
         self.is_land = self.dbit == 1
         self.moving = np.fromiter((e.mobility is not None and e.mobility.moving for e in ents), bool, n)
         self.ft = np.fromiter((mods.factor(ModChannel.DETECT_TARGET, e) for e in ents), float, n)
@@ -194,7 +207,13 @@ class TgtCols:
             self.conceal = np.asarray(terr.concealment_grid, dtype=float)[r, c]
         else:
             self.conceal = np.ones(0)
-        self.keys = world.rng.keys([e.id for e in ents])
+
+    @staticmethod
+    def static_cols(world: Any, ents: list[Entity]) -> tuple:
+        n = len(ents)
+        return (np.fromiter((e.platform.signature for e in ents), float, n),
+                np.fromiter((DOMAIN_BIT[e.platform.domain] for e in ents), np.int64, n),
+                world.rng.keys([e.id for e in ents]))
 
 
 def detect_matrix(world: Any, obs: ObsRows, tgt: TgtCols) -> tuple[np.ndarray, np.ndarray]:

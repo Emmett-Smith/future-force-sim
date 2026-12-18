@@ -167,6 +167,7 @@ class C2Runtime:
     lost_link: dict[str, str] = field(default_factory=dict)  # entity id -> behaviour being executed
     pending_effects: dict[str, dict[str, Any]] = field(default_factory=dict)  # order/message id -> DP record
     counters: dict[str, float] = field(default_factory=dict)
+    roe_ctx: Any = None
     _graph: nx.Graph | None = None
 
     # ---- queries ---------------------------------------------------------------------

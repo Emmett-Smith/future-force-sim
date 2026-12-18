@@ -192,11 +192,11 @@ def plan_allocation(
             continue
         anchor = route_starts.get(g.route_id, main_start) if g.route_id else main_start
         if g.kind == "main":
-            key = lambda p: (0 if p.armor else 1, round(_d(p.start_xy, anchor), 1), p.unit_id)  # noqa: E731
+            key = lambda p, a=anchor: (0 if p.armor else 1, round(_d(p.start_xy, a), 1), p.unit_id)  # noqa: E731
         elif g.kind in ("support", "feint"):
-            key = lambda p: (1 if p.armor else 0, round(_d(p.start_xy, anchor), 1), p.unit_id)  # noqa: E731
+            key = lambda p, a=anchor: (1 if p.armor else 0, round(_d(p.start_xy, a), 1), p.unit_id)  # noqa: E731
         else:
-            key = lambda p: (round(_d(p.start_xy, anchor), 1), p.unit_id)  # noqa: E731
+            key = lambda p, a=anchor: (round(_d(p.start_xy, a), 1), p.unit_id)  # noqa: E731
         for p in sorted(pools, key=key):
             if need <= 0:
                 break
@@ -293,8 +293,14 @@ def remove_entity(world: Any, eid: str) -> None:
     fn = getattr(world, "remove_entity", None)
     if callable(fn):
         fn(eid)
-    else:
-        world.entities.pop(eid, None)
+        return
+    e = world.entities.pop(eid, None)
+    units = getattr(world, "units", None)  # sim-core World keeps unit_id -> [entities]
+    if e is not None and isinstance(units, dict) and e.unit_id in units:
+        units[e.unit_id] = [x for x in units[e.unit_id] if x.id != eid]
+    inv = getattr(world, "invalidate", None)
+    if callable(inv):
+        inv()
 
 
 def add_entity(world: Any, e: Entity) -> None:

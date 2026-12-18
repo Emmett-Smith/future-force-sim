@@ -1,0 +1,163 @@
+design:
+  id: sensor_strike_mesh
+  name: "Sensor-Strike Mesh (see first, strike deep)"
+  version: "0.2"
+  author: c2-autonomy
+  tags: [sample, sensor_strike, kill_chain]
+  description: >
+    Kill-chain-centric design: dense layered ISR (space, MALE, G3/G2/G1 UAS, ISR UGVs, ESM,
+    aerostats) networked to massed loitering munitions and long-range rocket/tube fires through a
+    dedicated fires cell, protected by MRAD/SHORAD and C-UAS. Only a thin crewed screen of ATGM
+    teams holds the crossings, with one mechanized company in reserve. COST ASSUMPTIONS (notional,
+    pending catalogs): rocket launcher 6M, SPG 8M, MALE 20M, G3 2M, G2 0.25M, small LM 0.07M,
+    large LM 0.15M, space ISR service 15M, aerostat 6M, MRAD 25M, SHORAD 12M, ATGM team 0.4M,
+    IFV 4.5M. Estimated total ~0.62B USD, ~420 personnel.
+  concept: >
+    Win the reconnaissance-strike battle. Persistent multi-layer sensing finds Red at PL ALPHA;
+    a fires cell with SATCOM and an aerostat relay closes sensor-to-shooter loops in minutes,
+    massing loitering munitions (autonomous within ROE in EA EAST) and rockets on Red formations
+    before they reach the river. The crewed footprint is a thin ATGM screen on the west bank and
+    a mechanized reserve; engineers are replaced by obstacle systems on the main axis. Decision
+    points focus on keeping the sensor picture and the strike network alive: retask ISR, shift
+    fires to the main axis, go EMCON at the fires cell under Red counter-fire, and pass command
+    to the alternate CP if the main CP is lost.
+  c2_nodes:
+    - {id: C2_MAIN, name: "JFN Main CP (Camp Oland)", kind: main_cp, platform: blue_cp_main, position: {named: CP_MAIN}}
+    - {id: C2_TAC, name: "TF Tactical CP", kind: tac_cp, platform: blue_cp_tac, position: {named: CP_TAC}, parent: C2_MAIN}
+    - {id: C2_ALT, name: "Alternate CP (Port)", kind: main_cp, platform: blue_cp_tac, position: {named: CP_ALT}, parent: C2_MAIN}
+    - {id: C2_FIRES, name: "Fires Cell (FP 2)", kind: fires_cell, platform: blue_cp_tac, position: {named: FP_2}, parent: C2_MAIN}
+    - {id: C2_RELAY_N, name: "Hogberg Relay", kind: relay, platform: blue_relay_node, position: {named: RELAY_HOGBERG}, parent: C2_TAC}
+    - {id: C2_RELAY_C, name: "Camp Heights Relay", kind: relay, platform: blue_relay_node, position: {named: RELAY_HEIGHTS}, parent: C2_TAC}
+    - {id: C2_RELAY_S, name: "Airfield Relay", kind: relay, platform: blue_relay_node, position: {named: LS_AIRFIELD}, parent: C2_FIRES}
+    - {id: C2_RELAY_F, name: "Forward Relay Central", kind: relay, platform: blue_relay_node, position: {xy: [25500, 19500]}, parent: C2_TAC}
+    - {id: C2_AEROSTAT_N, name: "Aerostat North (relay + EO/IR)", kind: aerostat, platform: blue_relay_aerostat, position: {xy: [18000, 24500]}, parent: C2_MAIN}
+    - {id: C2_AEROSTAT_S, name: "Aerostat South (relay + EO/IR)", kind: aerostat, platform: blue_relay_aerostat, position: {xy: [17000, 12000]}, parent: C2_MAIN}
+  elements:
+    # --- Thin crewed screen + reserve
+    - {id: ATGM_N, name: "ATGM teams North bridge", platform: blue_atgm_team, quantity: 4, mission: defend, position: {named: BP_N1}, parent: C2_TAC}
+    - {id: ATGM_C, name: "ATGM teams Highway bridge", platform: blue_atgm_team, quantity: 6, mission: defend, position: {named: BP_C1}, parent: C2_TAC}
+    - {id: ATGM_S, name: "ATGM teams South bridge", platform: blue_atgm_team, quantity: 4, mission: defend, position: {named: BP_S1}, parent: C2_TAC}
+    - {id: MECH_RES, name: "A Co (Mech) - Reserve", platform: blue_ifv, quantity: 10, mission: reserve, reserve: true, position: {named: BP_C2}, parent: C2_MAIN}
+    - {id: INF_CITY, name: "Infantry platoon (Oland City)", platform: blue_inf_squad, quantity: 4, mission: defend, position: {named: BP_CITY}, parent: C2_MAIN}
+    - {id: OBST, name: "Scatterable obstacle systems", platform: blue_obstacle_system, quantity: 4, mission: obstacle, position: {named: OBS_C}, parent: C2_TAC}
+    # --- Strike
+    - {id: ROCKETS_N, name: "Rocket battery (north)", platform: blue_rocket_launcher, quantity: 6, mission: strike, position: {named: FP_3}, area: DEEP, parent: C2_FIRES, relationship: GS}
+    - {id: ROCKETS_S, name: "Rocket battery (south)", platform: blue_rocket_launcher, quantity: 6, mission: strike, position: {named: FP_2}, area: DEEP, parent: C2_FIRES, relationship: GS}
+    - {id: ARTY, name: "155 mm battery", platform: blue_spg_155, quantity: 6, mission: strike, position: {named: FP_1}, area: EA_EAST, parent: C2_FIRES, relationship: GS}
+    - {id: LM_S, name: "Small loitering munitions", platform: blue_lm_small, quantity: 240, autonomy: autonomous_within_constraints, lost_link: autonomous_engage_within_roe, mission: strike, position: {named: LS_CAMP}, area: EA_EAST, parent: C2_FIRES}
+    - {id: LM_L, name: "Large loitering munitions", platform: blue_lm_large, quantity: 120, autonomy: human_on_the_loop, lost_link: continue_last_order, mission: strike, position: {named: LS_AIRFIELD}, area: DEEP, parent: C2_FIRES}
+    - {id: SWARM, name: "Swarm packages", platform: blue_uas_swarm, quantity: 4, autonomy: autonomous_within_constraints, lost_link: autonomous_engage_within_roe, mission: strike, position: {named: LS_CAMP}, area: EA_EAST, parent: C2_FIRES}
+    # --- Sensing layers
+    - {id: SPACE_ISR, name: "Space ISR tasking (SAR + EO)", platform: blue_space_isr_service, quantity: 2, mission: screen, position: {named: CP_MAIN}, area: DEEP, parent: C2_MAIN, relationship: GS}
+    - {id: MALE, name: "MALE armed UAS", platform: blue_uas_g4_male, quantity: 4, autonomy: human_on_the_loop, lost_link: return_to_base, mission: screen, position: {sector: DEEP}, area: DEEP, start: {named: LS_AIRFIELD}, parent: C2_FIRES}
+    - {id: G3, name: "G3 ISR UAS", platform: blue_uas_g3_isr, quantity: 8, autonomy: human_on_the_loop, lost_link: continue_last_order, mission: screen, position: {named: OP_C}, area: EA_EAST, start: {named: LS_AIRFIELD}, parent: C2_FIRES}
+    - {id: G2_N, name: "G2 ISR UAS North", platform: blue_uas_g2_isr, quantity: 10, autonomy: human_on_the_loop, lost_link: continue_last_order, mission: screen, position: {named: OP_N}, area: NORTH, parent: C2_TAC}
+    - {id: G2_S, name: "G2 ISR UAS South", platform: blue_uas_g2_isr, quantity: 10, autonomy: human_on_the_loop, lost_link: continue_last_order, mission: screen, position: {named: OP_S}, area: SOUTH, parent: C2_TAC}
+    - {id: QUAD, name: "Quadcopters", platform: blue_uas_g1_quad, quantity: 40, autonomy: human_on_the_loop, lost_link: return_to_base, mission: screen, position: {named: BP_C1}, area: CENTRAL, parent: C2_TAC}
+    - {id: UGV_ISR, name: "ISR UGV screen", platform: blue_ugv_isr_small, quantity: 24, autonomy: autonomous_within_constraints, lost_link: continue_last_order, mission: screen, position: {named: OP_C}, area: EA_EAST, parent: C2_TAC}
+    - {id: ESM, name: "ESM sensors", platform: blue_esm_sensor, quantity: 8, mission: screen, position: {named: RELAY_HOGBERG}, area: EA_EAST, parent: C2_FIRES}
+    - {id: HARBOR_SENS, name: "Harbor sensors", platform: blue_harbor_sensor, quantity: 2, mission: screen, position: {named: BERTH_PORT}, area: LITTORAL, parent: C2_ALT}
+    # --- Protection of the strike complex
+    - {id: MRAD, name: "MRAD section", platform: blue_mrad, quantity: 2, mission: air_defense, position: {named: AD_CAMP}, parent: C2_MAIN}
+    - {id: SHORAD, name: "SHORAD platoon", platform: blue_shorad, quantity: 4, mission: air_defense, position: {named: FP_2}, parent: C2_FIRES}
+    - {id: CUAS_K, name: "Kinetic C-UAS", platform: blue_cuas_kinetic, quantity: 6, mission: air_defense, position: {named: AD_PORT}, parent: C2_MAIN}
+    - {id: CUAS_RF, name: "RF C-UAS", platform: blue_cuas_rf, quantity: 8, mission: air_defense, position: {named: FP_1}, parent: C2_FIRES}
+    - {id: EW, name: "EW teams", platform: blue_ew_team, quantity: 2, mission: ew_support, position: {named: BP_C2}, area: CENTRAL, parent: C2_TAC}
+    - {id: EW_POD, name: "Airborne EW pods", platform: blue_ew_uas_pod, quantity: 2, mission: ew_support, position: {named: OP_C}, area: EA_EAST, parent: C2_FIRES}
+    - {id: CYBER, name: "Defensive cyber team", platform: blue_cyber_team, quantity: 1, mission: ew_support, position: {named: CP_MAIN}, parent: C2_MAIN}
+    - {id: SATCOM, name: "pLEO SATCOM terminals", platform: blue_pleo_satcom, quantity: 60, mission: c2, position: {named: CP_MAIN}, parent: C2_MAIN}
+    - {id: ALT_PNT, name: "Assured PNT", platform: blue_alt_pnt, quantity: 1, mission: c2, position: {named: CP_MAIN}, parent: C2_MAIN}
+    # --- Maritime
+    - {id: COASTAL_ASM, name: "Coastal anti-ship launchers", platform: blue_coastal_asm, quantity: 2, mission: strike, position: {named: AD_PORT}, area: LITTORAL, parent: C2_ALT}
+    - {id: USV, name: "Patrol USVs", platform: blue_usv_patrol, quantity: 4, autonomy: human_on_the_loop, lost_link: return_to_base, mission: patrol, position: {named: PB_LITTORAL}, parent: C2_ALT}
+    # --- Sustainment
+    - {id: LOG_TRUCKS, name: "Supply trucks (munitions)", platform: blue_supply_truck, quantity: 12, mission: sustain, position: {named: SP_CAMP}, parent: C2_MAIN}
+    - {id: LOG_UGV, name: "Resupply UGVs", platform: blue_ugv_resupply, quantity: 6, mission: sustain, position: {named: SP_CAMP}, parent: C2_MAIN}
+    - {id: CHARGERS, name: "UxS charging stations", platform: blue_charging_station, quantity: 6, mission: sustain, position: {named: LS_CAMP}, parent: C2_MAIN}
+  decision_points:
+    - id: DP1
+      name: "Shift fires to the identified main axis"
+      description: "Mass rockets, tube fires and large loitering munitions on the avenue carrying the Red main effort."
+      trigger: {kind: phase_line_crossed, params: {phase_line: PL_ALPHA, min_strength_frac: 0.25}}
+      authority: "TF Fires Officer (Fires Cell)"
+      decision_time_s: 180
+      default_option: FIRES_C
+      contingency: "Fires remain on their planned area (EA EAST / DEEP)."
+      options:
+        - id: FIRES_N
+          name: "Mass fires north"
+          when: {red_axis: AA_NORTH}
+          actions: [{kind: shift_fires, params: {elements: [ROCKETS_N, ROCKETS_S, ARTY, LM_L], area: NORTH}}]
+        - id: FIRES_S
+          name: "Mass fires south"
+          when: {red_axis: AA_SOUTH}
+          actions: [{kind: shift_fires, params: {elements: [ROCKETS_N, ROCKETS_S, ARTY, LM_L], area: SOUTH}}]
+        - id: FIRES_C
+          name: "Mass fires on Highway 1"
+          actions: [{kind: shift_fires, params: {elements: [ROCKETS_N, ROCKETS_S, ARTY, LM_L], area: CENTRAL}}]
+    - id: DP2
+      name: "Commit the mechanized reserve"
+      trigger: {kind: phase_line_crossed, params: {phase_line: PL_CHARLIE, min_strength_frac: 0.15}}
+      authority: "JFN Commander (Main CP)"
+      decision_time_s: 600
+      default_option: COMMIT_C
+      contingency: "A Co defends Camp Heights by default."
+      options:
+        - id: COMMIT_N
+          name: "Counterattack north"
+          when: {red_axis: AA_NORTH}
+          actions: [{kind: commit_reserve, params: {elements: [MECH_RES], to: BP_N2, mission: counterattack}}]
+        - id: COMMIT_S
+          name: "Counterattack south"
+          when: {red_axis: AA_SOUTH}
+          actions: [{kind: commit_reserve, params: {elements: [MECH_RES], to: BP_S2, mission: counterattack}}]
+        - id: COMMIT_C
+          name: "Counterattack central"
+          actions: [{kind: commit_reserve, params: {elements: [MECH_RES], to: BP_C2, mission: counterattack}}]
+    - id: DP3
+      name: "Retask ISR to restore the picture"
+      trigger: {kind: isr_coverage_below, params: {sector: EA_EAST, threshold: 0.45, hold_s: 240}}
+      authority: "Autonomous ISR manager (pre-delegated)"
+      decision_time_s: 60
+      default_option: RETASK
+      contingency: "Pre-delegated retasking executes on the platforms."
+      options:
+        - id: RETASK
+          name: "Fill EA EAST with G2/G3/quadcopters"
+          actions: [{kind: retask_isr, params: {elements: [G2_N, G2_S, G3, QUAD], area: EA_EAST}}]
+    - id: DP4
+      name: "Fires cell EMCON and displacement under counter-fire"
+      description: "When Red forces close on PL CHARLIE, the fires cell reduces emissions and displaces to the alternate firing point."
+      trigger: {kind: enemy_in_sector, params: {sector: CENTRAL, min_strength_frac: 0.1, west_of_x: 24000}}
+      authority: "TF Fires Officer (Fires Cell)"
+      decision_time_s: 120
+      default_option: EMCON
+      contingency: "Fires cell stays in place and continues to transmit."
+      options:
+        - id: EMCON
+          name: "EMCON + displace fires cell to FP 1"
+          actions:
+            - {kind: emcon, params: {elements: [C2_FIRES], enabled: true}}
+            - {kind: relocate_c2, params: {node: C2_FIRES, to: FP_1}}
+    - id: DP5
+      name: "Release autonomous engagement in EA EAST"
+      trigger: {kind: comms_degraded, params: {threshold: 0.7, hold_s: 240}}
+      authority: "JFN Commander (pre-delegated)"
+      decision_time_s: 60
+      default_option: RELEASE
+      contingency: "Pre-delegated; executes on the platforms."
+      options:
+        - id: RELEASE
+          name: "Release autonomous engagement (EA EAST)"
+          actions: [{kind: set_autonomy, params: {elements: [LM_L, MALE], level: autonomous_within_constraints}}]
+    - id: DP6
+      name: "Transfer command to the alternate CP"
+      trigger: {kind: c2_node_lost, params: {node: C2_MAIN}}
+      authority: "JFN Deputy Commander (Alternate CP)"
+      decision_time_s: 300
+      default_option: ALT_TAKES
+      contingency: "Automatic succession Main > Alternate > TAC > Fires Cell."
+      options:
+        - id: ALT_TAKES
+          name: "Alternate CP assumes command"
+          actions: [{kind: relocate_c2, params: {node: C2_MAIN, to: C2_ALT}}]

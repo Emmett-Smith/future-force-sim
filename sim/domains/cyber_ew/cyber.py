@@ -39,7 +39,7 @@ from typing import Any
 
 import numpy as np
 
-from sim.core.contracts import Category, EffectKind, EffectZone, Entity, Phase, Side
+from sim.core.contracts import Category, EffectKind, EffectZone, Entity, EventType, Phase, Side
 
 from .common import (
     add_zone,
@@ -255,6 +255,9 @@ class CyberSystem:
                 self._active[key] = z
                 st["cyber_effects_by_mode"][mode] += 1
                 add_zone(world, z, mode=mode, node=node, duration_s=round(dur, 1))
+                world.emit(EventType.NOTE, side=attacker, actor=team, target=lead.id,
+                           text=f"cyber effect on {node}: {mode} for {dur / 60:.0f} min",
+                           effect=z.id, mode=mode, node=node)
         self._publish(world)
 
     def _publish(self, world: Any) -> None:

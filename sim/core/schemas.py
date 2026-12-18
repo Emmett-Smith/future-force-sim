@@ -695,6 +695,8 @@ class ModelParams(Strict):
                                   "Movement increases signature (GMTI, visual cueing)", group="detection")
     track_timeout_s: float = P(900.0, "A-DET-07", "Track dropped if not re-detected within this time", 300, 1800,
                                "Typical track-staleness horizon for mobile ground targets", group="detection")
+    track_current_s: float = P(120.0, "A-DET-08", "A track last detected longer ago than this is stale: fire on it uses unobserved_fire_mult", 60, 300,
+                               "Roughly two to four sensor scan intervals; older locations are unreliable for aimed fire", group="detection")
     # ---- Attrition ------------------------------------------------------------------
     pk_mult: float = P(1.0, "A-ATT-01", "Global multiplier on single-shot Pk", 0.6, 1.5,
                        "Representative lethality uncertain; bracket", group="attrition")

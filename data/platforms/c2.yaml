@@ -1,0 +1,103 @@
+# Blue command-and-control platforms (owner: c2-autonomy). ALL values NOTIONAL: order-of-magnitude
+# representations for a reinforced task force; no public source was verified for these specific
+# figures, so each block carries notional provenance with a rationale (PROMPT §1.1, §1.4).
+catalog:
+  owner: c2-autonomy
+  notes: "Command posts and relays. Comms ranges are effective tactical-net ranges used by sim/c2/comms.py."
+platforms:
+  - id: blue_cp_main
+    name: "Main Command Post (JFN)"
+    side: blue
+    description: "Brigade-level main CP: operations, fires, intelligence and HITL operator cells; SATCOM + line-of-sight backbone. Also used for the alternate CP."
+    domain: land
+    category: c2
+    target_class: structure
+    mobility_class: wheeled
+    crewed: true
+    crew: 40
+    speed_road_kph: 50
+    speed_xc_kph: 15
+    signature: 2.5
+    combat_value: 0.2
+    unit_cost_usd: 30000000
+    comms_range_m: 35000
+    satcom: true
+    mesh_relay: true
+    autonomy_levels: [human_directed]
+    default_autonomy: human_directed
+    reliability_mtbf_h: 400
+    tags: [command_post, hitl_operators]
+    provenance:
+      default: {notional: true, rationale: "Order-of-magnitude CP vehicle set + mission command systems; staff of ~40 on shift; elevated antennas give ~35 km backbone links"}
+  - id: blue_cp_tac
+    name: "Tactical Command Post"
+    side: blue
+    description: "Small mobile TAC CP forward with the main effort; HITL/HOTL supervision cell for uncrewed systems."
+    domain: land
+    category: c2
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 12
+    speed_road_kph: 60
+    speed_xc_kph: 30
+    signature: 1.5
+    combat_value: 0.2
+    unit_cost_usd: 9000000
+    comms_range_m: 25000
+    satcom: true
+    mesh_relay: true
+    autonomy_levels: [human_directed]
+    default_autonomy: human_directed
+    reliability_mtbf_h: 300
+    tags: [command_post, hitl_operators]
+    provenance:
+      default: {notional: true, rationale: "Two-to-three armoured C2 vehicles with SATCOM-on-the-move; ~12 staff; 25 km effective net range"}
+  - id: blue_relay_node
+    name: "Unattended Mesh Radio Relay"
+    side: blue
+    description: "Emplaced, unattended mesh radio relay (solar/battery) placed on high ground to extend the tactical network."
+    domain: land
+    category: c2
+    target_class: soft_vehicle
+    mobility_class: static
+    crewed: false
+    crew: 0
+    signature: 0.4
+    combat_value: 0.0
+    unit_cost_usd: 400000
+    comms_range_m: 18000
+    satcom: false
+    mesh_relay: true
+    autonomy_levels: [human_on_the_loop]
+    default_autonomy: human_on_the_loop
+    reliability_mtbf_h: 200
+    tags: [relay, uncrewed]
+    provenance:
+      default: {notional: true, rationale: "Commercial-derivative mesh radio relay kit; 18 km link range with elevated mast; low signature"}
+  - id: blue_relay_aerostat
+    name: "Tethered Aerostat Relay (with EO/IR)"
+    side: blue
+    description: "Small tethered aerostat at ~300 m carrying a radio relay and an EO/IR turret; grounded in high wind. Operated by the signal detachment at the TAC/main CP (no crew forward)."
+    domain: air
+    category: c2
+    target_class: air_medium
+    mobility_class: static
+    crewed: false
+    crew: 0
+    cruise_alt_m: 300
+    signature: 3.0
+    combat_value: 0.0
+    unit_cost_usd: 6000000
+    sensors:
+      - {kind: eo_ir, range_m: 15000, pd: 0.6, scan_interval_s: 60, detects: [land, sea]}
+    comms_range_m: 60000
+    satcom: true
+    mesh_relay: true
+    autonomy_levels: [human_on_the_loop]
+    default_autonomy: human_on_the_loop
+    reliability_mtbf_h: 150
+    weather_limits: {wind_mps: 13}
+    tags: [relay, aerostat, uncrewed, isr]
+    provenance:
+      default: {notional: true, rationale: "Small tactical aerostat class: ~300 m altitude gives a ~60 km radio horizon; wind-limited; EO/IR range notional"}

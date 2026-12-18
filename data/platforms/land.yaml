@@ -1,0 +1,113 @@
+# BLUE land platform catalog. Owner: land-domain (seeded by sim-core with the walking-skeleton
+# platforms; land-domain extends it with the remaining PLAN section 8 ids).
+# PROVENANCE: every numeric value is NOTIONAL (block-level provenance.default) until a per-field
+# entry cites a verified source id in data/sources.yaml. Conventions as in data/platforms/red.yaml
+# (shots_per_hour = aimed engagements or indirect rounds per platform per hour; INDIRECT pk =
+# probability that a platform inside lethal_radius_m of a round is killed; combat_value scale
+# IFV = 1.0).
+catalog:
+  owner: land-domain
+  side: blue
+  notional: true
+platforms:
+  - id: blue_ifv
+    name: "Infantry fighting vehicle (Bradley-class, notional)"
+    side: blue
+    description: "Tracked IFV with autocannon and ATGM launcher carrying a dismount squad."
+    domain: land
+    category: maneuver
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 3
+    dismounts: 6
+    speed_road_kph: 60
+    speed_xc_kph: 35
+    signature: 1.0
+    combat_value: 1.0
+    unit_cost_usd: 4500000
+    sensors:
+      - {kind: eo_ir, range_m: 4000, pd: 0.6, scan_interval_s: 30, detects: [land]}
+      - {kind: visual, range_m: 2000, pd: 0.5, scan_interval_s: 30, detects: [land, air]}
+    weapons:
+      - id: ifv_autocannon
+        kind: direct_fire
+        range_m: 2000
+        shots_per_hour: 30
+        ammo: 300
+        pk: {personnel: 0.25, soft_vehicle: 0.4, light_armor: 0.15, heavy_armor: 0.02, structure: 0.1, air_rotary: 0.08, air_small: 0.03}
+        cost_per_shot_usd: 500
+      - id: ifv_atgm
+        kind: atgm
+        range_m: 3750
+        min_range_m: 65
+        shots_per_hour: 4
+        ammo: 7
+        pk: {light_armor: 0.65, heavy_armor: 0.5, structure: 0.4, soft_vehicle: 0.6, air_rotary: 0.1}
+        cost_per_shot_usd: 100000
+    comms_range_m: 15000
+    provenance:
+      default: {notional: true, rationale: "Representative tracked-IFV class values on the shared red.yaml scale; no specific data sheet used"}
+  - id: blue_inf_squad
+    name: "Dismounted infantry squad with ATGM (notional)"
+    side: blue
+    description: "Nine-soldier dismounted squad with small arms and a fire-and-forget ATGM team."
+    domain: land
+    category: maneuver
+    target_class: personnel
+    mobility_class: foot
+    crewed: true
+    crew: 9
+    dismounts: 0
+    speed_road_kph: 5
+    speed_xc_kph: 4
+    signature: 0.3
+    combat_value: 0.6
+    unit_cost_usd: 600000
+    sensors:
+      - {kind: eo_ir, range_m: 3000, pd: 0.5, scan_interval_s: 30, detects: [land]}
+    weapons:
+      - id: squad_small_arms
+        kind: direct_fire
+        range_m: 600
+        shots_per_hour: 20
+        pk: {personnel: 0.15, soft_vehicle: 0.15, light_armor: 0.02, structure: 0.05}
+      - id: squad_atgm
+        kind: atgm
+        range_m: 2500
+        shots_per_hour: 4
+        ammo: 3
+        pk: {heavy_armor: 0.55, light_armor: 0.65, soft_vehicle: 0.65, structure: 0.4, air_rotary: 0.1}
+        cost_per_shot_usd: 200000
+    comms_range_m: 5000
+    provenance:
+      default: {notional: true, rationale: "Representative dismounted-squad values on the shared red.yaml scale; no specific data sheet used"}
+  - id: blue_spg_155
+    name: "155 mm self-propelled howitzer (notional)"
+    side: blue
+    description: "Tracked 155 mm howitzer; area fire against detected targets."
+    domain: land
+    category: fires
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 4
+    dismounts: 0
+    speed_road_kph: 55
+    speed_xc_kph: 30
+    signature: 1.2
+    combat_value: 0.2
+    unit_cost_usd: 12000000
+    weapons:
+      - id: howitzer_155
+        kind: indirect
+        range_m: 24000
+        min_range_m: 3000
+        shots_per_hour: 30
+        ammo: 39
+        lethal_radius_m: 50
+        pk: {personnel: 0.35, soft_vehicle: 0.3, light_armor: 0.1, heavy_armor: 0.04, structure: 0.1}
+        cost_per_shot_usd: 4000
+    comms_range_m: 15000
+    provenance:
+      default: {notional: true, rationale: "Representative 155 mm SP howitzer class values matching the red.yaml artillery scale"}
