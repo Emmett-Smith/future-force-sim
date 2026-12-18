@@ -119,3 +119,58 @@ PL DELTA with >= 1 maneuver company (or Red culminated first).
 ## 7. Performance budgets
 Aggregate: >= 100 runs/min on the 8-core laptop (parallel), i.e. <= ~4 s per run per core.
 Entity: one 36 h scenario < 60 s single core.
+
+## 8. Canonical platform IDs (designs, builder and catalogs must agree; owners may add more)
+| File (owner) | IDs |
+|---|---|
+| `land.yaml` (land-domain; seeded by sim-core) | `blue_ifv`, `blue_mbt`, `blue_inf_squad` (dismounted, ATGM), `blue_atgm_team`, `blue_spg_155`, `blue_rocket_launcher`, `blue_mortar_120`, `blue_engineer_squad`, `blue_obstacle_system`, `blue_ugv_isr_small`, `blue_ugv_armed_medium` |
+| `air.yaml` (air-domain; seeded by sim-core) | `blue_uas_g1_quad`, `blue_uas_g2_isr`, `blue_uas_g3_isr`, `blue_uas_g4_male`, `blue_lm_small`, `blue_lm_large`, `blue_attack_helo`, `blue_cuas_kinetic`, `blue_cuas_rf`, `blue_shorad`, `blue_mrad`, `blue_uas_swarm` |
+| `maritime.yaml` | `blue_usv_patrol`, `blue_usv_attack`, `blue_uuv_mcm`, `blue_patrol_boat`, `blue_coastal_asm`, `blue_harbor_sensor` |
+| `space.yaml` | `blue_space_isr_service`, `blue_pleo_satcom`, `blue_alt_pnt` |
+| `cyber_ew.yaml` | `blue_ew_team`, `blue_ew_uas_pod`, `blue_cyber_team`, `blue_esm_sensor` |
+| `c2.yaml` | `blue_cp_main`, `blue_cp_tac`, `blue_relay_node`, `blue_relay_aerostat` |
+| `logistics.yaml` (sim-core) | `blue_supply_truck`, `blue_ugv_resupply`, `blue_charging_station` |
+| `red.yaml` (red-ai) | every platform id in `scenario/red_oob_notional.yaml`: `red_hq_vehicle`, `red_recon_vehicle`, `red_ifv`, `red_mbt`, `red_mortar_120`, `red_spg_152`, `red_mlrs`, `red_shorad`, `red_manpads_team`, `red_ew_vehicle`, `red_uas_isr`, `red_lm`, `red_engineer`, `red_attack_helo`, `red_fac`, `red_usv`, `red_minelayer`, `red_cyber_team`, `red_logistics_truck` |
+
+## 9. sim/core internal interfaces (engine <-> terrain/API split inside sim-core)
+```python
+# sim/core/terrain.py
+class TerrainGrid:
+    cell_m: float; nx: int; ny: int                  # grid shape (ny rows = y, nx cols = x); row 0 = south
+    elevation: np.ndarray  # (ny, nx) float32 metres ASL
+    landcover: np.ndarray  # (ny, nx) uint8 codes (scenario.landcover_classes)
+    road_mask: np.ndarray  # (ny, nx) bool
+    @classmethod
+    def from_scenario(cls, spec: ScenarioSpec) -> "TerrainGrid"   # cached (in-process + results/cache/*.npz)
+    def in_bounds(self, x, y) -> bool
+    def cell_of(self, x, y) -> tuple[int, int]        # (row, col)
+    def center_of(self, row, col) -> tuple[float, float]
+    def landcover_at(self, x, y) -> str               # class id ("open", "forest", ...)
+    def elevation_at(self, x, y) -> float
+    def is_water(self, x, y) -> bool                  # sea, lake or river
+    def speed_mult(self, x, y, mclass: MobilityClass) -> float   # 0 = impassable; road cells use road speed
+    def concealment_at(self, x, y) -> float
+    def cover_pk_at(self, x, y) -> float
+    def obstruction_at(self, x, y) -> float           # landcover obstruction height for LOS
+    def render_png(self) -> bytes                     # land cover + hillshade, row 0 at the bottom of the map
+# sim/core/los.py
+class LineOfSight:
+    def __init__(self, terrain: TerrainGrid): ...
+    def visible(self, ax, ay, az_agl, bx, by, bz_agl) -> bool   # ray-march, 4/3 earth curvature, cached
+# sim/core/pathing.py
+class Pathfinder:
+    def __init__(self, terrain: TerrainGrid, spec: ScenarioSpec): ...
+    def route(self, start_xy, goal_xy, mclass: MobilityClass) -> list[tuple[float, float]]  # A*, cached; air = straight line
+    def follow_route(self, route_id: str, mclass, start_xy=None) -> list[tuple[float, float]]  # scenario route polyline
+# sim/core/spatial.py
+class SpatialIndex:
+    def rebuild(self, entities: Iterable[Entity]) -> None
+    def near(self, x, y, r, side: Side | None = None) -> list[Entity]
+# sim/core/environment.py
+class EnvState: t, is_night: bool, sun_elev_deg, visibility_km, ceiling_m, wind_mps, precip, sea_state, temp_c
+class EnvironmentSystem(System)   # Phase.ENVIRONMENT, sets world.env, emits Weather events on change
+# sim/core/design_tools.py
+def summarize_design(design, catalog, scenario) -> sim.api.schema.DesignSummary
+def scale_design(design, factor) -> ForceDesign
+def validate_design(design, catalog, scenario) -> (errors, warnings)
+```
