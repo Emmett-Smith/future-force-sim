@@ -11,6 +11,7 @@ test("Quick Start runs a 100-run Monte Carlo and shows results", async ({ page }
 
   // first-run dialog opens automatically; otherwise use the navbar button
   const dialog = page.getByTestId("quickstart-dialog");
+  await page.waitForTimeout(1000);
   if (!(await dialog.isVisible().catch(() => false))) {
     await page.getByTestId("quickstart-button").click();
     clicks++;

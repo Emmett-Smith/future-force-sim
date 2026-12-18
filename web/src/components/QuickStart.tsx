@@ -18,10 +18,9 @@ export function QuickStartDialog() {
       title="Quick Start"
       icon="play"
       className="bp5-dark ffs-qs-dialog"
-      data-testid="quickstart-dialog"
     >
       <DialogBody>
-        <p className={Classes.TEXT_MUTED}>
+        <p className={Classes.TEXT_MUTED} data-testid="quickstart-dialog">
           One click runs the whole first-look analysis: the notional Oland scenario, the sample Blue design, a
           ~100-run aggregate Monte Carlo against the standard Red COA across every model-ensemble variant, then the
           results dashboard.

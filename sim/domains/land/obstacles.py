@@ -38,8 +38,19 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from sim.core.contracts import (Category, Domain, EffectKind, EffectZone, EntityStatus, EventType, Mission, MissionKind,
-                                MobilityClass, Phase, Side)
+from sim.core.contracts import (
+    Category,
+    Domain,
+    EffectKind,
+    EffectZone,
+    EntityStatus,
+    EventType,
+    Mission,
+    MissionKind,
+    MobilityClass,
+    Phase,
+    Side,
+)
 from sim.domains.land.behavior import ARRIVE_TOL_M, camp_xy, route_to
 
 RED_BREACH_MULT = 0.5
@@ -176,8 +187,9 @@ class ObstacleSystem:
                               intensity=min(1.0, add), t_start=world.t, center=xy, radius_m=radius,
                               data={"site": site, "emplaced_by": [e.id]})
             st = self.sites[site] = {"zone": zone, "intensity": zone.intensity, "lanes": 0}
-            for r in world.spatial.near(xy[0], xy[1], radius, side=Side.RED):  # already inside: not affected
-                r.scratch("land").setdefault("crossed", []).append(site)
+            for r in world.alive(Side.RED):  # already inside: not affected
+                if math.hypot(r.pos.x - xy[0], r.pos.y - xy[1]) <= radius:
+                    r.scratch("land").setdefault("crossed", []).append(site)
             world.effects.add(zone)
         else:
             st["intensity"] = min(1.0, st["intensity"] + add)
@@ -192,14 +204,17 @@ class ObstacleSystem:
     def _cross(self, world: Any) -> None:
         t, p = world.t, world.params
         breach = world.blackboard.get("red.breach_requests") or {}
+        red = [e for e in world.alive(Side.RED) if e.platform.domain is Domain.LAND]  # positions after movement
+        movers = [e for e in red if e.mobility is not None and e.mobility.mclass is not MobilityClass.STATIC]
+        engineers = [e for e in red if e.platform.category is Category.ENGINEER]
         for site in sorted(self.sites):
             st = self.sites[site]
             z = st["zone"]
             if not z.active(t) or st["intensity"] <= 0.0:
                 continue
-            for e in sorted(world.spatial.near(z.center[0], z.center[1], z.radius_m, side=Side.RED), key=lambda q: q.id):
-                if not e.alive or e.platform.domain is not Domain.LAND or e.mobility is None \
-                        or e.mobility.mclass is MobilityClass.STATIC:
+            cx, cy, rz = z.center[0], z.center[1], z.radius_m
+            for e in movers:
+                if math.hypot(e.pos.x - cx, e.pos.y - cy) > rz:
                     continue
                 sc = e.scratch("land")
                 crossed = sc.setdefault("crossed", [])
@@ -208,8 +223,7 @@ class ObstacleSystem:
                 crossed.append(site)
                 lane = LANE_FRAC if st["lanes"] > 0 else 1.0
                 delay = float(p.obstacle_delay_s) * st["intensity"] * lane
-                eng = any(r.alive and r.platform.category is Category.ENGINEER
-                          for r in world.spatial.near(e.pos.x, e.pos.y, ENGINEER_REACH_M, side=Side.RED))
+                eng = any(math.hypot(r.pos.x - e.pos.x, r.pos.y - e.pos.y) <= ENGINEER_REACH_M for r in engineers)
                 if eng:
                     delay *= RED_BREACH_MULT
                 q = min(1.0, float(p.obstacle_attrition) * st["intensity"] * lane)

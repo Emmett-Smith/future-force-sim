@@ -39,7 +39,16 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from sim.core.contracts import Domain, EntityStatus, EventType, Mission, MissionKind, MobilityClass, Phase, Side
+from sim.core.contracts import (
+    Domain,
+    EntityStatus,
+    EventType,
+    Mission,
+    MissionKind,
+    MobilityClass,
+    Phase,
+    Side,
+)
 from sim.core.movement import set_path
 
 ARRIVE_TOL_M = 150.0

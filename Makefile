@@ -4,7 +4,7 @@ UV := uv
 PORT ?= 8000
 WEB_PORT ?= 5173
 
-.PHONY: help setup dev api web test test-fast lint mc optimize sensitivity assumptions report clean
+.PHONY: help setup dev api web test test-fast lint mc optimize sensitivity assumptions model-reference report clean
 
 help:
 	@echo "make setup | dev | api | web | test | test-fast | lint | mc | optimize | sensitivity | assumptions"
@@ -46,6 +46,9 @@ sensitivity:
 
 assumptions:  ## regenerate ASSUMPTIONS.md from code + data
 	$(PY) -m sim.analytics.export assumptions
+
+model-reference:  ## assemble docs/MODEL_REFERENCE.md from docs/model_notes/
+	$(PY) scripts/build_model_reference.py
 
 clean:
 	rm -rf .pytest_cache .ruff_cache results/runs results/mc

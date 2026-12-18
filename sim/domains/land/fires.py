@@ -44,7 +44,16 @@ from typing import Any
 
 import numpy as np
 
-from sim.core.contracts import EntityStatus, EventType, Fidelity, MissionKind, Phase, Side, WeaponKind, Category
+from sim.core.contracts import (
+    Category,
+    EntityStatus,
+    EventType,
+    Fidelity,
+    MissionKind,
+    Phase,
+    Side,
+    WeaponKind,
+)
 from sim.core.engagement import mark_engaged
 from sim.fidelity.aggregate import pk_eff, unit_footprint_m2
 

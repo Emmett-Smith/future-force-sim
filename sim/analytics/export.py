@@ -267,8 +267,57 @@ def generate_assumptions(out: str | Path | None = None, root: Any = None) -> Pat
         ["A-AN-06", "Optimizer objective = mean - 0.5 x std over variants x COAs", "Penalises fragile designs"],
     ])
     L.append("")
+    L += _domain_constants_section()
     out.write_text("\n".join(L) + "\n")
     return out
+
+
+def _domain_constants_section() -> list[str]:
+    """Section 9: structural constants owned by domain packages (not sensitivity knobs).
+
+    Collected defensively so a missing package never breaks generation (orchestrator addition)."""
+    import yaml as _yaml
+    L: list[str] = ["## 9. Domain model constants (structural, notional unless cited)", "",
+                    "These are fixed modelling constants inside each domain package. They are not part of the "
+                    "sensitivity sweep; any of them can be promoted to a ModelParams field if analysis shows it matters.", ""]
+    rows: list[list[str]] = []
+    try:
+        from sim.c2.runtime import c2_assumption_rows
+        for r in c2_assumption_rows():
+            rows.append([r["assumption"], f"`{r['param']}`", str(r["default"]), r["description"], "NOTIONAL", r["rationale"]])
+    except Exception as e:  # pragma: no cover
+        rows.append(["A-C2-1x", "c2 constants", "-", f"unavailable: {e}", "-", "-"])
+    try:
+        from sim.red import doctrine as _d
+        for aid, attr, desc in _d.DOCTRINE_ASSUMPTIONS:
+            val = getattr(_d, attr, getattr(_d, attr.upper(), "see sim/red/doctrine.py"))
+            rows.append([aid, f"`sim.red.doctrine.{attr}`", str(val), desc, "NOTIONAL", "Generic mechanised-offence doctrine abstraction"])
+    except Exception as e:  # pragma: no cover
+        rows.append(["RD-xx", "red doctrine", "-", f"unavailable: {e}", "-", "-"])
+    root = Path(__file__).resolve().parents[2]
+    for pkg in ("space", "maritime", "land", "air"):
+        f = root / "sim" / "domains" / pkg / "params.yaml"
+        if not f.exists():
+            continue
+        try:
+            data = _yaml.safe_load(f.read_text()) or {}
+        except Exception:
+            continue
+
+        def walk(node: Any, path: str) -> None:
+            if isinstance(node, dict) and "value" in node and ("notional" in node or "source" in node):
+                src = node.get("source") or "NOTIONAL"
+                rows.append([f"{pkg.upper()}", f"`{path}`", str(node["value"]), "", src, str(node.get("rationale", ""))])
+                return
+            if isinstance(node, dict):
+                for k, v in node.items():
+                    walk(v, f"{path}.{k}" if path else str(k))
+        walk(data, pkg)
+    L += _table(["ID", "Constant", "Value", "Description", "Source", "Rationale"], rows)
+    L += ["", "Cyber/EW constants CE-01..CE-11 are documented in `sim/domains/cyber_ew/common.py` and "
+          "`docs/model_notes/cyber_ew.md`; core structural constants (sensor height, signature exponents, "
+          "LOC buffer, defence-established test) in `docs/model_notes/core.md`.", ""]
+    return L
 
 
 def results_db_yaml(path: Path) -> Any:
