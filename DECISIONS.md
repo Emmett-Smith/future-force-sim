@@ -1,0 +1,16 @@
+# Decision Log
+
+Format: ID · timestamp (local) · decision · alternatives · reason.
+
+- **D-001** · 2026-12-18 01:50 · Python 3.12 venv via `uv` (system has 3.13). · Use 3.13 directly. · Best wheel availability for scientific stack; 3.12 satisfies "3.11+".
+- **D-002** · 2026-12-18 01:50 · Scenario Package absent → built `scenario/oland_notional.yaml` (procedural Baltic-littoral analogue, 48x36 km, coast + port W, Vessa river mid-map, 3 land avenues + 1 littoral). · Wait for package; use a real map. · PROMPT §2 rule; synthetic terrain avoids implying real geography; all values in one YAML for zero-code swap.
+- **D-003** · 2026-12-18 01:50 · Red = notional reinforced mech battalion (3 mech coys, tank coy, mortars, recon, AD, EW, UAS/LM, engineers) + enablers (arty bn, MLRS, attack helos, cyber, small maritime group). · Bare battalion. · Guide says "supported by additional capabilities and enablers"; a richer Red exercises all Blue domains. Flagged notional.
+- **D-004** · 2026-12-18 01:50 · "One engine, two resolutions": entities carry `count`; AGGREGATE = 1 entity per unit, ENTITY = 1 per platform; same Pk/Pd tables, same event log & scoring. · Two separate engines. · Directional agreement between modes is then structural; less code; easier to explain to judges.
+- **D-005** · 2026-12-18 01:50 · Ensemble variants, sensitivity and adaptive Red all act through ONE mechanism (`ModelParams` overrides + `RedCOA` fields). · Variant-specific code paths. · Keeps every variant explainable as a list of parameter changes tied to assumption IDs.
+- **D-006** · 2026-12-18 01:50 · Provenance: per-platform `provenance.default` (must be notional + rationale) plus per-field cited overrides; global params carry assumption metadata in code; `ASSUMPTIONS.md` generated from code. · Per-value provenance objects everywhere. · Satisfies "cited or flagged" without unreadable YAML; generated registry cannot drift from code.
+- **D-007** · 2026-12-18 01:50 · Map has no external basemap tiles: backend renders the synthetic terrain to PNG, shown as a MapLibre image source under deck.gl layers. · OSM tiles. · Offline-capable; terrain is synthetic anyway.
+- **D-008** · 2026-12-18 01:50 · Custom subagent definitions written to `.claude/agents/`; in this session they are invoked as general-purpose agents instructed to load their definition file (session agent registry is fixed at start). · — · Future sessions pick them up by name.
+- **D-009** · 2026-12-18 01:50 · Agents do not commit; Orchestrator reviews shared-interface diffs and commits after tests pass. · Agents commit own dirs. · Avoids git index races between parallel agents and enforces interface review.
+- **D-010** · 2026-12-18 01:50 · Blue units start at Camp Oland (land/air) or the Port (maritime) at T+0 and move to positions; Red H-hour is a COA parameter (3–9 h). · Blue pre-positioned. · Makes "time to establish defense" meaningful for the Speed criterion.
+- **D-011** · 2026-12-18 01:50 · Eastern map edge treated as Red line of departure in Arnland; Oland's status (Arnland city or separate) left ambiguous. · — · Guide is ambiguous; it does not affect the model.
+- **D-012** · 2026-12-18 01:50 · rasterio not installed; terrain is a NumPy raster (procedural, or .npy/.tif via optional loader). · rasterio. · No real DEM needed for synthetic AO; avoids GDAL dependency risk.

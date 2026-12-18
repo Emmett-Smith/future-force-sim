@@ -1,0 +1,279 @@
+# NOTIONAL Oland scenario — built from the public Competitor Guide description only, because the
+# official Scenario Package was not present in ./scenario/ at build time (see DECISIONS.md D-002).
+# Replace values here (or add scenario/<official>.yaml) when the Scenario Package is available;
+# no code changes are required. All geometry is in local metres: x = east, y = north, origin SW.
+scenario:
+  id: oland_notional
+  name: "Defense of Oland (notional)"
+  notional: true
+  description: >
+    Torrike's 1133 Mechanized Infantry Battalion, with enablers, advances west from the Arnland
+    front toward the City and Port of Oland. Joint Force Next conducts an area defense centered
+    on Camp Oland from 18 Nov 2026 to deny the enemy advance and keep friendly access to Camp
+    Oland, the Port of Oland and critical infrastructure. Terrain is a procedurally generated
+    Baltic-littoral analogue (coast + port to the west, river line mid-map, mixed forest,
+    farmland, wetland and small towns). It does not depict real geography.
+  start_time: "2026-11-18T00:00:00+01:00"
+  duration_h: 36
+  georef:
+    sw_lon: 20.0
+    sw_lat: 56.9
+    notional: true
+    note: "Display + solar-angle anchor only (approx. Baltic latitude). Terrain is synthetic."
+  extent: {width_m: 48000, height_m: 36000}
+
+  terrain:
+    cell_m: 200
+    generator: procedural_coastal
+    seed: 1118
+    base_elevation_m: 4
+    max_elevation_m: 140
+    noise_amplitude_m: 12
+    features:
+      - id: coast_west
+        kind: coast          # sea lies west of this polyline (south -> north)
+        points: [[5200, 0], [4300, 4000], [5000, 8000], [4100, 12000], [4700, 15200], [5000, 17000],
+                 [6700, 17400], [6900, 18700], [5000, 19100], [4600, 22000], [5500, 26000],
+                 [4800, 30000], [6200, 33000], [8200, 36000]]
+      - id: river_vessa
+        kind: river
+        points: [[25000, 36000], [24300, 32000], [24000, 28000], [24600, 24000], [24000, 18000],
+                 [23500, 13000], [24500, 8000], [25000, 4000], [24200, 0]]
+        params: {width_m: 60}
+      - id: lake_ost
+        kind: lake
+        points: [[36000, 13200]]
+        params: {radius_m: 1500}
+      - id: lake_norr
+        kind: lake
+        points: [[31000, 23500]]
+        params: {radius_m: 900}
+      - id: forest_norrskog
+        kind: forest
+        points: [[27000, 30500], [33000, 31800], [40000, 33200], [44500, 31000], [41500, 25800],
+                 [34500, 25300], [28000, 26000]]
+      - id: forest_mellanskog
+        kind: forest
+        points: [[27000, 14500], [33000, 15800], [39500, 15800], [42500, 12000], [38000, 9800],
+                 [30000, 10600]]
+      - id: forest_sydskog
+        kind: forest
+        points: [[14000, 0], [30500, 0], [34500, 4200], [26000, 6000], [18000, 5600], [14000, 3000]]
+      - id: forest_camp_woods
+        kind: forest
+        points: [[18000, 21000], [21000, 22600], [22200, 20600], [19500, 19800]]
+      - id: wetland_vessa
+        kind: wetland
+        points: [[26300, 12000]]
+        params: {radius_m: 1300}
+      - id: wetland_ost
+        kind: wetland
+        points: [[38500, 22000]]
+        params: {radius_m: 1500}
+      - id: urban_oland
+        kind: urban
+        points: [[6000, 14600], [12000, 14600], [12600, 21600], [6000, 21600]]
+      - id: urban_vessby
+        kind: urban
+        points: [[24800, 18400]]
+        params: {radius_m: 800}
+      - id: urban_norrby
+        kind: urban
+        points: [[30000, 28500]]
+        params: {radius_m: 600}
+      - id: urban_sodertorp
+        kind: urban
+        points: [[30000, 8600]]
+        params: {radius_m: 600}
+      - id: urban_ostby
+        kind: urban
+        points: [[40000, 18000]]
+        params: {radius_m: 700}
+      - id: hill_hogberg
+        kind: hill
+        points: [[19000, 27000]]
+        params: {height_m: 120, radius_m: 3200}
+      - id: hill_camp_heights
+        kind: hill
+        points: [[19500, 15500]]
+        params: {height_m: 80, radius_m: 2600}
+      - id: ridge_east
+        kind: ridge
+        points: [[34000, 2000], [35000, 18000], [34000, 34000]]
+        params: {height_m: 45, width_m: 2500}
+
+  landcover_classes:
+    - {id: water,   code: 0, color: "#16324a", concealment: 1.0,  los_block_height_m: 0,  cover_pk_mult: 1.0,
+       speed_mult: {foot: 0, wheeled: 0, tracked: 0, static: 0}}
+    - {id: open,    code: 1, color: "#5d6e43", concealment: 1.0,  los_block_height_m: 0,  cover_pk_mult: 1.0,
+       speed_mult: {foot: 1.0, wheeled: 0.6, tracked: 0.85, surface_vessel: 0, subsurface: 0}}
+    - {id: forest,  code: 2, color: "#2c4a2e", concealment: 0.45, los_block_height_m: 18, cover_pk_mult: 0.7,
+       speed_mult: {foot: 0.6, wheeled: 0.15, tracked: 0.35, surface_vessel: 0, subsurface: 0}}
+    - {id: urban,   code: 3, color: "#6f6f73", concealment: 0.5,  los_block_height_m: 12, cover_pk_mult: 0.6,
+       speed_mult: {foot: 0.7, wheeled: 0.5, tracked: 0.4, surface_vessel: 0, subsurface: 0}}
+    - {id: wetland, code: 4, color: "#4d6458", concealment: 0.8,  los_block_height_m: 0,  cover_pk_mult: 1.0,
+       speed_mult: {foot: 0.4, wheeled: 0.05, tracked: 0.15, surface_vessel: 0, subsurface: 0}}
+    - {id: road,    code: 5, color: "#b9a77f", concealment: 1.0,  los_block_height_m: 0,  cover_pk_mult: 1.0,
+       speed_mult: {foot: 1.0, wheeled: 1.0, tracked: 1.0, surface_vessel: 0, subsurface: 0}}
+    - {id: river,   code: 6, color: "#1f4a6b", concealment: 1.0,  los_block_height_m: 0,  cover_pk_mult: 1.0,
+       speed_mult: {foot: 0, wheeled: 0, tracked: 0, static: 0, surface_vessel: 0, subsurface: 0}}
+
+  objectives:
+    - {id: OBJ_CAMP,     name: "Camp Oland",              kind: camp,           pos: [15000, 17000], radius_m: 1500, weight: 0.35,
+       description: "Joint Force Next base; center of the area defense"}
+    - {id: OBJ_PORT,     name: "Port of Oland",           kind: port,           pos: [6000, 18000],  radius_m: 1500, weight: 0.30,
+       description: "Sea port of debarkation; friendly access and sustainment"}
+    - {id: OBJ_POWER,    name: "Oland Power Station",     kind: infrastructure, pos: [11000, 24500], radius_m: 800,  weight: 0.10}
+    - {id: OBJ_AIRFIELD, name: "Oland Airfield",          kind: infrastructure, pos: [13000, 10000], radius_m: 1200, weight: 0.10}
+    - {id: OBJ_BRIDGE_C, name: "Vessa Highway Bridge",    kind: crossing,       pos: [24000, 18000], radius_m: 800,  weight: 0.10}
+    - {id: OBJ_COMMS,    name: "Hogberg Comms Site",      kind: infrastructure, pos: [19000, 27000], radius_m: 600,  weight: 0.05}
+  camp_objective: OBJ_CAMP
+  red_start_line_x: 46000
+
+  phase_lines:
+    - {id: PL_ALPHA,   name: "PL ALPHA",   order: 1, points: [[40000, 0], [40000, 36000]]}
+    - {id: PL_BRAVO,   name: "PL BRAVO",   order: 2, points: [[32000, 0], [32000, 36000]]}
+    - {id: PL_CHARLIE, name: "PL CHARLIE (Vessa river)", order: 3, points: [[24000, 0], [24000, 36000]]}
+    - {id: PL_DELTA,   name: "PL DELTA (limit of advance)", order: 4, points: [[19000, 0], [19000, 36000]]}
+
+  named_positions:
+    # Battle positions
+    - {id: BP_N1, name: "BP North 1 (N bridge W bank)", kind: battle_position, pos: [22000, 28300], sector: NORTH}
+    - {id: BP_N2, name: "BP North 2 (Hogberg)",         kind: battle_position, pos: [18500, 26500], sector: NORTH}
+    - {id: BP_C1, name: "BP Central 1 (Hwy bridge W bank)", kind: battle_position, pos: [22000, 18500], sector: CENTRAL}
+    - {id: BP_C2, name: "BP Central 2 (Camp Heights)",  kind: battle_position, pos: [19500, 16500], sector: CENTRAL}
+    - {id: BP_C3, name: "BP Central 3 (Camp perimeter)", kind: battle_position, pos: [16800, 17500], sector: CENTRAL}
+    - {id: BP_S1, name: "BP South 1 (S bridge W bank)", kind: battle_position, pos: [22500, 8700],  sector: SOUTH}
+    - {id: BP_S2, name: "BP South 2 (Airfield east)",   kind: battle_position, pos: [16500, 10200], sector: SOUTH}
+    - {id: BP_CITY, name: "BP Oland City",              kind: battle_position, pos: [10000, 18000], sector: CENTRAL}
+    # Observation posts (forward screen)
+    - {id: OP_N, name: "OP North", kind: observation_post, pos: [34000, 29600], sector: NORTH}
+    - {id: OP_C, name: "OP Central", kind: observation_post, pos: [36000, 18800], sector: CENTRAL}
+    - {id: OP_S, name: "OP South", kind: observation_post, pos: [34000, 8000], sector: SOUTH}
+    # Fires
+    - {id: FP_1, name: "Firing Point 1", kind: firing_point, pos: [13500, 20000], sector: CENTRAL}
+    - {id: FP_2, name: "Firing Point 2", kind: firing_point, pos: [12500, 13500], sector: CENTRAL}
+    - {id: FP_3, name: "Firing Point 3", kind: firing_point, pos: [17000, 23500], sector: NORTH}
+    # Air / UAS launch & AD
+    - {id: LS_CAMP,     name: "UAS Launch Site Camp",     kind: launch_site, pos: [15400, 16700], sector: CENTRAL}
+    - {id: LS_AIRFIELD, name: "UAS Launch Site Airfield", kind: launch_site, pos: [13000, 10000], sector: SOUTH}
+    - {id: AD_CAMP, name: "AD Site Camp", kind: air_defense_site, pos: [15200, 17300], sector: CENTRAL}
+    - {id: AD_PORT, name: "AD Site Port", kind: air_defense_site, pos: [6600, 18300], sector: CENTRAL}
+    - {id: AD_HOGBERG, name: "AD Site Hogberg", kind: air_defense_site, pos: [19000, 26600], sector: NORTH}
+    # Maritime
+    - {id: BERTH_PORT, name: "Port Berths", kind: berth, pos: [5900, 18100], sector: LITTORAL}
+    - {id: PB_HARBOR,  name: "Harbor Patrol Box", kind: patrol_box, pos: [4300, 18000], radius_m: 1500, sector: LITTORAL}
+    - {id: PB_LITTORAL, name: "Southern Littoral Patrol Box", kind: patrol_box, pos: [2500, 11000], radius_m: 3000, sector: LITTORAL}
+    # C2 / relay / sustainment
+    - {id: CP_MAIN, name: "JFN Main CP (Camp)", kind: command_post, pos: [14500, 16600], sector: CENTRAL}
+    - {id: CP_TAC,  name: "TF Tactical CP",     kind: command_post, pos: [18000, 19200], sector: CENTRAL}
+    - {id: CP_ALT,  name: "Alternate CP (Port)", kind: command_post, pos: [6800, 17600], sector: CENTRAL}
+    - {id: RELAY_HOGBERG, name: "Hogberg Relay", kind: relay, pos: [19000, 27000], sector: NORTH}
+    - {id: RELAY_HEIGHTS, name: "Camp Heights Relay", kind: relay, pos: [19500, 15500], sector: CENTRAL}
+    - {id: SP_CAMP, name: "Camp Supply Point", kind: supply_point, pos: [15000, 16800], sector: CENTRAL}
+    - {id: SP_PORT, name: "Port Supply Point", kind: supply_point, pos: [6400, 17900], sector: CENTRAL}
+    # Engineer obstacle sites (east of the river, covering the crossings)
+    - {id: OBS_N, name: "Obstacle Site North",   kind: obstacle_site, pos: [27500, 28700], sector: NORTH, radius_m: 700}
+    - {id: OBS_C, name: "Obstacle Site Central", kind: obstacle_site, pos: [27500, 18400], sector: CENTRAL, radius_m: 700}
+    - {id: OBS_S, name: "Obstacle Site South",   kind: obstacle_site, pos: [27500, 8400],  sector: SOUTH, radius_m: 700}
+    # Red assembly areas
+    - {id: AA_RED_N, name: "Red Assembly North",   kind: assembly_area, pos: [46800, 29000]}
+    - {id: AA_RED_C, name: "Red Assembly Central", kind: assembly_area, pos: [46800, 18500]}
+    - {id: AA_RED_S, name: "Red Assembly South",   kind: assembly_area, pos: [46800, 7000]}
+    - {id: AA_RED_FIRES, name: "Red Fires Area",   kind: assembly_area, pos: [45000, 14000]}
+    - {id: AA_RED_REAR, name: "Red Rear / HQ",     kind: assembly_area, pos: [47200, 22000]}
+    - {id: AA_RED_SEA, name: "Red Maritime Start", kind: assembly_area, pos: [1200, 800]}
+
+  roads:
+    - {id: R1, name: "Highway 1", road_class: highway,
+       points: [[47999, 18500], [42000, 18200], [38000, 18000], [33000, 18600], [28000, 18300], [24000, 18000],
+                [19000, 17300], [15000, 17000], [11000, 17800], [6000, 18000]]}
+    - {id: R2, name: "Route 2 (North)", road_class: secondary,
+       points: [[47999, 29000], [42000, 29300], [38000, 29500], [34000, 29000], [30000, 28500], [24000, 28000],
+                [20000, 26500], [15500, 25500], [11000, 24500], [9000, 21500]]}
+    - {id: R3, name: "Route 3 (South)", road_class: secondary,
+       points: [[47999, 7000], [42000, 7200], [38000, 7500], [34000, 8200], [30000, 8500], [24500, 8000],
+                [20000, 9000], [16000, 9800], [13000, 10000], [9500, 12500], [9000, 14600]]}
+    - {id: R4, name: "Lateral Road (west)", road_class: secondary,
+       points: [[15500, 25500], [16000, 21000], [15000, 17000], [15500, 13000], [16000, 9800]]}
+    - {id: R5, name: "Coastal Road", road_class: secondary,
+       points: [[9000, 21500], [7500, 18500], [7500, 15500], [9000, 14600]]}
+    - {id: R6, name: "Eastern Lateral", road_class: track,
+       points: [[42000, 29300], [41000, 24000], [42000, 18200], [41500, 12000], [42000, 7200]]}
+
+  bridges:
+    - {id: BR_N, name: "North Vessa Bridge",   pos: [24000, 28000], road: R2}
+    - {id: BR_C, name: "Vessa Highway Bridge", pos: [24000, 18000], road: R1}
+    - {id: BR_S, name: "South Vessa Bridge",   pos: [24500, 8000],  road: R3}
+
+  routes:  # Red avenues of approach (east -> west)
+    - {id: AA_NORTH, name: "Avenue of Approach North", kind: road, axis: north,
+       points: [[46800, 29000], [42000, 29300], [38000, 29500], [34000, 29000], [30000, 28500], [24000, 28000],
+                [20000, 26500], [15500, 25500], [11000, 24500], [9000, 21500], [6500, 18500]],
+       description: "Route 2 via North Vessa Bridge, Hogberg and the power station into the city from the north"}
+    - {id: AA_CENTRAL, name: "Avenue of Approach Central (Highway 1)", kind: road, axis: central,
+       points: [[46800, 18500], [42000, 18200], [38000, 18000], [33000, 18600], [28000, 18300], [24000, 18000],
+                [19000, 17300], [15000, 17000], [11000, 17800], [6000, 18000]],
+       description: "Most direct route: Highway 1 over the Vessa Highway Bridge to Camp Oland and the port"}
+    - {id: AA_SOUTH, name: "Avenue of Approach South", kind: road, axis: south,
+       points: [[46800, 7000], [42000, 7200], [38000, 7500], [34000, 8200], [30000, 8500], [24500, 8000],
+                [20000, 9000], [16000, 9800], [13000, 10000], [9500, 12500], [9000, 14600], [6500, 17000]],
+       description: "Route 3 via South Vessa Bridge and the airfield into the city from the south"}
+    - {id: AA_LITTORAL, name: "Littoral Approach", kind: sea, axis: littoral,
+       points: [[1200, 800], [2200, 6000], [2400, 11000], [3200, 15500], [4600, 17900]],
+       description: "Seaward approach to the Port of Oland (small craft, USVs, mining)"}
+
+  sectors:
+    - {id: NORTH,    name: "Northern Sector",  polygon: [[0, 23000], [48000, 23000], [48000, 36000], [0, 36000]]}
+    - {id: CENTRAL,  name: "Central Sector",   polygon: [[0, 13000], [48000, 13000], [48000, 23000], [0, 23000]]}
+    - {id: SOUTH,    name: "Southern Sector",  polygon: [[0, 0], [48000, 0], [48000, 13000], [0, 13000]]}
+    - {id: LITTORAL, name: "Littoral Sector",  polygon: [[0, 0], [5200, 0], [5000, 17000], [4600, 22000], [5500, 26000], [6200, 33000], [8200, 36000], [0, 36000]]}
+    - {id: EA_EAST,  name: "Engagement Area East (rural, assumed evacuated)", polygon: [[24000, 0], [48000, 0], [48000, 36000], [24000, 36000]]}
+    - {id: DEEP,     name: "Deep Area (east of PL BRAVO)", polygon: [[32000, 0], [48000, 0], [48000, 36000], [32000, 36000]]}
+
+  weather:  # NOTIONAL late-November Baltic littoral timeline (t_h from 18 Nov 00:00 local)
+    - {t_h: 0,  visibility_km: 6,  ceiling_m: 800,  wind_mps: 7,  precip: light,    temp_c: 3, sea_state: 3}
+    - {t_h: 3,  visibility_km: 2,  ceiling_m: 300,  wind_mps: 4,  precip: fog,      temp_c: 2, sea_state: 2}
+    - {t_h: 9,  visibility_km: 5,  ceiling_m: 500,  wind_mps: 6,  precip: light,    temp_c: 3, sea_state: 3}
+    - {t_h: 13, visibility_km: 10, ceiling_m: 1200, wind_mps: 9,  precip: none,     temp_c: 5, sea_state: 3}
+    - {t_h: 18, visibility_km: 8,  ceiling_m: 900,  wind_mps: 11, precip: none,     temp_c: 3, sea_state: 4}
+    - {t_h: 24, visibility_km: 4,  ceiling_m: 400,  wind_mps: 14, precip: moderate, temp_c: 2, sea_state: 5}
+    - {t_h: 30, visibility_km: 8,  ceiling_m: 1000, wind_mps: 8,  precip: light,    temp_c: 3, sea_state: 3}
+
+  roe:
+    lethal_autonomy_max: autonomous_within_constraints
+    autonomous_engagement_zones: [EA_EAST]
+    no_strike_objectives: [OBJ_PORT]
+    urban_indirect_fire_allowed: false
+    require_pid_for_lethal: true
+    notes: >
+      NOTIONAL ROE pending the Scenario Package: autonomous (pre-delegated) lethal engagement only
+      inside Engagement Area East (rural, assumed evacuated); human-on-the-loop elsewhere; no Blue
+      indirect fire into urban areas; positive identification required for lethal engagement.
+
+  red_oob: red_oob_notional.yaml
+  red_coas: red_coas_notional.yaml
+  standard_coa: frontal_central
+
+  blue_constraints:
+    budget_cap_usd: 1500000000
+    personnel_cap: 1500
+  scoring_refs:
+    personnel_cas_ref: 150        # Blue casualties at which casualty sub-score reaches 0
+    crewed_loss_ref: 20           # crewed platforms lost at which sub-score reaches 0
+    s2s_good_s: 60                # sensor-to-shooter latency scored 1.0 at or below
+    s2s_bad_s: 900                # ... and 0.0 at or above
+    defense_good_s: 7200          # time to establish defense scored 1.0 at or below (2 h)
+    defense_bad_s: 21600          # ... and 0.0 at or above (6 h)
+    loss_cost_ref_frac: 0.5       # losses+expenditure as fraction of force cost scored 0 at or above
+
+  provenance:
+    georef:           {notional: true, rationale: "Synthetic AO anchored at Baltic latitude for daylight realism"}
+    terrain:          {notional: true, rationale: "Procedural Baltic-littoral analogue; no official map available"}
+    objectives:       {notional: true, rationale: "Objective set and weights inferred from the Guide's mission statement"}
+    weather:          {notional: true, rationale: "Representative late-November Baltic conditions (short days, fog, rain, wind)"}
+    roe:              {notional: true, rationale: "Placeholder ROE pending the Scenario Package"}
+    blue_constraints: {notional: true, rationale: "Order-of-magnitude budget/personnel caps for a reinforced task force"}
+    scoring_refs:     {notional: true, rationale: "Normalisation anchors chosen so typical outcomes span 0-1"}
+    phase_lines:      {notional: true, rationale: "Control measures placed at natural terrain breaks"}
+    start_time:       {notional: true, rationale: "Guide gives 18 Nov 2026 start; hour assumed 00:00 local"}

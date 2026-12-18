@@ -1,0 +1,110 @@
+# Red courses of action (notional). Parameters are the search space for the adaptive Red layer.
+# force_split = fraction of maneuver companies (3 mech + 1 tank) per avenue; remainder = reserve.
+coas:
+  - id: frontal_central
+    name: "Frontal attack on Highway 1 (standard)"
+    description: "Main effort along Highway 1 over the Vessa Highway Bridge to Camp Oland; supporting attack north. Assumed closest to the judges' standardized Red."
+    main_axis: AA_CENTRAL
+    force_split: {AA_CENTRAL: 0.6, AA_NORTH: 0.2}
+    reserve_fraction: 0.2
+    h_hour_h: 6
+    attack_type: deliberate
+    prep_fires_h: 1.0
+    ew_intensity: 0.5
+    uas_intensity: 0.5
+    cyber_intensity: 0.3
+    maritime_intensity: 0.3
+    objective_priority: [OBJ_BRIDGE_C, OBJ_CAMP, OBJ_PORT]
+    tags: [standard]
+  - id: northern_envelopment
+    name: "Northern envelopment via Hogberg"
+    description: "Main effort on Route 2 through the North Vessa Bridge and Hogberg to the power station and city; fixing attack on Highway 1."
+    main_axis: AA_NORTH
+    force_split: {AA_NORTH: 0.6, AA_CENTRAL: 0.2}
+    reserve_fraction: 0.2
+    h_hour_h: 8
+    attack_type: deliberate
+    prep_fires_h: 1.0
+    ew_intensity: 0.5
+    uas_intensity: 0.5
+    objective_priority: [OBJ_COMMS, OBJ_POWER, OBJ_PORT, OBJ_CAMP]
+  - id: southern_flank
+    name: "Hasty southern flank attack"
+    description: "Fast attack on Route 3 via the South Vessa Bridge to the airfield, fixing attack on Highway 1."
+    main_axis: AA_SOUTH
+    force_split: {AA_SOUTH: 0.6, AA_CENTRAL: 0.25}
+    reserve_fraction: 0.15
+    h_hour_h: 4
+    attack_type: hasty
+    prep_fires_h: 0.25
+    ew_intensity: 0.4
+    uas_intensity: 0.5
+    speed_mult: 1.15
+    objective_priority: [OBJ_AIRFIELD, OBJ_CAMP, OBJ_PORT]
+  - id: feint_north_main_south
+    name: "Feint north, main effort south"
+    description: "A company-sized feint on Route 2 an hour before H-hour draws Blue reserves north; main effort on Route 3."
+    main_axis: AA_SOUTH
+    force_split: {AA_SOUTH: 0.55, AA_CENTRAL: 0.1}
+    reserve_fraction: 0.15
+    feint: {route: AA_NORTH, fraction: 0.2, t_offset_h: -1.0}
+    h_hour_h: 7
+    attack_type: deliberate
+    prep_fires_h: 0.75
+    ew_intensity: 0.6
+    uas_intensity: 0.6
+    objective_priority: [OBJ_AIRFIELD, OBJ_CAMP, OBJ_PORT]
+  - id: ew_heavy_opening
+    name: "EW/cyber-heavy opening, frontal attack"
+    description: "Two hours of intense jamming, GNSS denial and cyber attacks on Blue C2 precede a frontal attack on Highway 1."
+    main_axis: AA_CENTRAL
+    force_split: {AA_CENTRAL: 0.6, AA_SOUTH: 0.2}
+    reserve_fraction: 0.2
+    h_hour_h: 6
+    attack_type: deliberate
+    prep_fires_h: 2.0
+    ew_intensity: 1.0
+    uas_intensity: 0.5
+    cyber_intensity: 0.9
+    objective_priority: [OBJ_BRIDGE_C, OBJ_CAMP, OBJ_PORT]
+    tags: [ew]
+  - id: drone_swarm_led
+    name: "Drone-swarm-led attack"
+    description: "Massed ISR and loitering munitions attrit Blue positions and air defense before mechanized forces advance centrally and south."
+    main_axis: AA_CENTRAL
+    force_split: {AA_CENTRAL: 0.5, AA_SOUTH: 0.3}
+    reserve_fraction: 0.2
+    h_hour_h: 9
+    attack_type: deliberate
+    prep_fires_h: 1.5
+    ew_intensity: 0.6
+    uas_intensity: 1.0
+    objective_priority: [OBJ_CAMP, OBJ_PORT]
+    tags: [uas]
+  - id: hasty_multi_axis
+    name: "Hasty attack on three axes"
+    description: "Simultaneous hasty attacks on all three avenues to overload Blue sensors and reserves."
+    main_axis: AA_CENTRAL
+    force_split: {AA_NORTH: 0.3, AA_CENTRAL: 0.35, AA_SOUTH: 0.3}
+    reserve_fraction: 0.05
+    h_hour_h: 3
+    attack_type: hasty
+    prep_fires_h: 0.25
+    ew_intensity: 0.5
+    uas_intensity: 0.6
+    speed_mult: 1.2
+    objective_priority: [OBJ_CAMP, OBJ_PORT, OBJ_AIRFIELD, OBJ_POWER]
+  - id: littoral_supported
+    name: "Frontal attack with littoral strike on the port"
+    description: "Frontal attack on Highway 1 while fast attack craft, strike USVs and a minelayer try to close the Port of Oland."
+    main_axis: AA_CENTRAL
+    force_split: {AA_CENTRAL: 0.6, AA_NORTH: 0.2}
+    reserve_fraction: 0.2
+    h_hour_h: 6
+    attack_type: deliberate
+    prep_fires_h: 1.0
+    ew_intensity: 0.5
+    uas_intensity: 0.5
+    maritime_intensity: 1.0
+    objective_priority: [OBJ_PORT, OBJ_BRIDGE_C, OBJ_CAMP]
+    tags: [maritime]

@@ -1,0 +1,33 @@
+# Model-ensemble variants. Each is a set of ModelParams overrides representing a different but
+# plausible way a "representative-parameter" simulation might behave. A design is ROBUST when it
+# wins in the worst variant. Rationale for each is in docs/MODEL_REFERENCE.md §Ensemble.
+variants:
+  - id: baseline
+    name: "Baseline"
+    description: "Default parameter set (mid-range of every bracket)."
+    rationale: "Reference point for paired comparisons."
+    overrides: {}
+  - id: attrition_heavy
+    name: "Attrition-heavy"
+    description: "Weapons are more lethal and both sides fight to lower breakpoints; combat is bloodier and faster."
+    rationale: "Many aggregate wargames resolve combat with high attrition coefficients; rewards mass and protection."
+    overrides: {pk_mult: 1.4, area_fire_mult: 1.3, red_force_breakpoint: 0.45, red_unit_breakpoint: 0.4,
+                blue_unit_breakpoint: 0.25, prepared_defense_mult: 0.6}
+  - id: sensor_dominant
+    name: "Sensor-dominant (kill-chain driven)"
+    description: "What is seen is killed: detection is better, fire without a current track is nearly useless, and kill-chain speed dominates."
+    rationale: "Represents an ISR/kill-chain-centric engine; rewards sensing, networking and fast decisions."
+    overrides: {pd_mult: 1.3, unobserved_fire_mult: 0.15, moving_detect_mult: 2.0, track_timeout_s: 600,
+                c2_processing_s: 30}
+  - id: ew_contested
+    name: "EW-contested"
+    description: "Heavy jamming, GNSS denial, cyber and SATCOM degradation."
+    rationale: "Represents an engine that strongly penalises network dependence; rewards resilient C2 and autonomy that works when cut off."
+    overrides: {ew_intensity_mult: 2.0, jam_comms_effect: 0.8, gnss_denial_pk_mult: 0.3, comms_base_reliability: 0.93,
+                satcom_availability: 0.75, cyber_success_prob: 0.4}
+  - id: conservative_autonomy
+    name: "Conservative autonomy"
+    description: "Autonomous/uncrewed systems are less capable and less reliable than claimed and need more human oversight time."
+    rationale: "Guards against over-claiming autonomy; a design that only wins with optimistic autonomy is fragile."
+    overrides: {autonomy_pd_mult: 0.7, autonomy_pk_mult: 0.6, uxs_reliability_mult: 0.5, latency_hotl_s: 45,
+                latency_autonomous_s: 15, battery_turnaround_mult: 1.5}

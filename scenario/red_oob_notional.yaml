@@ -1,0 +1,36 @@
+# NOTIONAL Red order of battle: Torrike 1133 Mechanized Infantry Battalion + enablers.
+# The Competitor Guide names the unit but not its composition; this structure is a generic
+# mechanized-battalion-with-attachments analogue (see DECISIONS.md D-003). Replace from the
+# Scenario Package Threat Matrix when available. Platform ids are defined in data/platforms/red.yaml.
+oob:
+  id: torrike_1133_mib_notional
+  name: "Torrike 1133 Mechanized Infantry Battalion (reinforced) - NOTIONAL"
+  notional: true
+  description: >
+    Three mechanized infantry companies, an attached tank company, organic mortar battery,
+    reconnaissance, air defense, engineers, UAS, plus brigade/army enablers (artillery battalion,
+    MLRS battery, EW, attack aviation, cyber, and a small maritime group).
+  units:
+    - {id: RHQ,      name: "1133 MIB Headquarters",        platform: red_hq_vehicle,     quantity: 2,  role: hq,          echelon: battalion, start: {named: AA_RED_REAR}}
+    - {id: RRCN,     name: "Reconnaissance Platoon",       platform: red_recon_vehicle,  quantity: 4,  role: recon,       echelon: platoon,  parent: RHQ, start: {named: AA_RED_C}}
+    - {id: RCO1,     name: "1st Mechanized Infantry Co",   platform: red_ifv,            quantity: 10, role: maneuver,    echelon: company,  parent: RHQ, start: {named: AA_RED_N}}
+    - {id: RCO2,     name: "2nd Mechanized Infantry Co",   platform: red_ifv,            quantity: 10, role: maneuver,    echelon: company,  parent: RHQ, start: {named: AA_RED_C}}
+    - {id: RCO3,     name: "3rd Mechanized Infantry Co",   platform: red_ifv,            quantity: 10, role: maneuver,    echelon: company,  parent: RHQ, start: {named: AA_RED_S}}
+    - {id: RTK,      name: "Attached Tank Company",        platform: red_mbt,            quantity: 10, role: armor,       echelon: company,  parent: RHQ, start: {named: AA_RED_C}, enabler: true}
+    - {id: RMTR,     name: "Mortar Battery",               platform: red_mortar_120,     quantity: 6,  role: fires,       echelon: battery,  parent: RHQ, start: {named: AA_RED_C}}
+    - {id: RART,     name: "Supporting Artillery Battalion", platform: red_spg_152,      quantity: 18, role: fires,       echelon: battalion, parent: RHQ, start: {named: AA_RED_FIRES}, enabler: true}
+    - {id: RMLRS,    name: "MLRS Battery",                 platform: red_mlrs,           quantity: 6,  role: fires,       echelon: battery,  parent: RHQ, start: {named: AA_RED_FIRES}, enabler: true}
+    - {id: RAD,      name: "Air Defense Platoon",          platform: red_shorad,         quantity: 4,  role: air_defense, echelon: platoon,  parent: RHQ, start: {named: AA_RED_C}}
+    - {id: RMANPADS, name: "MANPADS Section",              platform: red_manpads_team,   quantity: 6,  role: air_defense, echelon: squad,    parent: RHQ, start: {named: AA_RED_C}}
+    - {id: REW,      name: "EW Platoon",                   platform: red_ew_vehicle,     quantity: 3,  role: ew,          echelon: platoon,  parent: RHQ, start: {named: AA_RED_REAR}, enabler: true}
+    - {id: RUAS,     name: "ISR UAS Detachment",           platform: red_uas_isr,        quantity: 8,  role: uas,         echelon: detachment, parent: RHQ, start: {named: AA_RED_REAR}}
+    - {id: RLM,      name: "Strike UAS / Loitering Munition Detachment", platform: red_lm, quantity: 40, role: strike_uas, echelon: detachment, parent: RHQ, start: {named: AA_RED_REAR}}
+    - {id: RENG,     name: "Engineer Platoon",             platform: red_engineer,       quantity: 4,  role: engineer,    echelon: platoon,  parent: RHQ, start: {named: AA_RED_C}}
+    - {id: RHELO,    name: "Attack Helicopter Flight",     platform: red_attack_helo,    quantity: 2,  role: aviation,    echelon: team,     parent: RHQ, start: {named: AA_RED_REAR}, enabler: true}
+    - {id: RNAV,     name: "Fast Attack Craft Group",      platform: red_fac,            quantity: 3,  role: maritime,    echelon: group,    start: {named: AA_RED_SEA}, enabler: true}
+    - {id: RUSV,     name: "Strike USV Group",             platform: red_usv,            quantity: 6,  role: maritime,    echelon: group,    start: {named: AA_RED_SEA}, enabler: true}
+    - {id: RMINE,    name: "Minelaying Craft",             platform: red_minelayer,      quantity: 1,  role: maritime,    echelon: team,     start: {named: AA_RED_SEA}, enabler: true}
+    - {id: RCYB,     name: "Cyber Detachment",             platform: red_cyber_team,     quantity: 1,  role: cyber,       echelon: detachment, start: {named: AA_RED_REAR}, enabler: true}
+    - {id: RLOG,     name: "Battalion Logistics",          platform: red_logistics_truck, quantity: 12, role: logistics,  echelon: company,  parent: RHQ, start: {named: AA_RED_REAR}}
+  provenance:
+    units: {notional: true, rationale: "Generic reinforced mech-battalion structure; Scenario Package composition not available"}

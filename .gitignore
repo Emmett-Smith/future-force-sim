@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.hypothesis/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Results (keep small summaries)
+results/*
+!results/.gitkeep
+!results/summary/
+results/summary/*.parquet
+
+# Node
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+
+# OS / logs
+.DS_Store
+logs/
+*.log
