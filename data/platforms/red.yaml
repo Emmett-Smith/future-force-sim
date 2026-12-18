@@ -604,7 +604,7 @@ platforms:
         range_m: 35000
         shots_per_hour: 2
         ammo: 4
-        pk: {surface_vessel: 0.6, structure: 0.4}
+        pk: {surface_vessel: 0.6}  # anti-ship only: no land targets (orchestrator fix; port damage modelled via throughput)
         cost_per_shot_usd: 1000000
       - id: fac_gun
         kind: naval_gun
@@ -643,7 +643,7 @@ platforms:
         range_m: 500
         shots_per_hour: 1
         ammo: 1
-        pk: {surface_vessel: 0.5, structure: 0.4}
+        pk: {surface_vessel: 0.5}  # anti-ship only (orchestrator fix)
         cost_per_shot_usd: 0
         requires_link: true
     comms_range_m: 30000

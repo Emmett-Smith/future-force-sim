@@ -1,0 +1,65 @@
+# BLUE logistics platform catalog (owner: sim-core; written by the Orchestrator after the usage-limit
+# interruption). PROVENANCE: all values NOTIONAL (block-level default) - representative classes only.
+catalog:
+  owner: sim-core
+  side: blue
+  notional: true
+platforms:
+  - id: blue_supply_truck
+    name: "Tactical supply truck (notional)"
+    side: blue
+    description: "Crewed cargo/fuel truck; resupplies ammunition and fuel to units near it or at supply points."
+    domain: land
+    category: logistics
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 2
+    speed_road_kph: 70
+    speed_xc_kph: 25
+    signature: 1.1
+    combat_value: 0.05
+    unit_cost_usd: 400000
+    comms_range_m: 12000
+    tags: [resupply, resupply_rate_per_h:0.25, resupply_radius_m:2500]
+    provenance:
+      default: {notional: true, rationale: "Representative medium tactical truck class; no specific data sheet used"}
+  - id: blue_ugv_resupply
+    name: "Autonomous resupply UGV (notional)"
+    side: blue
+    description: "Uncrewed ground vehicle running supply legs between Camp/Port and forward positions; removes drivers from risk."
+    domain: land
+    category: logistics
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: false
+    speed_road_kph: 40
+    speed_xc_kph: 15
+    signature: 0.8
+    combat_value: 0.03
+    unit_cost_usd: 600000
+    comms_range_m: 8000
+    gnss_dependent: true
+    autonomy_levels: [human_directed, human_on_the_loop, autonomous_within_constraints]
+    default_autonomy: autonomous_within_constraints
+    reliability_mtbf_h: 60
+    tags: [resupply, resupply_rate_per_h:0.15, resupply_radius_m:2000]
+    provenance:
+      default: {notional: true, rationale: "Optionally-autonomous logistics vehicle concept; performance and cost assumed (lower capacity than a truck, no crew at risk)"}
+  - id: blue_charging_station
+    name: "Field charging / battery-swap station (notional)"
+    side: blue
+    description: "Static power node that shortens turnaround for battery-powered small UAS and UGVs operating nearby."
+    domain: land
+    category: logistics
+    target_class: structure
+    mobility_class: static
+    crewed: true
+    crew: 2
+    signature: 0.7
+    combat_value: 0.0
+    unit_cost_usd: 250000
+    comms_range_m: 5000
+    tags: [charging, turnaround_mult:0.6, charging_radius_m:3000]
+    provenance:
+      default: {notional: true, rationale: "Generator + battery-swap node; cost and effect size assumed"}

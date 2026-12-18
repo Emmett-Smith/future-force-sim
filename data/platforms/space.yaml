@@ -1,0 +1,81 @@
+# BLUE space-service catalog (owner: space-domain). Space services are not vehicles: the builder
+# places each as a static, non-targetable entity at CP_MAIN, and the space systems
+# (sim/domains/space/) change their effect layers when one is present. Quantity 1 buys the
+# theatre-level service; more units add cost but no further effect.
+#
+# PROVENANCE: all values NOTIONAL (block-level default + per-field rationale). Costs are notional
+# campaign-period (about 3 months) costs for a reinforced task force, not contract prices.
+# No sensors are declared, so the generic sensing system does not treat them as local sensors;
+# their effects are modelled in sim/domains/space/{isr,satcom,pnt}.py.
+catalog:
+  owner: space-domain
+  side: blue
+  notional: true
+  notes: "Purchasable space services; effects in docs/model_notes/space.md"
+
+platforms:
+  - id: blue_space_isr_service
+    name: "Commercial SAR/EO tasking subscription"
+    side: blue
+    description: >
+      Priority tasking of commercial imaging satellites with analytics support. Adds a SAR pass
+      stream (all-weather, night) at the baseline revisit, halving Blue's combined revisit, and
+      shortens image-to-report latency to about 15-30 min.
+    domain: space
+    category: space
+    target_class: none
+    mobility_class: static
+    crewed: false
+    signature: 0.01
+    combat_value: 0
+    unit_cost_usd: 20000000
+    comms_range_m: 0
+    tags: [service, space_isr]
+    provenance:
+      default: {notional: true, rationale: "Service abstraction; no physical platform parameters"}
+      fields:
+        unit_cost_usd: {notional: true, rationale: "Order-of-magnitude campaign cost of priority commercial SAR/EO tasking plus analysts"}
+
+  - id: blue_pleo_satcom
+    name: "Proliferated LEO SATCOM terminal package"
+    side: blue
+    description: >
+      Terminals and service on a proliferated low-earth-orbit constellation for the task force's
+      command posts and key nodes. Raises SATCOM availability, shortens outages, cuts latency and
+      is harder to jam than legacy wide-beam SATCOM.
+    domain: space
+    category: space
+    target_class: none
+    mobility_class: static
+    crewed: false
+    signature: 0.01
+    combat_value: 0
+    unit_cost_usd: 8000000
+    comms_range_m: 0
+    tags: [service, satcom]
+    provenance:
+      default: {notional: true, rationale: "Service abstraction; no physical platform parameters"}
+      fields:
+        unit_cost_usd: {notional: true, rationale: "Order-of-magnitude cost of dozens of ruggedised terminals plus a campaign of service"}
+
+  - id: blue_alt_pnt
+    name: "Assured / alternative PNT package"
+    side: blue
+    description: >
+      Retrofit of GNSS-dependent platforms and weapons with jam-resistant receivers, inertial and
+      non-GNSS navigation aids. Removes most of the GNSS-denial penalty for Blue
+      (ModelParams.gnss_alt_pnt_mitigation, applied by cyber-ew's GNSS modifiers).
+    domain: space
+    category: space
+    target_class: none
+    mobility_class: static
+    crewed: false
+    signature: 0.01
+    combat_value: 0
+    unit_cost_usd: 12000000
+    comms_range_m: 0
+    tags: [service, alt_pnt]
+    provenance:
+      default: {notional: true, rationale: "Service abstraction; no physical platform parameters"}
+      fields:
+        unit_cost_usd: {notional: true, rationale: "Order-of-magnitude retrofit cost across a task force's GNSS-dependent fleet"}

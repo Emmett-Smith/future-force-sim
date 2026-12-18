@@ -65,15 +65,6 @@ space:
     blue_delivery_needs_satcom: true # Blue imagery reports reach the CP by reach-back SATCOM
 
   pnt:
-    natural_event_rate_per_day:
-      {value: 0.3, notional: true,
-       rationale: "Occasional wide-area GNSS accuracy degradation (space weather / ionospheric scintillation at ~57N, segment anomalies)"}
-    natural_duration_min:
-      {value: [30, 90], notional: true,
-       rationale: "Degradation episodes of tens of minutes to ~1.5 h"}
-    natural_intensity:
-      {value: [0.2, 0.4], notional: true,
-       rationale: "Natural degradation reduces accuracy but rarely denies service"}
     coa_ew_threshold:
       {value: 0.7, notional: true,
        rationale: "Only an EW-heavy Red effort (effective ew_intensity >= 0.7) adds wide-area counter-PNT"}

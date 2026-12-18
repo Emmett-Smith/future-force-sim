@@ -32,7 +32,7 @@ function render(sidc: string, side: string, dim: string, uncrewed: boolean): Ico
   let out: string;
   let w = Math.ceil(width);
   let h = Math.ceil(height);
-  let ax = anchor.x;
+  const ax = anchor.x;
   let ay = anchor.y;
   if (uncrewed) {
     // distinguishing modifier: small "U" badge at the upper-right of the frame

@@ -101,7 +101,7 @@ platforms:
     weapons:
       - id: howitzer_155
         kind: indirect
-        range_m: 24000
+        range_m: 30000
         min_range_m: 3000
         shots_per_hour: 30
         ammo: 39
@@ -111,3 +111,286 @@ platforms:
     comms_range_m: 15000
     provenance:
       default: {notional: true, rationale: "Representative 155 mm SP howitzer class values matching the red.yaml artillery scale"}
+      fields:
+        weapons.0.range_m: {source: SRC_CRS_R46721, note: "Cannon artillery range of about 30 km as stated in the report"}
+  - id: blue_mbt
+    name: "Main battle tank (Abrams-class, notional)"
+    side: blue
+    description: "Tracked MBT with a large-calibre gun and machine guns; the reserve's counterattack element."
+    domain: land
+    category: maneuver
+    target_class: heavy_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 4
+    dismounts: 0
+    speed_road_kph: 65
+    speed_xc_kph: 40
+    signature: 1.3
+    combat_value: 1.6
+    unit_cost_usd: 10000000
+    sensors:
+      - {kind: eo_ir, range_m: 4500, pd: 0.65, scan_interval_s: 30, detects: [land]}
+    weapons:
+      - id: mbt_main_gun
+        kind: direct_fire
+        range_m: 3000
+        shots_per_hour: 20
+        ammo: 40
+        pk: {heavy_armor: 0.4, light_armor: 0.6, soft_vehicle: 0.6, personnel: 0.15, structure: 0.4, air_rotary: 0.05}
+        cost_per_shot_usd: 8000
+      - id: mbt_mg
+        kind: direct_fire
+        range_m: 1000
+        shots_per_hour: 30
+        pk: {personnel: 0.2, soft_vehicle: 0.1}
+        cost_per_shot_usd: 50
+    comms_range_m: 15000
+    provenance:
+      default: {notional: true, rationale: "Representative MBT class values mirroring red_mbt (combat_value 1.6 vs IFV 1.0); no specific data sheet used"}
+  - id: blue_atgm_team
+    name: "Dismounted ATGM team (Javelin-class, notional)"
+    side: blue
+    description: "Three-soldier man-portable fire-and-forget anti-tank team (qualitative class per SRC_LM_JAVELIN)."
+    domain: land
+    category: maneuver
+    target_class: personnel
+    mobility_class: foot
+    crewed: true
+    crew: 3
+    dismounts: 0
+    speed_road_kph: 5
+    speed_xc_kph: 4
+    signature: 0.25
+    combat_value: 0.4
+    unit_cost_usd: 500000
+    sensors:
+      - {kind: eo_ir, range_m: 3500, pd: 0.55, scan_interval_s: 30, detects: [land]}
+    weapons:
+      - id: team_atgm
+        kind: atgm
+        range_m: 2500
+        min_range_m: 65
+        shots_per_hour: 4
+        ammo: 4
+        pk: {heavy_armor: 0.55, light_armor: 0.65, soft_vehicle: 0.65, structure: 0.4, air_rotary: 0.1}
+        cost_per_shot_usd: 200000
+      - id: team_small_arms
+        kind: direct_fire
+        range_m: 400
+        shots_per_hour: 10
+        pk: {personnel: 0.1, soft_vehicle: 0.05}
+    comms_range_m: 5000
+    provenance:
+      default: {notional: true, rationale: "Representative dismounted ATGM team values; the cited product page gives no range or Pk, so all numbers are notional"}
+  - id: blue_rocket_launcher
+    name: "Wheeled rocket launcher (HIMARS-class, notional effects)"
+    side: blue
+    description: "Wheeled launcher with one six-rocket pod of guided rockets; deep area fire."
+    domain: land
+    category: fires
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 3
+    dismounts: 0
+    speed_road_kph: 85
+    speed_xc_kph: 35
+    signature: 1.1
+    combat_value: 0.2
+    unit_cost_usd: 5000000
+    weapons:
+      - id: guided_rocket
+        kind: indirect
+        range_m: 70000
+        min_range_m: 15000
+        shots_per_hour: 12
+        ammo: 6
+        lethal_radius_m: 60
+        pk: {personnel: 0.45, soft_vehicle: 0.45, light_armor: 0.15, heavy_armor: 0.05, structure: 0.25}
+        cost_per_shot_usd: 150000
+    comms_range_m: 20000
+    gnss_dependent: true
+    provenance:
+      default: {notional: true, rationale: "Representative rocket-launcher class values; effects radius/Pk are abstract model choices"}
+      fields:
+        weapons.0.range_m: {source: SRC_CRS_R46721, note: "GMLRS range of 70+ km as stated in the report's discussion of rocket artillery"}
+        weapons.0.ammo: {source: SRC_LM_HIMARS, note: "Manufacturer page: launcher carries one pod of six GMLRS rockets (or one ATACMS)"}
+  - id: blue_mortar_120
+    name: "120 mm mortar carrier (notional)"
+    side: blue
+    description: "Tracked 120 mm mortar carrier giving close indirect fire support to the battle positions."
+    domain: land
+    category: fires
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 4
+    dismounts: 0
+    speed_road_kph: 60
+    speed_xc_kph: 35
+    signature: 1.0
+    combat_value: 0.2
+    unit_cost_usd: 2000000
+    weapons:
+      - id: mortar_120
+        kind: indirect
+        range_m: 7000
+        min_range_m: 200
+        shots_per_hour: 40
+        ammo: 60
+        lethal_radius_m: 35
+        pk: {personnel: 0.3, soft_vehicle: 0.25, light_armor: 0.06, heavy_armor: 0.02, structure: 0.08}
+        cost_per_shot_usd: 1500
+    comms_range_m: 10000
+    provenance:
+      default: {notional: true, rationale: "Representative 120 mm mortar class values matching red_mortar_120; no verified source"}
+  - id: blue_engineer_squad
+    name: "Combat engineer squad (mounted, notional)"
+    side: blue
+    description: "Engineer squad in a tracked carrier; emplaces an obstacle belt (wire, ditches, mines) at an obstacle site."
+    domain: land
+    category: engineer
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 2
+    dismounts: 7
+    speed_road_kph: 60
+    speed_xc_kph: 35
+    signature: 1.0
+    combat_value: 0.3
+    unit_cost_usd: 3000000
+    sensors:
+      - {kind: visual, range_m: 2000, pd: 0.4, scan_interval_s: 30, detects: [land]}
+    weapons:
+      - id: eng_mg
+        kind: direct_fire
+        range_m: 1000
+        shots_per_hour: 20
+        pk: {personnel: 0.15, soft_vehicle: 0.1}
+        cost_per_shot_usd: 50
+    comms_range_m: 10000
+    tags: [engineer, obstacle_emplacer, "emplace_h:3", "obstacle_intensity:0.25"]
+    provenance:
+      default: {notional: true, rationale: "Representative mounted engineer squad on the red.yaml scale (red_engineer combat_value 0.3)"}
+      fields:
+        tags: {notional: true, rationale: "3 h to emplace a belt and 0.25 belt strength per squad (4 squads = one full belt) are notional model choices"}
+  - id: blue_obstacle_system
+    name: "Scatterable obstacle system (truck-mounted, notional)"
+    side: blue
+    description: "Vehicle-mounted scatterable obstacle dispenser: emplaces a belt quickly; abstract delay/attrition only."
+    domain: land
+    category: engineer
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 2
+    dismounts: 0
+    speed_road_kph: 80
+    speed_xc_kph: 30
+    signature: 1.0
+    combat_value: 0.05
+    unit_cost_usd: 1500000
+    comms_range_m: 10000
+    tags: [engineer, obstacle_emplacer, "emplace_h:0.5", "obstacle_intensity:0.4"]
+    provenance:
+      default: {notional: true, rationale: "Representative scatterable-obstacle vehicle; abstract effects only, no munition data"}
+      fields:
+        tags: {notional: true, rationale: "0.5 h emplacement and 0.4 belt strength per system are notional model choices"}
+  - id: blue_ugv_isr_small
+    name: "Small ISR UGV (notional)"
+    side: blue
+    description: "Man-portable class wheeled ISR robot: screens forward of the battle positions with EO/IR and acoustic sensors."
+    domain: land
+    category: isr
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: false
+    crew: 0
+    dismounts: 0
+    speed_road_kph: 15
+    speed_xc_kph: 8
+    signature: 0.15
+    combat_value: 0.0
+    unit_cost_usd: 150000
+    sensors:
+      - {kind: eo_ir, range_m: 3000, pd: 0.55, scan_interval_s: 30, detects: [land]}
+      - {kind: acoustic, range_m: 1500, pd: 0.5, scan_interval_s: 60, detects: [land]}
+    comms_range_m: 4000
+    mesh_relay: true
+    gnss_dependent: true
+    autonomy_levels: [human_directed, human_in_the_loop, human_on_the_loop, autonomous_within_constraints]
+    default_autonomy: human_on_the_loop
+    reliability_mtbf_h: 72
+    tags: [ugv, isr_ugv, screen]
+    provenance:
+      default: {notional: true, rationale: "Notional small ISR UGV; no verified data sheet; values chosen to be smaller/cheaper than an IFV sensor suite"}
+  - id: blue_ugv_armed_medium
+    name: "Armed medium UGV (RCV-Medium class, notional)"
+    side: blue
+    description: "Tracked uncrewed combat vehicle with autocannon and ATGM; class per the Army RCV programme (SRC_CRS_IF11876)."
+    domain: land
+    category: maneuver
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: false
+    crew: 0
+    dismounts: 0
+    speed_road_kph: 55
+    speed_xc_kph: 30
+    signature: 0.8
+    combat_value: 0.7
+    unit_cost_usd: 4000000
+    sensors:
+      - {kind: eo_ir, range_m: 4000, pd: 0.6, scan_interval_s: 30, detects: [land]}
+    weapons:
+      - id: ugv_autocannon
+        kind: direct_fire
+        range_m: 2000
+        shots_per_hour: 30
+        ammo: 200
+        pk: {personnel: 0.25, soft_vehicle: 0.4, light_armor: 0.15, heavy_armor: 0.02, structure: 0.1, air_rotary: 0.08}
+        cost_per_shot_usd: 500
+      - id: ugv_atgm
+        kind: atgm
+        range_m: 4000
+        min_range_m: 65
+        shots_per_hour: 4
+        ammo: 4
+        pk: {heavy_armor: 0.5, light_armor: 0.65, soft_vehicle: 0.6, structure: 0.4}
+        cost_per_shot_usd: 150000
+        requires_link: true
+    comms_range_m: 8000
+    mesh_relay: true
+    gnss_dependent: true
+    autonomy_levels: [human_directed, human_in_the_loop, human_on_the_loop, autonomous_within_constraints]
+    default_autonomy: human_in_the_loop
+    reliability_mtbf_h: 40
+    tags: [ugv, armed_ugv]
+    provenance:
+      default: {notional: true, rationale: "Notional armed medium UGV; IFV-like weapons with combat_value 0.7 (no crew, lighter protection); cost/MTBF notional"}
+  - id: blue_ugv_obstacle
+    name: "Obstacle/mine-laying UGV (notional)"
+    side: blue
+    description: "Notional uncrewed engineer vehicle that emplaces an obstacle belt at an obstacle site; abstract effects only."
+    domain: land
+    category: engineer
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: false
+    crew: 0
+    dismounts: 0
+    speed_road_kph: 40
+    speed_xc_kph: 25
+    signature: 0.8
+    combat_value: 0.0
+    unit_cost_usd: 2000000
+    comms_range_m: 8000
+    gnss_dependent: true
+    autonomy_levels: [human_directed, human_in_the_loop, human_on_the_loop]
+    default_autonomy: human_on_the_loop
+    reliability_mtbf_h: 40
+    tags: [ugv, engineer, obstacle_emplacer, "emplace_h:1.5", "obstacle_intensity:0.3"]
+    provenance:
+      default: {notional: true, rationale: "Notional uncrewed obstacle emplacer (no fielded system data); values between a scatterable system and a manual engineer squad"}

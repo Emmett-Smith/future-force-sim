@@ -1,0 +1,38 @@
+# Maritime-domain model constants (owner: maritime-domain). Loaded by sim/domains/maritime/common.py.
+#
+# PROVENANCE (PROMPT §1.1): no verified open source in data/sources.yaml covers these, so every
+# value is `notional: true` with a one-line rationale. Any key can be promoted to ModelParams later
+# without code changes: common.mparam() looks for a ModelParams field `maritime_<key>` first.
+#
+# Format: <key>: {value: <number>, notional: true, rationale: "..."}
+maritime:
+  patrol_dwell_s:
+    {value: 600, notional: true,
+     rationale: "Patrol craft loiter ~10 min at each random waypoint in the box before the next leg"}
+  intercept_extra_m:
+    {value: 4000, notional: true,
+     rationale: "Armed Blue craft leave their patrol point for Red sea tracks within box radius + 4 km"}
+  replan_s:
+    {value: 120, notional: true,
+     rationale: "Intercept course re-planned every 2 min toward the latest track position"}
+  mine_lay_time_s:
+    {value: 1800, notional: true,
+     rationale: "A small minelayer needs ~30 min inside the box to lay a harbor-approach danger area"}
+  mine_hazard_per_h:
+    {value: 0.05, notional: true,
+     rationale: "Loss rate per Blue surface platform-hour inside a full-intensity mine zone (craft avoid known mines)"}
+  mcm_sweep_km2_per_h:
+    {value: 0.5, notional: true,
+     rationale: "Area searched/cleared per MCM UUV-hour; order of magnitude for a small sonar-equipped UUV"}
+  mine_clear_threshold:
+    {value: 0.02, notional: true,
+     rationale: "Zone deleted once the residual mine intensity is below 2 % (approach declared swept)"}
+  port_radius_m:
+    {value: 5000, notional: true,
+     rationale: "Hostile craft within ~5 km of the port stop or divert shipping (harbor approach + anchorage)"}
+  port_craft_penalty:
+    {value: 0.15, notional: true,
+     rationale: "Each hostile craft platform near the port removes 15 % of nominal throughput (7 craft close it)"}
+  port_mine_weight:
+    {value: 0.8, notional: true,
+     rationale: "A fully mined approach cuts throughput 80 %; some traffic continues via a swept channel"}

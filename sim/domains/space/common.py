@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 import yaml
 
-from sim.core.contracts import ModChannel, Side
+from sim.core.contracts import Side
 
 PKG = "space"
 
@@ -166,16 +166,6 @@ def publish_metric(world: Any, key: str, value: Any) -> None:
     extra = metrics_extra(world)
     if extra is not None:
         extra[full] = value
-
-
-def modifier_names(world: Any, channel: ModChannel) -> list[str]:
-    fn = getattr(getattr(world, "modifiers", None), "names", None)
-    if not callable(fn):
-        return []
-    try:
-        return list(fn(channel))
-    except Exception:  # pragma: no cover - defensive
-        return []
 
 
 # --------------------------------------------------------------------------------------

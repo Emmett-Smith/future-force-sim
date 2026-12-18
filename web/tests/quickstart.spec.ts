@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * Quick Start: load scenario -> sample design -> ~100-run Monte Carlo -> results, in <= 5 clicks.
+ * Runs against the real backend (see playwright.config.ts webServer).
+ */
+test("Quick Start runs a 100-run Monte Carlo and shows results", async ({ page }) => {
+  let clicks = 0;
+  await page.goto("/");
+  await expect(page.getByTestId("backend-status")).toHaveAttribute("data-status", "online", { timeout: 60_000 });
+
+  // first-run dialog opens automatically; otherwise use the navbar button
+  const dialog = page.getByTestId("quickstart-dialog");
+  if (!(await dialog.isVisible().catch(() => false))) {
+    await page.getByTestId("quickstart-button").click();
+    clicks++;
+  }
+  await expect(page.getByTestId("quickstart-run")).toBeEnabled();
+  await page.getByTestId("quickstart-run").click();
+  clicks++;
+
+  // 1. scenario + 2. design
+  await expect(page.getByTestId("qs-step-0")).toHaveAttribute("data-state", "done", { timeout: 60_000 });
+  await expect(page.getByTestId("qs-step-1")).toHaveAttribute("data-state", "done", { timeout: 60_000 });
+  await expect(page.getByTestId("scenario-name")).toContainText("Oland");
+  // 3. Monte Carlo finishes
+  await expect(page.getByTestId("qs-step-2")).toHaveAttribute("data-state", "done", { timeout: 12 * 60_000 });
+  await expect(page.getByTestId("qs-step-3")).toHaveAttribute("data-state", "done");
+  await page.getByTestId("quickstart-close").click();
+  clicks++;
+
+  // 4. results visible
+  await expect(page.getByTestId("mc-results")).toBeVisible();
+  await expect(page.getByTestId("mc-pwin")).toContainText("%");
+  await expect(page.getByTestId("mc-compare")).toBeVisible();
+  // the sample design is in the builder and the map rendered
+  await expect(page.getByTestId("force-builder")).toBeVisible();
+  await expect(page.getByTestId("map")).toBeVisible();
+  expect(clicks).toBeLessThanOrEqual(5);
+});
