@@ -438,6 +438,9 @@ class ScenarioSpec(Strict):
     # package pre-positions Red recon sections south of the FLET (p.15), so it counts maneuver
     # and armor only; None = maneuver, armor and recon (notional default).
     penetration_roles: list[str] | None = None
+    # Objective ids from another scenario that designs may reference -> id in this scenario
+    # (lets notional designs run unchanged on the official scenario).
+    objective_aliases: dict[str, str] = Field(default_factory=dict)
     phase_lines: list[PhaseLine]
     named_positions: list[NamedPosition]
     routes: list[Route]
@@ -513,6 +516,7 @@ class ScenarioSpec(Strict):
         return self.advance_of(x, y) > line
 
     def objective(self, oid: str) -> Objective:
+        oid = self.objective_aliases.get(oid, oid)
         for o in self.objectives:
             if o.id == oid:
                 return o

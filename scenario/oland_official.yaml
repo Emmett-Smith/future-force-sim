@@ -162,6 +162,7 @@ scenario:
     - {id: OBJ_POWER,     name: "Oland power plant",          kind: infrastructure, pos: [24500, 8300], radius_m: 600, weight: 0.05,
        description: "Power generation near the Port (p.5 lists power generation as a likely Torrike target)"}
   camp_objective: OBJ_CAMP
+  objective_aliases: {OBJ_BRIDGE_C: OBJ_CROSSINGS, OBJ_AIRFIELD: OBJ_AIRPORT}   # notional ids used by existing designs
 
   phase_lines:   # order 1 = first crossed by Red (furthest from Camp Oland). Only the FLET is in the package.
     - {id: PL_ALPHA,   name: "PL ALPHA (FLET)",                         order: 1, points: [[0, 23134], [73000, 23134]]}
@@ -380,5 +381,6 @@ scenario:
     scoring_refs:      {assumption: true, rationale: "Normalisation anchors carried over from the notional scenario"}
     duration_h:        {assumption: true, rationale: "36 h window: long enough for the reserve to close from ~35 km north of the FLET and for one full night of drone swarms"}
     penetration_roles: {assumption: true, source: SRC_FF_SCENARIO_PACKAGE, rationale: "p.15 places the four Red recon sections south of the FLET at the start; penetration and phase-line crossings count maneuver and armor only so the metric measures the attack, not the pre-positioned screen"}
+    objective_aliases: {assumption: true, rationale: "Notional design decision points reference the Vessa highway bridge and airfield; mapped to the official city crossings and airport"}
     red_start_line_x:  {assumption: true, rationale: "Schema placeholder; unused when the attack bearing is 180"}
     landcover_classes: {notional: true, rationale: "Same representative land-cover effects as the notional scenario"}

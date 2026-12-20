@@ -268,8 +268,32 @@ def generate_assumptions(out: str | Path | None = None, root: Any = None) -> Pat
     ])
     L.append("")
     L += _domain_constants_section()
+    L += _official_scenario_section()
     out.write_text("\n".join(L) + "\n")
     return out
+
+
+def _official_scenario_section() -> list[str]:
+    """Section 10: assumption entries of the official Scenario Package ingestion (if ingested)."""
+    import importlib.util
+
+    script = REPO_ROOT / "scripts" / "ingest_scenario.py"
+    if not (REPO_ROOT / "scenario" / "oland_official.yaml").exists() or not script.exists():
+        return []
+    spec = importlib.util.spec_from_file_location("ingest_scenario", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rows = mod.assumptions("oland_official")
+    L = ["", "## 10. Official scenario (Scenario Package ingestion)", "",
+         "Values in `scenario/oland_official.yaml` and `scenario/red_oob_official.yaml` that the team INFERRED "
+         "(digitised from the package maps or filling a gap it leaves open). Everything else there is tagged "
+         "`source: SRC_FF_SCENARIO_PACKAGE` with a page note. Official Red platform values inferred from the threat "
+         "matrix are in section 7 (`data/platforms/red_official.yaml`, entries citing the package with a rationale). "
+         "Procedure: docs/SCENARIO_INGEST_CHECKLIST.md.", ""]
+    L += _table(["ID", "Item", "Assumption (rationale)", "Inferred from"],
+                [[f"A-SCN-{i:02d}", f"`{k}`", r, s or "-"] for i, (k, r, s) in enumerate(rows, 1)])
+    L.append("")
+    return L
 
 
 def _domain_constants_section() -> list[str]:
