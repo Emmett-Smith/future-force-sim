@@ -19,6 +19,7 @@ dependencies = [
   "optuna>=3.5",
   "matplotlib>=3.8",
   "pillow>=10",
+  "ruamel.yaml>=0.18",
 ]
 
 [project.optional-dependencies]

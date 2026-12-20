@@ -67,9 +67,35 @@ def test_designs_validate_save(client, monkeypatch, tmp_path):
     assert client.get("/api/designs/does_not_exist").status_code == 404
     monkeypatch.setattr(routes_designs, "DESIGN_DIR", tmp_path)
     r = client.post("/api/designs", json=INLINE)
-    assert r.status_code == 200 and r.json()["id"] == "user_api_test"
-    assert (tmp_path / "user_api_test.yaml").exists()
+    assert r.status_code == 200 and r.json()["id"] == INLINE["id"]
+    assert (tmp_path / f"{INLINE['id']}.yaml").exists()
+    assert client.post("/api/designs", json=INLINE).status_code == 409  # exists: needs overwrite
+    assert client.post("/api/designs?overwrite=true", json=INLINE).status_code == 200
+    assert client.post("/api/designs?save_as=copy_1", json=INLINE).json()["id"] == "copy_1"
+    assert client.post("/api/designs", json={**INLINE, "id": "_TEMPLATE"}).status_code == 403
     assert client.post("/api/designs", json={**INLINE, "id": "../evil"}).status_code == 422
+
+
+def test_design_save_preserves_comments(client, monkeypatch, tmp_path):
+    import shutil
+
+    import yaml
+
+    from sim.api import routes_designs
+    from sim.core.schemas import DESIGN_DIR
+
+    src = DESIGN_DIR / "hybrid_resilient.yaml"
+    shutil.copy(src, tmp_path / "hybrid_resilient.yaml")
+    monkeypatch.setattr(routes_designs, "DESIGN_DIR", tmp_path)
+    d = yaml.safe_load(src.read_text())["design"]
+    d["elements"][0]["quantity"] = int(d["elements"][0]["quantity"]) + 1
+    r = client.post("/api/designs?overwrite=true", json=d)
+    assert r.status_code == 200, r.text
+    text = (tmp_path / "hybrid_resilient.yaml").read_text()
+    comments = [ln.strip() for ln in src.read_text().splitlines() if ln.strip().startswith("#")]
+    kept = sum(c in text for c in comments)
+    assert kept >= 0.9 * len(comments), f"kept {kept}/{len(comments)} comment lines"
+    assert yaml.safe_load(text)["design"]["elements"][0]["quantity"] == d["elements"][0]["quantity"]
 
 
 def test_run_ws_and_aar(client):
@@ -121,3 +147,20 @@ def test_run_errors(client, monkeypatch):
         assert ws.receive_json()["type"] == "meta"
         m = ws.receive_json()
     assert m["type"] == "error" and "exploded" in m["data"]["message"]
+
+
+def test_mc_runs_kept_separately(client, monkeypatch, tmp_path):
+    from sim.analytics.montecarlo import save_mc_run
+
+    monkeypatch.setenv("FFS_RESULTS_DIR", str(tmp_path))
+    a = save_mc_run({"x": 1}, study="alice", scenario_id="oland_official", designs=["d"], coas=["c"],
+                    variants=["baseline"], n_runs=2)
+    b = save_mc_run({"x": 2}, study="bob", scenario_id="oland_notional", designs=["d"], coas=["c"],
+                    variants=["baseline"], n_runs=2)
+    assert a.exists() and b.exists() and a != b
+    runs = client.get("/api/mc/runs").json()
+    assert {r["study"] for r in runs} == {"alice", "bob"}
+    one = client.get(f"/api/mc/runs/{runs[-1]['run_id']}").json()
+    assert one["x"] in (1, 2) and one["run_meta"]["run_id"] == runs[-1]["run_id"]
+    assert client.get("/api/mc/latest").json()["run_file"].startswith("runs/")
+    assert client.get("/api/mc/runs/..%2Fevil").status_code in (404, 422)

@@ -70,27 +70,84 @@ def post_validate(body: dict[str, Any] = Body(...)) -> ValidationOut:
 
 
 @router.post("/api/designs", response_model=DesignSummary)
-def post_design(body: dict[str, Any] = Body(...)) -> Any:
+def post_design(body: dict[str, Any] = Body(...), overwrite: bool = False, save_as: str | None = None) -> Any:
+    """Save a design under the id the user chose (``design.id``, or ``save_as`` for a copy).
+
+    * New id -> new file ``data/designs/<id>.yaml``.
+    * Existing id -> 409 unless ``overwrite=true`` (the UI asks first). The existing file is updated
+      in place with a comment-preserving round trip (ruamel.yaml), so hand-written comments survive.
+    * ``_``-prefixed ids (the template) are read-only.
+    """
     design, errs = _parse(body)
     if design is None:
         return JSONResponse(status_code=422, content=ValidationOut(valid=False, errors=errs, warnings=[],
                                                                    summary=None).model_dump())
-    if not _ID_RE.match(design.id):
+    new_id = save_as or design.id
+    if not _ID_RE.match(new_id):
         raise HTTPException(422, "design id must be letters, digits, '_' or '-'")
-    new_id = design.id if design.id.startswith("user_") else f"user_{design.id}"
+    if new_id.startswith("_"):
+        raise HTTPException(403, "ids starting with '_' are reserved (templates); choose another name")
     design = design.model_copy(update={"id": new_id})
     errors, warnings = validate_design(design, platform_catalog(), scenario())
     if errors:
         return JSONResponse(status_code=422, content=ValidationOut(
             valid=False, errors=errors, warnings=warnings, summary=_summary(design)).model_dump())
     path = (DESIGN_DIR / f"{new_id}.yaml").resolve()
-    if path.parent != DESIGN_DIR.resolve() or not path.name.startswith("user_"):
-        raise HTTPException(403, "refusing to write outside data/designs/user_*.yaml")
+    if path.parent != DESIGN_DIR.resolve():
+        raise HTTPException(403, "refusing to write outside data/designs/")
+    if path.exists() and not overwrite:
+        raise HTTPException(409, f"design '{new_id}' already exists: overwrite it, or use Save As with a new name")
     DESIGN_DIR.mkdir(parents=True, exist_ok=True)
-    text = yaml.safe_dump({"design": json.loads(design.model_dump_json(exclude_none=True))},
-                          sort_keys=False, allow_unicode=True)
-    path.write_text(text)
+    data = {"design": json.loads(design.model_dump_json(exclude_none=True))}
+    path.write_text(_roundtrip_yaml(path, data) if path.exists() else
+                    yaml.safe_dump(data, sort_keys=False, allow_unicode=True))
+    cat.clear_cache()
     return _summary(design, new_id)
+
+
+def _merge(old: Any, new: Any) -> Any:
+    """Merge plain data ``new`` into ruamel's commented ``old`` keeping comments on unchanged parts.
+
+    Dicts: update keys, drop removed ones. Lists of dicts with ``id``: match items by id. Else replace.
+    """
+    from ruamel.yaml.comments import CommentedMap, CommentedSeq
+
+    if isinstance(old, CommentedMap) and isinstance(new, dict):
+        for k in [k for k in old if k not in new]:
+            del old[k]
+        for k, v in new.items():
+            old[k] = _merge(old[k], v) if k in old else v
+        return old
+    if isinstance(old, CommentedSeq) and isinstance(new, list) and new and \
+            all(isinstance(x, dict) and "id" in x for x in new) and \
+            all(isinstance(x, dict) and "id" in x for x in old):
+        by_id = {x["id"]: x for x in old}
+        out = CommentedSeq([_merge(by_id[x["id"]], x) if x["id"] in by_id else x for x in new])
+        out.fa.set_flow_style() if old.fa.flow_style() else None
+        if hasattr(old, "ca"):
+            out._yaml_comment = old.ca  # keep comments attached to the list
+        return out
+    return new
+
+
+def _roundtrip_yaml(path: Any, data: dict[str, Any]) -> str:
+    from ruamel.yaml import YAML
+
+    ry = YAML()
+    ry.preserve_quotes = True
+    ry.width = 4096
+    old = ry.load(path.read_text())
+    if old is None:
+        old = {}
+    key = "design" if "design" in old else None
+    merged = _merge(old[key], data["design"]) if key else _merge(old, data["design"])
+    if key:
+        old[key] = merged
+    else:
+        old = merged
+    buf = io.StringIO()
+    ry.dump(old, buf)
+    return buf.getvalue()
 
 
 @router.get("/api/designs/{design_id}", response_model=DesignOut)

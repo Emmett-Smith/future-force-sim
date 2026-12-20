@@ -542,8 +542,33 @@ def run_study(
     out = results.model_dump()
     results_db.save_json(results_db.study_dir(study, root) / "summary.json", out)
     if save_latest:
-        results_db.save_json(results_db.results_root(root) / "mc" / "latest.json", out)
+        save_mc_run(out, study=study, scenario_id=getattr(scenario, "id", None), designs=ids, coas=coa_ids,
+                    variants=var_ids, n_runs=n_runs, job_id=job_id, root=root)
     return rep, results
+
+
+def save_mc_run(out: dict[str, Any], *, study: str, scenario_id: str | None, designs: Sequence[str],
+                coas: Sequence[str], variants: Sequence[str], n_runs: int, job_id: str | None = None,
+                root: str | Path | None = None) -> Path:
+    """Keep every MC result: results/mc/runs/<run_id>.json (+ index). latest.json is a copy of the newest
+    plus a ``run_file`` pointer, so a teammate's run never overwrites another's."""
+    import datetime as _dt
+    import getpass
+    import re
+
+    now = _dt.datetime.now()
+    rid = f"{now.strftime('%Y%m%d-%H%M%S')}_{re.sub(r'[^A-Za-z0-9_-]', '_', study)[:40]}"
+    meta = {"run_id": rid, "study": study, "scenario_id": scenario_id, "created": now.isoformat(timespec="seconds"),
+            "user": getpass.getuser(), "designs": list(designs), "coas": list(coas), "variants": list(variants),
+            "n_runs": int(n_runs), "job_id": job_id}
+    mc_dir = results_db.results_root(root) / "mc"
+    path = mc_dir / "runs" / f"{rid}.json"
+    results_db.save_json(path, {**out, "run_meta": meta})
+    index = results_db.load_json(mc_dir / "runs" / "index.json") or []
+    index = [m for m in index if m.get("run_id") != rid] + [meta]
+    results_db.save_json(mc_dir / "runs" / "index.json", index)
+    results_db.save_json(mc_dir / "latest.json", {**out, "run_meta": meta, "run_file": f"runs/{rid}.json"})
+    return path
 
 
 def _parse(argv: Sequence[str] | None) -> argparse.Namespace:

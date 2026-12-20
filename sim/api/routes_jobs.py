@@ -167,6 +167,29 @@ def get_mc_latest() -> dict[str, Any]:
     return data
 
 
+@router.get("/api/mc/runs")
+def list_mc_runs() -> list[dict[str, Any]]:
+    """Every saved Monte Carlo result (newest first): run_id, study, scenario, who, when, designs."""
+    from sim.analytics import results_db
+
+    idx = results_db.load_json(results_db.results_root() / "mc" / "runs" / "index.json") or []
+    return sorted(idx, key=lambda m: m.get("created", ""), reverse=True)
+
+
+@router.get("/api/mc/runs/{run_id}")
+def get_mc_run(run_id: str) -> dict[str, Any]:
+    import re
+
+    from sim.analytics import results_db
+
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", run_id):
+        raise HTTPException(422, "bad run id")
+    data = results_db.load_json(results_db.results_root() / "mc" / "runs" / f"{run_id}.json")
+    if data is None:
+        raise HTTPException(404, f"no Monte Carlo run {run_id}")
+    return data
+
+
 # --------------------------------------------------------------------------------------
 # Jobs
 # --------------------------------------------------------------------------------------
