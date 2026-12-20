@@ -24,7 +24,14 @@ import type {
   SensitivityResults,
   ValidationOut,
   Variant,
+  AdaptiveResult,
+  ParamMeta,
+  ProvenanceOut,
+  ScenarioInfo,
+  StudyInfo,
 } from "../api/types";
+import type { PresetId, Zone } from "../layout/panels";
+import type { StepId } from "../layout/steps";
 import type { GeorefMethod } from "../lib/georef";
 
 export type LoadState = "idle" | "loading" | "ready" | "error";
@@ -236,4 +243,77 @@ export interface GeorefSlice {
   setMapPick: (i: number | null) => void;
 }
 
-export type AppState = ScenarioSlice & CatalogSlice & DesignsSlice & RunSlice & JobsSlice & UiSlice & GeorefSlice;
+export interface AnalysisRun {
+  jobId: string;
+  designId: string;
+  startedAt: number;
+}
+
+export interface RunAnalysisOpts {
+  designId?: string;
+  seeds?: number;
+  coas?: MCRequest["coa_ids"];
+  variants?: MCRequest["variants"];
+  goToResults?: boolean;
+}
+
+export interface WorkstationSlice {
+  step: StepId;
+  visited: StepId[];
+  preset: PresetId;
+  /** "<preset>:<zone>" -> active panel id */
+  activeTabs: Record<string, string>;
+  /** user re-docking: preset -> panel id -> zone */
+  dock: Partial<Record<PresetId, Record<string, Zone>>>;
+  expertMode: boolean;
+  tourOpen: boolean;
+  tourStep: number;
+  helpDrawer: "glossary" | "help" | null;
+  scenarios: ScenarioInfo[];
+  scenariosStatus: LoadState;
+  switchingScenario: boolean;
+  provenance: ProvenanceOut | null;
+  params: ParamMeta[];
+  paramOverrides: Record<string, number | boolean>;
+  studies: StudyInfo[];
+  studyCache: Record<string, MCResults>;
+  compareIds: string[];
+  /** "latest" or a study id */
+  compareSource: string;
+  adaptive: AdaptiveResult[];
+  adaptiveStatus: LoadState;
+  analysis: AnalysisRun | null;
+  goStep: (id: StepId) => void;
+  setPreset: (p: PresetId) => void;
+  setActiveTab: (preset: PresetId, zone: Zone, id: string) => void;
+  focusPanel: (id: string) => void;
+  zoneOf: (id: string, preset: PresetId) => Zone | null;
+  dockPanel: (preset: PresetId, id: string, zone: Zone) => void;
+  resetDock: () => void;
+  setExpertMode: (on: boolean) => void;
+  openTour: () => void;
+  setTourStep: (i: number) => void;
+  closeTour: (completed?: boolean) => void;
+  tourDone: () => boolean;
+  setHelpDrawer: (d: "glossary" | "help" | null) => void;
+  loadScenarios: () => Promise<void>;
+  selectScenario: (id: string) => Promise<boolean>;
+  loadProvenance: () => Promise<void>;
+  loadParams: () => Promise<void>;
+  setParamOverride: (k: string, v: number | boolean | null) => void;
+  clearParamOverrides: () => void;
+  loadStudies: () => Promise<void>;
+  loadStudy: (id: string) => Promise<MCResults | null>;
+  setCompare: (ids: string[], source?: string) => void;
+  loadAdaptive: () => Promise<void>;
+  runAnalysis: (opts?: RunAnalysisOpts) => Promise<string | null>;
+}
+
+export type AppState = ScenarioSlice &
+  CatalogSlice &
+  DesignsSlice &
+  RunSlice &
+  JobsSlice &
+  UiSlice &
+  GeorefSlice &
+  WorkstationSlice;

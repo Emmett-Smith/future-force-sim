@@ -158,10 +158,15 @@ export const createRunSlice: StateCreator<AppState, [], [], RunSlice> = (set, ge
         playing: false,
         followLive: true,
         selectedEntityId: null,
-        runLabel: `${label} vs ${coa} · ${req.variant} · seed ${req.seed}`,
+        runLabel: `${label} vs ${coa} · ${req.variant} · seed ${req.seed}${
+          st.expertMode && Object.keys(st.paramOverrides).length ? ` · ${Object.keys(st.paramOverrides).length} param override(s)` : ""
+        }`,
       });
       try {
-        const created = await api.createRun(req);
+        const ov = st.expertMode ? st.paramOverrides : {};
+        const created = Object.keys(ov).length
+          ? await api.createExpertRun({ ...req, param_overrides: ov })
+          : await api.createRun(req);
         const runId = created.run_id;
         set({ runId, runPhase: "streaming" });
         pendingFrames = [];

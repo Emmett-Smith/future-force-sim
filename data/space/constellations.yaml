@@ -1,0 +1,118 @@
+# NOTIONAL satellite constellations for the 3D globe and the Space & EW panel (display layer).
+#
+# Owner: frontend (views). Served read-only by GET /api/views/constellations (sim/api/routes_views.py),
+# which expands each Walker-style pattern into per-satellite mean elements (CCSDS OMM fields) at the
+# epoch below; the browser propagates them with SGP4 (satellite.js).
+#
+# EVERYTHING HERE IS NOTIONAL. These are representative orbit classes chosen from first principles
+# (circular LEO/MEO/GEO, Walker delta / star patterns) so the globe shows plausible geometry over the
+# AO. They are NOT real satellites and do not drive the simulation engine: the engine's space effects
+# come from sim/domains/space (revisit/availability parameters in ModelParams A-SP-01/A-SP-02).
+# Provenance (PROMPT 1.1): every number is {value, notional: true, rationale}.
+#
+# Fields per constellation:
+#   role: isr_eo | isr_sar | satcom | pnt   (drives which panel uses it)
+#   pattern: walker_delta (planes spread over 360 deg RAAN) | walker_star (over 180 deg)
+#   planes x sats_per_plane, phasing f (Walker relative phasing, 0..planes-1)
+#   altitude_km, inclination_deg, raan0_deg (RAAN of plane 0 at epoch)
+#   sensor_half_angle_deg: half-angle of the sensor / beam cone measured from nadir at the satellite
+#   min_elevation_deg: ground elevation mask for "access" (sensor or link usable)
+#   geo_longitude_deg: (GEO only) sub-satellite longitude at epoch
+notional: true
+epoch: scenario_start   # "scenario_start" = scenario.start_time (UTC); or an ISO-8601 timestamp
+
+pnt_uere_m:
+  {value: 4.0, notional: true,
+   rationale: "Representative single-frequency civil GNSS user range error budget (order of a few metres); display only"}
+
+constellations:
+  - id: BLUE_LEO_EO
+    name: "Blue LEO optical imaging (NOTIONAL)"
+    side: blue
+    role: isr_eo
+    color: "#4c90f0"
+    pattern: walker_star
+    planes: {value: 2, notional: true, rationale: "Small national/commercial optical fleet: two sun-synchronous planes"}
+    sats_per_plane: {value: 2, notional: true, rationale: "Four optical satellites in total gives a few passes per day at 58 N"}
+    phasing: {value: 1, notional: true, rationale: "Offsets the planes so passes are spread through the day"}
+    altitude_km: {value: 520, notional: true, rationale: "Typical LEO imaging altitude band (500-600 km)"}
+    inclination_deg: {value: 97.5, notional: true, rationale: "Sun-synchronous inclination for ~520 km"}
+    raan0_deg: {value: 20, notional: true, rationale: "Chosen so morning/afternoon planes overfly the Baltic AO"}
+    sensor_half_angle_deg: {value: 30, notional: true, rationale: "Agile off-nadir field of regard (not instantaneous swath)"}
+    min_elevation_deg: {value: 45, notional: true, rationale: "Imaging needs a steep look angle for usable ground resolution"}
+
+  - id: BLUE_LEO_SAR
+    name: "Blue LEO radar imaging (NOTIONAL)"
+    side: blue
+    role: isr_sar
+    color: "#1b9ab5"
+    pattern: walker_star
+    planes: {value: 2, notional: true, rationale: "Purchased SAR service modelled as two dawn-dusk-like planes"}
+    sats_per_plane: {value: 2, notional: true, rationale: "Four SAR satellites; all-weather, day/night access"}
+    phasing: {value: 1, notional: true, rationale: "Spreads passes through the day"}
+    altitude_km: {value: 560, notional: true, rationale: "Typical small-SAR LEO altitude band"}
+    inclination_deg: {value: 97.6, notional: true, rationale: "Sun-synchronous inclination for ~560 km"}
+    raan0_deg: {value: 110, notional: true, rationale: "Offset from the optical planes to fill gaps"}
+    sensor_half_angle_deg: {value: 35, notional: true, rationale: "SAR side-looking field of regard (incidence angle range)"}
+    min_elevation_deg: {value: 35, notional: true, rationale: "SAR images at shallower grazing angles than optical"}
+
+  - id: RED_LEO_ISR
+    name: "Red national ISR (NOTIONAL)"
+    side: red
+    role: isr_eo
+    color: "#e76a6e"
+    pattern: walker_star
+    planes: {value: 1, notional: true, rationale: "Coarser adversary space ISR (cf. space params red_revisit_mult = 2)"}
+    sats_per_plane: {value: 2, notional: true, rationale: "Two satellites, half the Blue pass rate"}
+    phasing: {value: 0, notional: true, rationale: "Single plane"}
+    altitude_km: {value: 600, notional: true, rationale: "Typical LEO imaging altitude band"}
+    inclination_deg: {value: 97.8, notional: true, rationale: "Sun-synchronous inclination for ~600 km"}
+    raan0_deg: {value: 60, notional: true, rationale: "Arbitrary plane placement"}
+    sensor_half_angle_deg: {value: 30, notional: true, rationale: "Agile off-nadir field of regard"}
+    min_elevation_deg: {value: 45, notional: true, rationale: "Steep look angle for usable resolution"}
+
+  - id: BLUE_PLEO_SATCOM
+    name: "Proliferated LEO SATCOM shell (NOTIONAL)"
+    side: blue
+    role: satcom
+    color: "#32a467"
+    pattern: walker_delta
+    planes: {value: 12, notional: true, rationale: "Illustrative proliferated shell, far smaller than commercial fleets but continuous at 58 N"}
+    sats_per_plane: {value: 10, notional: true, rationale: "120 satellites keeps several in view of the AO at all times"}
+    phasing: {value: 5, notional: true, rationale: "Walker phasing to even out coverage"}
+    altitude_km: {value: 550, notional: true, rationale: "Typical proliferated-LEO communications altitude"}
+    inclination_deg: {value: 70, notional: true, rationale: "High enough inclination to serve the Baltic (58 N) densely"}
+    raan0_deg: {value: 0, notional: true, rationale: "Arbitrary"}
+    sensor_half_angle_deg: {value: 44, notional: true, rationale: "User-beam coverage cone"}
+    min_elevation_deg: {value: 25, notional: true, rationale: "Terminal elevation mask"}
+
+  - id: BLUE_GEO_SATCOM
+    name: "GEO wideband SATCOM (NOTIONAL)"
+    side: blue
+    role: satcom
+    color: "#72ca9b"
+    pattern: geo
+    planes: {value: 1, notional: true, rationale: "One geostationary relay"}
+    sats_per_plane: {value: 1, notional: true, rationale: "One geostationary relay"}
+    phasing: {value: 0, notional: true, rationale: "n/a"}
+    altitude_km: {value: 35786, notional: true, rationale: "Geostationary altitude (physical constant of the orbit class)"}
+    inclination_deg: {value: 0, notional: true, rationale: "Equatorial geostationary orbit"}
+    raan0_deg: {value: 0, notional: true, rationale: "n/a for GEO; longitude set below"}
+    geo_longitude_deg: {value: 13, notional: true, rationale: "A slot over central Europe; low (~24 deg) elevation from 58 N"}
+    sensor_half_angle_deg: {value: 8.7, notional: true, rationale: "Earth-coverage beam (~17 deg full cone from GEO)"}
+    min_elevation_deg: {value: 5, notional: true, rationale: "Terminal elevation mask"}
+
+  - id: GNSS_MEO
+    name: "GNSS navigation constellation (NOTIONAL)"
+    side: neutral
+    role: pnt
+    color: "#fbb360"
+    pattern: walker_delta
+    planes: {value: 6, notional: true, rationale: "Representative of public MEO navigation constellation geometry"}
+    sats_per_plane: {value: 4, notional: true, rationale: "24 satellites: baseline navigation constellation size"}
+    phasing: {value: 1, notional: true, rationale: "Walker phasing"}
+    altitude_km: {value: 20200, notional: true, rationale: "Semi-synchronous MEO (12 h period) navigation altitude"}
+    inclination_deg: {value: 55, notional: true, rationale: "Typical MEO navigation inclination"}
+    raan0_deg: {value: 0, notional: true, rationale: "Arbitrary"}
+    sensor_half_angle_deg: {value: 13.9, notional: true, rationale: "Earth-coverage navigation beam from MEO"}
+    min_elevation_deg: {value: 10, notional: true, rationale: "Receiver elevation mask"}

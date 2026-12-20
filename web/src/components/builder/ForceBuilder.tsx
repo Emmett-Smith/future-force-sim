@@ -9,6 +9,8 @@ import { toastError, toastSuccess } from "../../lib/toast";
 import { useStore } from "../../store";
 import { Empty, NeedsBackend, Section } from "../common";
 import { ElementEditor } from "./ElementEditor";
+import { HelpTip } from "../help/HelpTip";
+import { SAMPLE_DESIGN_ID } from "../../store/designsSlice";
 
 const DEFAULT_MISSION: Record<string, MissionKind> = {
   maneuver: "defend",
@@ -40,14 +42,18 @@ function Summary() {
   return (
     <div className="ffs-summary" data-testid="builder-summary">
       <div className="ffs-summary-row">
-        <span>Cost</span>
+        <span>
+          Cost <HelpTip k="cost" />
+        </span>
         <ProgressBar value={Math.min(1, costFrac)} intent={costFrac > 1 ? "danger" : costFrac > 0.9 ? "warning" : "primary"} stripes={false} animate={false} />
         <span className="num">
           {fmtUsd(s.cost_usd)} / {fmtUsd(cap)}
         </span>
       </div>
       <div className="ffs-summary-row">
-        <span>Personnel</span>
+        <span>
+          People <HelpTip k="crew_at_risk" />
+        </span>
         <ProgressBar value={Math.min(1, persFrac)} intent={persFrac > 1 ? "danger" : "primary"} stripes={false} animate={false} />
         <span className="num">
           {fmtInt(s.personnel)} / {fmtInt(pcap)}
@@ -60,7 +66,7 @@ function Summary() {
           </span>
         </Tooltip>
         <span>
-          uncrewed <b>{fmtPct(s.uncrewed_fraction)}</b>
+          uncrewed <b>{fmtPct(s.uncrewed_fraction)}</b> <HelpTip k="ugv" size={10} />
         </span>
         <span>
           platforms <b>{s.n_platforms}</b> ({s.crewed_platforms}c/{s.uncrewed_platforms}u)
@@ -146,6 +152,7 @@ export default function ForceBuilder() {
   const save = useStore((s) => s.saveBuilder);
   const upsert = useStore((s) => s.upsertElement);
   const select = useStore((s) => s.selectElement);
+  const goStep = useStore((s) => s.goStep);
   const fileRef = useRef<HTMLInputElement>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
@@ -221,7 +228,16 @@ export default function ForceBuilder() {
   return (
     <NeedsBackend>
       <div className="ffs-scroll ffs-pad" data-testid="force-builder">
-        <div className="ffs-row">
+        <div className="ffs-step-intro">
+          <span className="ffs-step-badge">STEP 2</span>
+          <div>
+            <div className="ffs-step-title">
+              Choose your force <HelpTip k="oob" />
+            </div>
+            <div className="ffs-muted">Pick a ready-made design, or build your own from the catalog. Changes are checked live.</div>
+          </div>
+        </div>
+        <div className="ffs-row" data-tour="design-picker">
           <HTMLSelect
             className="ffs-grow"
             value={sourceId ?? ""}
@@ -236,16 +252,16 @@ export default function ForceBuilder() {
             ))}
           </HTMLSelect>
           <ButtonGroup>
-            <Tooltip content="New empty design" compact>
+            <Tooltip content="New: start an empty design from scratch" compact>
               <Button small icon="document" onClick={newDesign} />
             </Tooltip>
-            <Tooltip content="Save to data/designs (POST /api/designs)" compact>
+            <Tooltip content="Save: store this design on the server (data/designs) so it can be run and compared" compact>
               <Button small icon="floppy-disk" intent={dirty ? "primary" : "none"} disabled={!builder} onClick={() => void save()} data-testid="design-save" />
             </Tooltip>
-            <Tooltip content="Export YAML" compact>
+            <Tooltip content="Export: download this design as a YAML file to share with the team" compact>
               <Button small icon="export" disabled={!builder} onClick={() => builder && downloadText(`${builder.id}.yaml`, designToYaml(builder), "text/yaml")} />
             </Tooltip>
-            <Tooltip content="Import YAML" compact>
+            <Tooltip content="Import: load a design YAML file (e.g. from data/designs/_TEMPLATE.yaml)" compact>
               <Button small icon="import" onClick={() => fileRef.current?.click()} />
             </Tooltip>
           </ButtonGroup>
@@ -262,8 +278,14 @@ export default function ForceBuilder() {
           />
         </div>
         {!builder ? (
-          <Empty title="No design loaded" icon="diagram-tree">
-            Pick a design above, start a new one, or import YAML.
+          <Empty title="No design loaded yet" icon="diagram-tree">
+            Pick a ready-made design from the list above (the balanced sample is a good start), press <b>New</b> to start from scratch, or{" "}
+            <b>Import</b> a YAML design file from your team.
+            {designs.length > 0 && (
+              <div style={{ marginTop: 8 }}>
+                <Button intent="primary" icon="import" text="Load the sample design" onClick={() => void load(designs.find((d) => d.id === SAMPLE_DESIGN_ID)?.id ?? designs[0].id)} data-testid="builder-load-sample" />
+              </div>
+            )}
           </Empty>
         ) : (
           <>
@@ -272,6 +294,10 @@ export default function ForceBuilder() {
               <InputGroup small value={builder.id} onChange={(e) => patch({ id: e.target.value.replace(/\s+/g, "_") })} leftElement={<span className="ffs-input-tag">id</span>} style={{ width: 150 }} />
             </div>
             {dirty && <div className="ffs-small" style={{ color: "#fbb360" }}>● unsaved changes</div>}
+            <div className="ffs-row" style={{ marginTop: 8 }}>
+              <Button small intent="primary" rightIcon="arrow-right" text="Next: plan on the map" onClick={() => goStep("map")} />
+              <Button small icon="play" text="Skip to Run" onClick={() => goStep("run")} />
+            </div>
             <Section title="Live summary">
               <Summary />
             </Section>

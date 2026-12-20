@@ -1,0 +1,69 @@
+{
+  "study": "production_official",
+  "profiles": [
+    "default",
+    "eval_framework_2026"
+  ],
+  "designs": [
+    {
+      "design_id": "legacy_heavy",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 63.98,
+      "default__mission": 83.79,
+      "default__p_win": 0.879,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 63.36,
+      "eval_framework_2026__mission": 81.59,
+      "eval_framework_2026__p_win": 0.879,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "hybrid_resilient",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 63.0,
+      "default__mission": 81.75,
+      "default__p_win": 0.662,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 62.09,
+      "eval_framework_2026__mission": 77.84,
+      "eval_framework_2026__p_win": 0.662,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "baseline_balanced",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 60.62,
+      "default__mission": 77.81,
+      "default__p_win": 0.617,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 59.85,
+      "eval_framework_2026__mission": 74.27,
+      "eval_framework_2026__p_win": 0.617,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "autonomy_max",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 58.19,
+      "default__mission": 64.25,
+      "default__p_win": 0.3,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 56.3,
+      "eval_framework_2026__mission": 59.27,
+      "eval_framework_2026__p_win": 0.3,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "sensor_strike_mesh",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 56.7,
+      "default__mission": 67.83,
+      "default__p_win": 0.292,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 55.78,
+      "eval_framework_2026__mission": 64.02,
+      "eval_framework_2026__p_win": 0.292,
+      "eval_framework_2026__n": 240
+    }
+  ]
+}

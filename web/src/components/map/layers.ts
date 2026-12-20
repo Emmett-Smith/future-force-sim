@@ -389,6 +389,22 @@ export function tooltipFor(layerId: string, o: Record<string, unknown>): string 
       return `<b>${esc(o.kind)}</b><br/>owner ${esc(o.owner)} → affects ${esc(o.affects)}<br/>intensity ${Number(o.intensity ?? 0).toFixed(2)} · r ${Math.round(Number(o.radius_m ?? 0))} m`;
     case "links":
       return `link ${esc(o.a)} ↔ ${esc(o.b)}<br/>quality ${Number(o.quality ?? 0).toFixed(2)}`;
+    case "cop-tracks": {
+      const tr = o as unknown as { entity: EntityFrame; quality: number; sigmaM: number; ageS: number; sensor: string };
+      return `<b>TRACK ${esc(tr.entity.name)}</b><br/>quality ${tr.quality.toFixed(2)} · σ≈${Math.round(tr.sigmaM)} m<br/>by ${esc(
+        tr.sensor,
+      )} · ${Math.round(tr.ageS / 60)} min since detection${tr.quality < 0.4 ? "<br/><span style='color:#fbb360'>identity unconfirmed</span>" : ""}`;
+    }
+    case "nais":
+      return `<b>${esc(o.label)}</b> — ${esc(o.name)}<br/>r ${Math.round(Number(o.radius ?? 0))} m`;
+    case "kill-boxes":
+      return `<b>${esc(o.id)}</b><br/>10 km kill box in ${esc(o.sector)}`;
+    case "weapon-rings":
+      return `<b>${esc(o.name)}</b><br/>${o.kind === "weapon" ? "max weapon range" : "max sensor range"} ${(Number(o.r ?? 0) / 1000).toFixed(1)} km`;
+    case "ne-airfields": {
+      const p = (o.properties ?? {}) as Record<string, unknown>;
+      return `<b>${esc(p.name)}</b> ${p.iata_code ? `(${esc(p.iata_code)})` : ""}<br/>${esc(p.type)} airfield · Natural Earth`;
+    }
     default:
       return null;
   }

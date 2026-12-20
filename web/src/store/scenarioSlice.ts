@@ -69,7 +69,14 @@ export const createScenarioSlice: StateCreator<AppState, [], [], ScenarioSlice> 
         get().loadDesigns(),
         get().loadLatest(),
         get().refreshJobs(),
+        get().loadScenarios(),
+        get().loadStudies(),
       ]);
+      // a new user always has a design ready: load the sample into the builder
+      if (!get().builder && get().designs.length) {
+        const ds = get().designs;
+        void get().loadDesignIntoBuilder(ds.find((d) => d.id === "baseline_balanced")?.id ?? ds[0].id);
+      }
     })();
     try {
       await bootstrapping;

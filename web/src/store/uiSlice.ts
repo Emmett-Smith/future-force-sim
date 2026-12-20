@@ -88,7 +88,8 @@ export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get)
         // 4. results
         setStep(3, "running");
         set({ rightTab: "mc", mcFocus: id });
-        setStep(3, "done", "Done — results are in the Monte Carlo tab.");
+        get().goStep("results");
+        setStep(3, "done", "Done: the Results step now shows the verdict and charts.");
         set({ quickStart: { ...get().quickStart, running: false } });
         localStorage.setItem("ffs.quickstart.seen", "1");
       } catch (e) {

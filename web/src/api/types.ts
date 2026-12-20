@@ -803,3 +803,79 @@ export interface GeorefOverlay {
   warnings: string[];
   opacity: number;
 }
+
+// ------------------------------------------------------------------------------------------
+// sim/api/routes_workstation.py (workstation helper routes; additive)
+// ------------------------------------------------------------------------------------------
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  description: string;
+  notional: boolean;
+  official: boolean;
+  active: boolean;
+  loads: boolean;
+  duration_h?: number;
+  standard_coa?: string;
+  n_objectives?: number;
+  n_phase_lines?: number;
+  n_provenance?: number;
+  n_assumptions?: number;
+  n_sourced?: number;
+}
+
+export interface ProvenanceItem {
+  key: string;
+  kind: "source" | "assumption" | "notional";
+  source: string | null;
+  notional: boolean;
+  assumption: boolean;
+  rationale: string | null;
+  note: string | null;
+}
+
+export interface ProvenanceOut {
+  scenario_id: string;
+  notional: boolean;
+  items: ProvenanceItem[];
+}
+
+export interface ParamMeta {
+  param: string;
+  default: number | boolean;
+  description: string;
+  assumption: string;
+  bounds: [number, number];
+  rationale: string;
+  source: string | null;
+  notional: boolean;
+  group: string;
+}
+
+export interface StudyInfo {
+  study: string;
+  created: string;
+  n_runs_total: number;
+  designs: string[];
+  variants: string[];
+  coas: string[];
+}
+
+export interface AdaptiveResult {
+  set: string;
+  file: string;
+  design: string;
+  standard_coa: string;
+  standard_score: number;
+  worst_score: number;
+  worst_coa: RedCOA | null;
+  evaluations: number;
+  seeds_per_eval: number;
+  wall_s: number;
+  history: { eval: number; coa_id: string; score: number; best: number; main_axis: string; h_hour_h: number; attack_type: string; ew_intensity: number; uas_intensity: number }[];
+}
+
+export interface ExpertRunRequest extends RunRequest {
+  param_overrides: Record<string, number | boolean>;
+}

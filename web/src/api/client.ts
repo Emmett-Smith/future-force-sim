@@ -4,6 +4,12 @@
  */
 import type {
   AAROut,
+  AdaptiveResult,
+  ExpertRunRequest,
+  ParamMeta,
+  ProvenanceOut,
+  ScenarioInfo,
+  StudyInfo,
   DesignOut,
   DesignSummary,
   EventRecord,
@@ -164,6 +170,16 @@ export const api = {
     return request<GeorefOverlay>("/api/georef/overlays", { method: "POST", body: fd });
   },
   deleteGeorefOverlay: (id: string) => request<{ deleted: string }>(`/api/georef/overlays/${enc(id)}`, { method: "DELETE" }),
+  // ---- workstation helper routes (sim/api/routes_workstation.py)
+  scenarios: () => request<ScenarioInfo[]>("/api/scenarios"),
+  selectScenario: (id: string) => request<{ active: string }>("/api/scenarios/active", { method: "POST", json: { id } }),
+  provenance: () => request<ProvenanceOut>("/api/scenario/provenance"),
+  params: () => request<ParamMeta[]>("/api/params"),
+  createExpertRun: (r: ExpertRunRequest) => request<RunCreated>("/api/runs/expert", { method: "POST", json: r }),
+  studies: () => request<StudyInfo[]>("/api/mc/studies"),
+  study: (id: string) => request<MCResults>(`/api/mc/studies/${enc(id)}`),
+  adaptive: () => request<AdaptiveResult[]>("/api/adaptive"),
+  cancelJob: (id: string) => request<JobOut>(`/api/jobs/${enc(id)}/cancel`, { method: "POST" }),
   terrainUrl: (s: ScenarioOut) => absoluteUrl(s.terrain_image_url || "/api/scenario/terrain.png"),
 };
 
