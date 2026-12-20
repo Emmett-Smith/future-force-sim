@@ -832,6 +832,12 @@ class ModelParams(Strict):
                                    "Tactical radio/mesh relay latency", group="c2")
     c2_processing_s: float = P(60.0, "A-C2-06", "Staff processing time at a CP for shared tracks", 15, 300,
                                "Fusion/targeting cell processing time", group="c2")
+    ds_latency_mult: float = P(0.5, "A-C2-08", "Direct-support fires: decision latency multiplier on targets reported by the supported unit's own sensors (dedicated, pre-planned calls for fire)", 0.25, 1.0,
+                               "DS units answer their supported unit first and fastest (doctrinal DS); bracket from no benefit to 4x faster", group="c2")
+    gs_coord_latency_s: float = P(60.0, "A-C2-09", "General-support fires (and DS fires on targets outside the supported unit's reports): extra coordination time added to the decision latency of shared tracks (fires are cleared through the force fires cell)", 0.0, 300.0,
+                                  "GS fires serve the whole force via the higher HQ's fires cell; one coordination step of order a minute", group="c2")
+    ds_close_support_m: float = P(5000.0, "A-C2-10", "Direct-support fires: targets within this distance of the supported unit get the priority multiplier (close support)", 2000.0, 10000.0,
+                                  "Roughly the direct-fire and approach depth in front of a company battle position", group="c2")
     comms_base_reliability: float = P(0.98, "A-C2-07", "Per-refresh link availability absent EW: each in-range link is up with this probability at each comms-graph refresh (every 120 s, or sooner on a topology event); the draw holds until the next refresh", 0.9, 1.0,
                                       "Tactical networks are not perfectly reliable", group="c2")
     # ---- Autonomy effectiveness ------------------------------------------------------

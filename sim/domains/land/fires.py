@@ -144,6 +144,14 @@ class IndirectFiresSystem:
                     out.append((e, ws))
         return out
 
+    @staticmethod
+    def _supported_xy(world: Any, e: Any) -> Any:
+        """Positions of the DS shooter's supported unit: alive Blue ground maneuver entities that share
+        its parent C2 node (the unit it is in direct support of)."""
+        pts = [(o.pos.x, o.pos.y) for o in world.alive(Side.BLUE)
+               if o.parent == e.parent and o is not e and o.platform.category is Category.MANEUVER]
+        return np.array(pts, float).reshape(-1, 2)
+
     def _side(self, world: Any, side: Side, shooters: list, T: list, dt: float) -> None:
         t, ents, p = world.t, world.entities, world.params
         cur_s = float(p.track_current_s)
@@ -165,6 +173,12 @@ class IndirectFiresSystem:
                 continue
             rounds_guess = max(1.0, sp.shots_per_hour * dt / 3600.0 * max(1, e.health.count))
             lat = world.decision_latency(e) if require else 0.0
+            # Command relationship (D-037): DS answers its supported unit (same parent C2 node) faster
+            # and gives close-support priority; GS (and DS on other units' reports) adds a coordination step.
+            rel = getattr(getattr(e, "relationship", None), "value", None) if side is Side.BLUE else None
+            ds = rel == "DS" and e.parent is not None
+            gs_extra = float(p.gs_coord_latency_s) if rel in ("DS", "GS") else 0.0
+            supported = self._supported_xy(world, e) if ds else None
             prio_ids = set()
             area = None
             if e.mission is not None:
@@ -179,12 +193,21 @@ class IndirectFiresSystem:
                 if require:
                     src = ents.get(trk.sensor_entity)
                     own = src is not None and src.unit_id == e.unit_id and bool(fresh[c])
-                    if not own and (trk.t_shared is None or trk.t_shared + lat > t + 1e-9):
+                    lat_c = lat
+                    if rel is not None and not own:
+                        if ds and src is not None and src.parent == e.parent:
+                            lat_c = lat * float(p.ds_latency_mult)
+                        else:
+                            lat_c = lat + gs_extra
+                    if not own and (trk.t_shared is None or trk.t_shared + lat_c > t + 1e-9):
                         continue
                 a = math.pi * sp.lethal_radius_m ** 2 * pkb * mult
                 ek = tg.health.count * (1.0 - math.exp(-rounds_guess * a / unit_footprint_m2(tg)))
                 score = ek * (0.2 + tg.platform.combat_value) * trk.quality * (1.0 if fresh[c] else stale_mult)
                 prio = tg.id in prio_ids or (area is not None and point_in_poly(trk.x, trk.y, area))
+                if supported is not None and not prio and supported.size:
+                    r2 = float(p.ds_close_support_m) ** 2
+                    prio = bool((((supported[:, 0] - trk.x) ** 2 + (supported[:, 1] - trk.y) ** 2) <= r2).any())
                 if prio:
                     score *= PRIORITY_MULT
                 if side is Side.BLUE and tg.platform.category is Category.FIRES:
