@@ -1,7 +1,21 @@
 # Progress
 
-**Current phase:** Wave 2 (post-DoD model-integrity pass + production re-run) — started 17:18
-**Last updated:** 2026-12-18 18:35
+**Current phase:** Wave 3 (docs/NEXT_STEPS.md) — P0 Scenario Package ingestion, started 2026-12-20 13:25
+**Last updated:** 2026-12-20 14:45
+
+## Wave 3 status (resume here)
+- DONE (uncommitted->WIP commit): official package rendered (scenario/official/maps/p-NN.png); sources
+  SRC_FF_SCENARIO_PACKAGE + SRC_FF_EVAL_FRAMEWORK; engine generalised to any Red attack bearing
+  (ScenarioSpec.red_advance_bearing_deg/red_start_line/penetration_roles; notional path byte-identical);
+  COA `assignments` (explicit task org) + reserve rule `follow_and_assume`; scenario/oland_official.yaml,
+  red_oob_official.yaml, red_coas_official.yaml (8 COAs); data/platforms/red_official.yaml (20 platforms
+  from threat matrix); FF_SCENARIO=official one-flag switch (sim/core/scenario_select.py);
+  scoring profile eval_framework_2026 (sim/analytics/scoring.yaml, rescore.py); data/fielding.yaml +
+  validator error for beyond_5yr platforms; Georeference UI panel + /api/georef.
+- Official smoke run works (baseline_balanced, ~5 s/run aggregate). Sweep of 5 designs x 8 COAs running.
+- NEXT: full fast test suite; DECISIONS D-029..D-034; ASSUMPTIONS official section; scripts/ingest_scenario.py +
+  docs/SCENARIO_INGEST_CHECKLIST.md + provenance-coverage test; production on official
+  (FF_SCENARIO=official, study production_official); MORNING_REPORT before/after; then P1.
 
 ## Done
 - Phases 1–6: contracts/schemas/scenario; deterministic engine (aggregate + entity); terrain/LOS/pathing/daylight;

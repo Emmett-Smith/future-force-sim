@@ -1,0 +1,180 @@
+F UT U R E FO R C E : TH E A U T ON O M O U S W A R FA R E C HA L LE N G E
+
+
+
+
+Concept of Operations
+submission shell
+A cover sheet and three picture-and-text slides for university teams:
+force design, concept of operations on the terrain, and decision
+support.
+ORIEN TATION
+
+
+What each team submits
+A cover sheet and at least three slides (teams may add more). The CONOPS should depict the force design,
+how it operates as a system to accomplish objectives, and associated decisions.
+
+
+  COVER                                 SLIDE 1                            SLIDE 2                      SLIDE 3
+
+  Cover sheet                           Force design                       Concept of                   Decision support
+  Team, university, advisor,            A line and block diagram of        operations                   A decision index for
+  and a one-line summary of             your future force design.          Your concept drawn on the    employing the force, built
+  your concept.                                                            scenario terrain, showing    around the required decision
+                                                                           how the elements work        points. The full decision
+                                                                           together to achieve the      support matrix is an Excel
+                                                                           mission.                     workbook.
+
+
+                                                                           Answers: Where and how do
+  Answers: Who submitted this,          Answers: What is the force         crewed, uncrewed, and        Answers: What choices does
+  and what is the concept in one        made of, and who commands          autonomous elements act as   the commander face, and how
+  line?                                 what?                              one force?                   does the force respond?
+
+
+
+Future Force: The Autonomous Warfare Challenge · CONOPS submission shell                                                               2
+Cover sheet                                                                                        TE MP LA TE
+Identifies the team and states the concept in one line.
+
+
+   [COM PETITION NAME AND YEAR]                                            WHAT TO INCL UDE
+
+                                                                           • A concept title and a one-line
+   [Concept title]                                                           summary
+                                                                           • Team name and university
+   [One-line summary of your concept]
+                                                                           • Faculty advisor and a point of
+                                                                             contact
+                                                                           • Team members and their roles
+   TEAM NAME                                       UN IVERSITY             • Submission date and scenario
+   [Team name]                                     [University]              version
+   FACULTY ADVISO R                                PO INT OF C ONTAC T     • [Competition to confirm: whether
+   [Name]                                          [Name and email]          team identity appears on the
+                                                                             cover]
+   TEAM MEMBERS AND RO LES
+   [Name, role] · [Name, role] · [Name, role]
+
+   SUBM ISSION DATE                                SC EN ARI O VERSION
+   [Date]                                          [Version and date]      Remove before submitting
+
+
+
+Future Force: The Autonomous Warfare Challenge · CONOPS submission shell                                         3
+Slide 1 · Force design                                                                                                 TE MP LA TE
+A line and block diagram: who is in the force, how it is organized, and who commands what.
+
+
+                                     Force commander and                                        WHAT TO SHOW
+                                         headquarters                                           • Command and support
+                                                                                                  relationships
+                                                                                                • Every element, labeled by name
+                                                                                                  and role
+           Element A                        Element B                         Element C         • Whether each element is crewed,
+                                                                                                  uncrewed, or autonomous
+                                                                                                • Quantities, such as platforms or
+                                                                                                  people
+                                                                                                • Enablers: network, data,
+     Sub-unit       Sub-unit          Sub-unit       Sub-unit          Sub-unit      Sub-unit
+                                                                                                  sustainment
+                                                                                                • A legend for every symbol and
+                                                                                                  color
+  Placeholder sketch: replace with your force organization chart.
+
+                                                                                                Remove before submitting
+Legend (example):        Crewed        Uncrewed         Autonomous function
+
+
+Future Force: The Autonomous Warfare Challenge · CONOPS submission shell                                                             4
+Slide 2 · Concept of operations                                                                                       TE MP LA TE
+Your concept drawn on the scenario terrain.
+
+  Placeholder: draw your concept on the scenario terrain.
+                                                                                              WHAT TO SHOW
+
+                                 Element B                                                    • The scenario terrain as the base
+                                                                                                picture
+                                                                                              • Force positions and movements,
+                                 2                                                              using the names and colors from
+                                                                                                Slide 1
+                                                                           Objective or key   • Objectives, key terrain, and lines
+           1
+                                                                               terrain          of operation
+                                                                                              • The sequence or timing of the
+                                                        3
+                                                                                                main actions
+        Element A                                                                             • Where humans decide and where
+                                                                                                autonomy acts
+                                                                                              • Short callouts; detail goes in the
+                                                                                                notes
+
+  Timeline (optional):    [Time 1]           [Time 2]         [Time 3]                        Remove before submitting
+
+
+
+Future Force: The Autonomous Warfare Challenge · CONOPS submission shell                                                             5
+Slide 3 · Decision support                                                                                              TE MP LA TE
+A decision index on the slide, with the full decision support matrix in the Excel workbook.
+
+  1     Commence Phase [#]                [Who]             7   [Your decision 7]       [Who]
+                                                                                                WHAT TO SHOW
+
+  2     Commit the reserve                [Who]             8   [Your decision 8]       [Who]   • One line per decision: DP #, name,
+                                                                                                  and who decides
+  3     Withdraw                          [Who]             9   [Your decision 9]       [Who]
+                                                                                                • The required decisions:
+                                                                                                  commence phase, commit the
+  4     [Your decision 4]                 [Who]            10 [Your decision 10]        [Who]
+                                                                                                  reserve, withdraw (gold outline)
+                                                                                                • DP # that matches the marker on
+  5     [Your decision 5]                 [Who]            11 [Your decision 11]        [Who]
+                                                                                                  Slide 2
+  6     [Your decision 6]                 [Who]            12 [Your decision 12]        [Who]   • Detail stays in the workbook; this
+                                                                                                  slide is only the index
+                                                                                                • Up to 14 lines; list the most
+            Full detail in the workbook: [TeamName]_DSM_[date].xlsx
+  XLSX                                                                                            important if you have more
+            If / And / Then, who decides, fallback, and delays for every DP #.
+
+
+      Required decision      Human         Autonomy · DP # matches the Slide 2 marker
+
+
+                                                                                                Remove before submitting
+
+
+
+Future Force: The Autonomous Warfare Challenge · CONOPS submission shell                                                               6
+Submission checklist
+Format rules and a self-check. Bracketed items are set by the competition.
+
+Item                     Requirement
+                                                                              SELF-CHECK BEFORE SU BMITTIN G
+Parts                    Cover sheet, Slide 1 force design, Slide 2 concept
+                                                                              • Cover sheet is complete and states the concept in
+                         on the terrain, Slide 3 decision index, plus the
+                                                                                one line
+                         decision support matrix workbook (Excel)
+                                                                              • Every Slide 1 element appears on Slide 2
+Length                   Cover sheet plus a minimum of three slides (teams    • Names and colors match across all slides
+                         may add slides), and one Excel workbook              • Slide 2 shows where humans decide and what
+                                                                                autonomy does
+Required decisions       Commence phase [#], commit the reserve, withdraw
+                                                                              • Slide 3 covers every required decision point
+                         [competition may add more]
+                                                                              • Every decision on Slide 3 ties to a place or event
+Format                   16:9 slides, exported as PDF [and native file]         on Slide 2
+                                                                              • DP numbers on Slide 3 match the workbook
+File name                [TeamName]_CONOPS_[date] and
+                                                                              • A reader can follow each picture without the text
+                         [TeamName]_DSM_[date].xlsx
+
+Scenario                 Terrain and decision points follow the competition
+                         scenario [version and date]
+
+
+
+
+Future Force: The Autonomous Warfare Challenge · CONOPS submission shell                                                             7
+

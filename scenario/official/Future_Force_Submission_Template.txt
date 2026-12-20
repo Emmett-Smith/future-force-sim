@@ -1,0 +1,101 @@
+                               VANDERBILT INSTITUTE OF NATIONAL SECURITY
+
+
+
+                                 FUTURE FORCE
+             Official Written Submission Template | The Autonomous Warfare Challenge
+
+
+
+
+Use of this template is strongly encouraged for the Abstract and Thesis. Teams may reorganize,
+combine, or rename suggested sections as appropriate, provided all requirements in the official
+Competitor Guide are satisfied. As described by the Competitor Guide, in addition to completing the
+template below, Teams must additionally submit the Concept of Operations (CONOPS) Shell and
+Video Briefing.
+
+Submission Checklist
+ Component                                                Requirement
+ Abstract                                                 Maximum 500 words
+ Thesis                                                   5-10 pages, double-spaced; references excluded
+ CONOPS                                                   Required shell; cover + minimum three content slides
+ Video Briefing                                           Maximum 3 minutes
+
+
+
+
+                                        Cover Information
+                                      Force Design Title: [Enter title]
+                                         Team Name: [Team name]
+                                   Research Challenge ID: [Assigned ID]
+                                          Faculty Adviser: [Name]
+                                 Student Point of Contact: [Name and email]
+
+
+
+
+            FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY
+ABSTRACT
+Maximum Length: 500 Words
+Provide a concise, standalone summary of the proposed force design, its principal capabilities, basic
+concept of employment, and central rationale for mission success.
+[Insert abstract here.]
+
+THESIS
+Length: 5-10 pages, double-spaced. References are excluded from the page limit.
+The suggested content areas below are organizational guidance, not mandatory section headings.
+Teams may reorganize or combine sections to best communicate their argument.
+
+1. Central Thesis and Operational Rationale
+State the central claim: why is this force design expected to accomplish the assigned mission?
+Identify the decisive operational advantage and explain its relevance to the scenario.
+
+2. Proposed Force Design
+Describe the force composition, organization, principal capabilities, quantities or scale, and major
+roles. Explain how autonomous, uncrewed, crewed, and human-directed capabilities are integrated
+across relevant domains.
+
+3. Integration and Dependencies
+Explain how major force elements interact and depend on one another, including command,
+communications, data, technical, and other critical dependencies. Explain how integration creates
+operational advantage.
+
+4. Evidence, Assumptions, and Analysis
+Support significant design choices and performance claims with credible evidence or a clearly
+explained analytical basis. Distinguish established evidence from estimates and assumptions and
+acknowledge meaningful uncertainty.
+
+5. Feasibility, Risks, Vulnerabilities, and Tradeoffs
+Explain important implementation requirements, vulnerabilities, failure modes, and tradeoffs.
+Address mission effectiveness, human risk, resource demand, speed, resilience, and scalability
+where relevant.
+
+6. Conclusion
+Synthesize the strongest reasons the proposed force should succeed and the conditions on which
+that conclusion depends.
+
+
+
+
+         FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY
+AI Use Disclosure
+Identify any generative AI tools used substantively in developing the submission and briefly describe
+how they contributed. Complete prompt histories are not required.
+
+References and Supporting Material
+Provide citations for sources and evidence used throughout the written submission. Any recognized
+citation style may be used if applied consistently.
+
+Related Required Submissions
+CONOPS: Use the separate Future Force CONOPS Shell. The Decision Support matrix or tree is
+part of the CONOPS submission.
+
+
+Video Briefing: Maximum 3 minutes. Follow the official Video Submission Directions. Production
+quality is not independently scored; prioritize clarity and substance.
+
+
+
+
+         FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY
+

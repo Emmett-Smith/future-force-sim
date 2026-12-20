@@ -76,6 +76,26 @@ ACTIVE_STATES = ("march", "approach", "assault", "consolidate")
 FORMATION_ORDER = {"assembly": 0, "march": 1, "approach": 2, "assault": 3}
 
 
+def _west(spec: Any) -> bool:
+    return float(getattr(spec, "red_advance_bearing_deg", 270.0)) % 360.0 == 270.0 and \
+        getattr(spec, "red_start_line", None) is None
+
+
+def spec_pen(spec: Any, x: float, y: float) -> float:
+    """Red advance past its start line along the scenario's attack axis (start_x - x if westward)."""
+    if _west(spec):
+        return float(spec.red_start_line_x) - x
+    return float(spec.penetration_of(x, y))
+
+
+def spec_crossed(spec: Any, pts: Any, x: float, y: float) -> bool:
+    """Phase-line crossing along the scenario's attack axis (west of the line if westward)."""
+    if _west(spec):
+        return crossed_line(pts, x, y)
+    return bool(spec.crossed_phase_line(pts, x, y))
+
+
+
 # --------------------------------------------------------------------------------------
 # World access helpers (robust to the fake worlds used in unit tests)
 # --------------------------------------------------------------------------------------
@@ -548,10 +568,10 @@ class RedBehaviorSystem:
             el.xy = (sum(e.pos.x * e.health.count for e in ms) / n, sum(e.pos.y * e.health.count for e in ms) / n)
             if el.route_id:
                 el.s, _ = self.routes[el.route_id].project(*el.xy)
-            el.adv = self.start_x - el.xy[0]
+            el.adv = spec_pen(self.spec, el.xy[0], el.xy[1])
             crossed = 0
             for order, _pid, pts in self.pls:
-                if crossed_line(pts, el.xy[0], el.xy[1]):
+                if spec_crossed(self.spec, pts, el.xy[0], el.xy[1]):
                     crossed = order
             if crossed > el.pl_crossed:
                 el.pl_crossed = crossed
@@ -610,6 +630,17 @@ class RedBehaviorSystem:
         rule = (self.coa.commit_reserve_on or "main_axis_success").strip()
         attackers = [el for el in self.elements if not el.dead and el.kind in ("main", "support")]
         fire = False
+        if rule == "follow_and_assume":
+            # Official SE2 task: follow the main effort and assume its task should it be unable
+            # to continue (any main-effort element culminated/destroyed), or exploit its success
+            # (main effort crosses PL order 3, as main_axis_success).
+            mains = [el for el in self.elements if el.kind == "main"]
+            order = self.pls[min(2, len(self.pls) - 1)][0] if self.pls else 99
+            fire = any(el.dead or el.culminated for el in mains) or \
+                any(el.pl_crossed >= order for el in mains if not el.dead)
+            if fire:
+                self._commit_reserve(world, t, self.main, rule)
+            return
         if rule.startswith("time:"):
             fire = t >= float(rule[5:]) * 3600.0
         elif rule.startswith("pl:"):
@@ -627,6 +658,9 @@ class RedBehaviorSystem:
             target = best.route_id
         else:
             target = self.main
+        self._commit_reserve(world, t, target, rule)
+
+    def _commit_reserve(self, world: Any, t: float, target: str, rule: str) -> None:
         self.reserve_committed = target
         n = 0
         for el in self.elements:

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createCatalogSlice } from "./catalogSlice";
 import { createDesignsSlice } from "./designsSlice";
+import { createGeorefSlice } from "./georefSlice";
 import { createJobsSlice } from "./jobsSlice";
 import { createRunSlice } from "./runSlice";
 import { createScenarioSlice } from "./scenarioSlice";
@@ -14,6 +15,7 @@ export const useStore = create<AppState>()((...a) => ({
   ...createRunSlice(...a),
   ...createJobsSlice(...a),
   ...createUiSlice(...a),
+  ...createGeorefSlice(...a),
 }));
 
 export type { AppState } from "./types";

@@ -1,0 +1,83 @@
+BLUFOR Decision Support Matrix (DSM) Template
+Future Force: The Autonomous Warfare Challenge
+
+What this is
+Purpose                                          Your team uses this matrix to show how your force design decides and acts as a system in the scenario. It uses the same If / And /
+                                                 Then format as the REDFOR matrix, so BLUFOR and REDFOR decisions can be compared and, later, modeled in simulation.
+
+What you fill in                                 "BLUFOR DSM" is the one required sheet. It answers the questions on CONOPS Slide 3 and takes a few hours to fill in. The
+                                                 simulation team will translate your matrix into simulation effects using this matrix and the force capabilities you provide, so you do
+                                                 not need to supply simulation numbers.
+
+
+
+What goes on the slide                           The "Slide 3 Index" sheet lists each decision by DP #, decision point, and who decides, and flags the required decisions. Use it as
+                                                 the source for the decision index on CONOPS Slide 3. This workbook is submitted with your slides as
+                                                 [TeamName]_DSM_[date].xlsx.
+How to fill it in
+1. List your elements                            Edit the Element list on the "Lists" sheet (column E) so it matches the names and colors on CONOPS Slide 1.
+
+2. One row per decision                          A decision is a moment where the force chooses between actions. Include the three required decisions (Commence Phase [#],
+                                                 Commit the reserve, Withdraw), then add your own. Aim for 8 to 14 decisions so the index fits on CONOPS Slide 3. If it is not a
+                                                 choice, it is not a decision point. Number rows 1, 2, 3 and use the same numbers as the markers on CONOPS Slide 2.
+
+
+
+3. Write If / And / Then                         IF = the first observable condition. AND = the second condition that must also be true (write N/A if none). THEN = what the force
+                                                 does, by element. Use conditions the commander or the system can actually observe: a detection, a time, a strength level, a
+                                                 position. etc.
+4. Say who decides                               Pick Human, Human on the loop, or Autonomy. Add a fallback for when the trigger is unclear or the response fails (for example
+                                                 lost comms).
+5. Add delays and limits                         Use "Delays / Rules" for time to act, cooldowns, magazine or sortie limits, and range or probability rules. Plain sentences are fine.
+
+Keep it simple                                   Do not model every action. Give the decisions that change how the force fights. Short plain sentences are better than long ones.
+                                                 One trigger idea per If and per And.
+Legend
+Yellow cell                                      Input. Edit these.
+Grey cell                                        Calculated from other sheets. Do not type here.
+Grey italic text                                 Example row. Overwrite it with your own decision.
+BLUFOR Decision Support Matrix · Decision Support Matrix (required)
+One row per decision. Yellow cells are inputs. Rows 1 to 3 are the required decisions: fill them in. The grey italic row is an example: overwrite it. Use the DP # as the marker number on CONOPS Slide 2.
+
+
+Element                  DP #    Decision point                   If                                              And                                            Then                                             Who decides   Fallback                                     Delays / Rules
+[Element]                   1    Commence Phase [#]               [First observable condition that starts the     [Second condition, or N/A.]                    [What the force does to start the phase, by                    [Fallback if the trigger is unclear or the   [Time to act, limits, or rules.]
+                                                                  phase.]                                                                                        element.]                                                      response fails.]
+
+
+
+Reserve                    2     Commit the reserve               REDFOR has advanced past [phase line /          REDFOR is still at least 80% strength.         Commander orders the reserve to counterattack    Human         If comms are lost, the reserve moves to      Reserve needs 20 minutes to reach its position.
+                                                                  grid XXX].                                                                                     toward [location].                                             Battle Position 2 and holds.                 Once per mission.
+
+
+
+[Element]                   3    Withdraw                         [Observable condition that means the position [Second condition, or N/A.]                      [What the force does to withdraw, by element.]                 [Fallback if the withdrawal is blocked.]     [Time to act, limits, or rules.]
+                                                                  cannot be held.]
+Slide 3 Index · source for the decision index on CONOPS Slide 3
+Built from the BLUFOR DSM sheet. Do not type here. Copy the DP #, decision point, and who decides onto Slide 3, which holds up to 14 lines. Required decisions are flagged.
+
+DP #      Decision point                                              Who decides (as on the slide)        Required
+        1 Commence Phase [#]                                                                               Required
+
+        2 Commit the reserve                                          Human                                Required
+
+        3 Withdraw                                                                                         Required
+Who decides
+Human
+Human on the loop
+Autonomy
+Elements (edit to match Slide 1)
+Force commander and headquarters
+Element A
+Element B
+Element C
+Reserve
+Enablers
+Element D
+Element E
+Element F
+Element G
+Element H
+Element I
+Yellow cells in column E are editable. Column A feeds the Who decides dropdown.
+

@@ -90,6 +90,11 @@ class MetricsCollector:
         port = next((o for o in sc.objectives if o.kind == "port"), None)
         self.port_id = port.id if port else None
         self.port_east_x = (port.pos[0] + port.radius_m) if port else -math.inf
+        # Generalised attack axis: "forward of the Port" = further toward Red along -advance.
+        self._west = float(sc.red_advance_bearing_deg) % 360.0 == 270.0
+        if not self._west:
+            self._sc = sc
+            self.port_fwd = (sc.forward_of(float(port.pos[0]), float(port.pos[1])) + port.radius_m) if port else -math.inf
         self.loc = loc_polyline(sc)
         bus = world.bus
         bus.subscribe(EventType.DETECTED, self._on_detected)
@@ -208,7 +213,8 @@ class MetricsCollector:
             if e.side is Side.BLUE:
                 cas += h.personnel_initial - h.personnel
                 dep = e.state.get("core", {}).get("deploy_xy") or (e.pos.x, e.pos.y)
-                if max(dep[0], e.pos.x) > self.port_east_x:
+                if (max(dep[0], e.pos.x) > self.port_east_x) if self._west else \
+                        (max(self._sc.forward_of(dep[0], dep[1]), self._sc.forward_of(e.pos.x, e.pos.y)) > self.port_fwd):
                     exposed += h.personnel_initial
                 if pf.crewed:
                     crewed_lost += lost

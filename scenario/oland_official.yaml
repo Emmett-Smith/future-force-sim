@@ -1,0 +1,384 @@
+# OFFICIAL Oland scenario, built from the Vanderbilt Scenario Package (SRC_FF_SCENARIO_PACKAGE,
+# scenario/official/Future_Force_Challenge_Scenario_Package.pdf, 27 pp.). Ingest procedure and
+# checklist: docs/SCENARIO_INGEST_CHECKLIST.md. Decisions: DECISIONS.md D-029..D-034.
+#
+# PROVENANCE: every item has an entry in `provenance:` (bottom), keyed by "<list>.<id>" or a
+# top-level key. `source: SRC_FF_SCENARIO_PACKAGE, note: "p.N"` = stated by the package on that
+# page. `assumption: true` = inferred by the team (digitised from a map image, or filling a gap the
+# package leaves open); these are listed in ASSUMPTIONS.md (section "Official scenario").
+#
+# FRAME: local metres, x = east, y = north, origin SW. Digitised from the 150-dpi render of the
+# SITTEMP map (scenario/official/maps/p-10.png): x = (px - 380) * 86, y = (822 - py) * 86. The
+# 86 m/px scale is an assumption: the package maps carry no scale bar, so it was fixed by
+# georeferencing the imagery (it shows the Gothenburg, Sweden coastline under fictional names)
+# from two identifiable features (Camp Oland/port at the Gota river mouth, Landvetter airport and
+# Lake Mjorn's south end), agreeing within ~3%. Positions read from the map are good to ~1 km.
+#
+# AXIS: Red attacks SOUTH (bearing 180) from the FLET (p.10). Route/sector/position ids reuse the
+# notional ids so existing designs run unchanged, with this mapping (labels say what they are):
+#   NORTH   = west of the Gota river: E6 via Kungalv to Oland Airport (K1)  (Red SE1 axis)
+#   CENTRAL = the Gota valley east bank (Rte 45) and the city with its river crossings
+#   SOUTH   = the eastern avenue: E20 from Alingsas via Lerum into the city (Red MAIN EFFORT axis)
+#   LITTORAL= the sea approach to the Port from the north-west (Red Enablers 3-4)
+scenario:
+  id: oland_official
+  name: "Defense of Oland (official Scenario Package)"
+  notional: false
+  description: >
+    Torrike's 1133 Mechanized Infantry Battalion, reconstituted about 20 miles north of Oland,
+    attacks south with enablers to seize key terrain in the city of Oland: its main effort
+    attacks down the eastern (E20) avenue to seize the Port of Oland, supporting effort 1 attacks
+    down the west bank to seize the airport north of Oland, supporting effort 2 follows the main
+    effort as reserve, signal sections establish relays and four recon sections already screen
+    the avenues south of the FLET. Enablers: attack helicopters (QRF), fixed-wing strikes with
+    FAB glide bombs on air defense, jamming, naval and air assets, UUVs and explosive USVs
+    against naval assets in the port, self-propelled artillery and nightly Geran-2 drone swarms.
+    Joint Force Next, based at Camp Oland (co-located with the Port, K2) with aviation at Oland
+    Airport (K1), conducts an area defense centered on Camp Oland from 18 Nov 2026.
+  start_time: "2026-11-18T00:00:00+01:00"
+  duration_h: 36
+  georef:
+    sw_lon: 11.47
+    sw_lat: 57.63
+    notional: false
+    note: "Imagery in the package is the Gothenburg region; anchor computed so Camp Oland sits at the Gota river mouth (assumption, see provenance)"
+  extent: {width_m: 73000, height_m: 63000}
+
+  # Red attack axis (generalised engine, D-029): southward from the FLET.
+  red_start_line_x: 0.0            # unused for bearing 180 (kept for the schema)
+  red_advance_bearing_deg: 180.0
+  red_start_line: -23134           # advance coordinate (= -y) of the FLET at y = 23 134 m
+  scoring_profile: eval_framework_2026
+  penetration_roles: [maneuver, armor]   # recon sections start south of the FLET (p.15)
+
+  terrain:
+    cell_m: 250
+    generator: procedural_coastal
+    seed: 1118
+    base_elevation_m: 5
+    max_elevation_m: 120
+    noise_amplitude_m: 18
+    features:
+      - id: coast_west
+        kind: coast          # sea lies west of this polyline (south -> north)
+        points: [[20000, 0], [19200, 4600], [20400, 6300], [18000, 7400], [16600, 8100], [14900, 12000],
+                 [14400, 15000], [13200, 18000], [11400, 21400], [9700, 24400], [7600, 27900],
+                 [8500, 31000], [11000, 34000], [13200, 38000], [16000, 42000], [16600, 50000], [16600, 63000]]
+      - id: river_gota
+        kind: river          # "Gota river": north -> south down the valley, then west through the city to the port
+        points: [[39990, 63000], [38700, 53500], [36550, 44900], [33970, 36300], [32000, 29400],
+                 [31500, 26200], [30960, 22530], [30360, 15650], [29930, 11350], [29410, 10060],
+                 [26660, 8600], [23650, 7480], [20500, 6400]]
+        params: {width_m: 180}
+      - id: river_nordre
+        kind: river          # northern branch: splits at Kungalv, flows west to the sea north of the airport island
+        points: [[31500, 26200], [27500, 24500], [23000, 22500], [18500, 21300], [14400, 20800], [11000, 20800]]
+        params: {width_m: 120}
+      - id: lake_mjorn
+        kind: lake
+        points: [[64500, 35500], [67000, 36000], [68500, 42000], [68000, 50000], [66000, 50500], [65000, 44000]]
+      - id: lake_aspen
+        kind: lake
+        points: [[46500, 16700]]
+        params: {radius_m: 800}
+      - id: lake_se
+        kind: lake
+        points: [[64000, 11500]]
+        params: {radius_m: 1300}
+      - id: lake_north
+        kind: lake
+        points: [[25000, 60000]]
+        params: {radius_m: 1200}
+      - id: forest_ne_upland
+        kind: forest
+        points: [[34500, 14000], [42000, 15500], [50000, 21000], [56000, 26000], [57000, 33000], [52000, 45000],
+                 [44000, 52000], [37500, 44000], [34500, 30000], [33500, 20000]]
+      - id: forest_east
+        kind: forest
+        points: [[42000, 3000], [50000, 5000], [56000, 10000], [62000, 16000], [73000, 22000], [73000, 0], [42000, 0]]
+      - id: forest_nw
+        kind: forest
+        points: [[17000, 25000], [29000, 27500], [31000, 34000], [29000, 46000], [24000, 55000], [17500, 55000], [15500, 40000]]
+      - id: forest_far_ne
+        kind: forest
+        points: [[57000, 38000], [73000, 38000], [73000, 63000], [50000, 63000]]
+      - id: forest_island_north
+        kind: forest
+        points: [[17500, 17000], [24000, 19000], [28000, 21000], [29000, 23000], [20000, 22500], [15000, 21000]]
+      - id: urban_oland
+        kind: urban
+        points: [[19500, 500], [38000, 500], [39000, 6000], [36500, 11000], [33000, 12500], [29500, 13000],
+                 [26000, 11500], [22000, 10500], [19000, 9000], [18500, 7500], [20500, 5500]]
+      - id: urban_kungalv
+        kind: urban
+        points: [[30500, 27200]]
+        params: {radius_m: 1000}
+      - id: urban_lerum
+        kind: urban
+        points: [[48000, 14800]]
+        params: {radius_m: 900}
+      - id: urban_angered
+        kind: urban
+        points: [[36000, 15500]]
+        params: {radius_m: 1200}
+      - id: urban_alingsas
+        kind: urban
+        points: [[62500, 32500]]
+        params: {radius_m: 1500}
+      - id: urban_stenungsund
+        kind: urban
+        points: [[18200, 52000]]
+        params: {radius_m: 1000}
+      - id: hill_ramberget
+        kind: hill
+        points: [[26500, 8700]]
+        params: {height_m: 60, radius_m: 900}
+
+  landcover_classes:
+    - {id: water,   code: 0, color: "#16324a", concealment: 1.0,  los_block_height_m: 0,  cover_pk_mult: 1.0,
+       speed_mult: {foot: 0, wheeled: 0, tracked: 0, static: 0}}
+    - {id: open,    code: 1, color: "#5d6e43", concealment: 1.0,  los_block_height_m: 0,  cover_pk_mult: 1.0,
+       speed_mult: {foot: 1.0, wheeled: 0.6, tracked: 0.85, surface_vessel: 0, subsurface: 0}}
+    - {id: forest,  code: 2, color: "#2c4a2e", concealment: 0.45, los_block_height_m: 18, cover_pk_mult: 0.7,
+       speed_mult: {foot: 0.6, wheeled: 0.15, tracked: 0.35, surface_vessel: 0, subsurface: 0}}
+    - {id: urban,   code: 3, color: "#6f6f73", concealment: 0.5,  los_block_height_m: 12, cover_pk_mult: 0.6,
+       speed_mult: {foot: 0.7, wheeled: 0.5, tracked: 0.4, surface_vessel: 0, subsurface: 0}}
+    - {id: wetland, code: 4, color: "#4d6458", concealment: 0.8,  los_block_height_m: 0,  cover_pk_mult: 1.0,
+       speed_mult: {foot: 0.4, wheeled: 0.05, tracked: 0.15, surface_vessel: 0, subsurface: 0}}
+    - {id: road,    code: 5, color: "#b9a77f", concealment: 1.0,  los_block_height_m: 0,  cover_pk_mult: 1.0,
+       speed_mult: {foot: 1.0, wheeled: 1.0, tracked: 1.0, surface_vessel: 0, subsurface: 0}}
+    - {id: river,   code: 6, color: "#1f4a6b", concealment: 1.0,  los_block_height_m: 0,  cover_pk_mult: 1.0,
+       speed_mult: {foot: 0, wheeled: 0, tracked: 0, static: 0, surface_vessel: 0, subsurface: 0}}
+
+  objectives:
+    - {id: OBJ_CAMP,      name: "Camp Oland (K2)",            kind: camp,           pos: [21500, 7300], radius_m: 1200, weight: 0.35,
+       description: "Joint Force Next base, co-located with the Port; center of the area defense (p.6, p.8)"}
+    - {id: OBJ_PORT,      name: "Port of Oland (K2)",         kind: port,           pos: [20500, 6500], radius_m: 1000, weight: 0.30,
+       description: "Deep-water port; key terrain for introducing forces; Red main-effort objective (p.6, p.11)"}
+    - {id: OBJ_AIRPORT,   name: "Oland Airport (K1)",         kind: infrastructure, pos: [23200, 15800], radius_m: 1200, weight: 0.20,
+       description: "JFN aviation base, key terrain (p.6); Red SE1 objective (p.12)"}
+    - {id: OBJ_CROSSINGS, name: "City river crossings",       kind: crossing,       pos: [28200, 9300], radius_m: 800, weight: 0.10,
+       description: "Bridges/tunnel over the Gota river in the city: key logistics hub linking the Port to the mainland (p.5 'key logistics hubs')"}
+    - {id: OBJ_POWER,     name: "Oland power plant",          kind: infrastructure, pos: [24500, 8300], radius_m: 600, weight: 0.05,
+       description: "Power generation near the Port (p.5 lists power generation as a likely Torrike target)"}
+  camp_objective: OBJ_CAMP
+
+  phase_lines:   # order 1 = first crossed by Red (furthest from Camp Oland). Only the FLET is in the package.
+    - {id: PL_ALPHA,   name: "PL ALPHA (FLET)",                         order: 1, points: [[0, 23134], [73000, 23134]]}
+    - {id: PL_BRAVO,   name: "PL BRAVO",                                order: 2, points: [[0, 18000], [73000, 18000]]}
+    - {id: PL_CHARLIE, name: "PL CHARLIE (airport / northern suburbs)", order: 3, points: [[0, 12500], [73000, 12500]]}
+    - {id: PL_DELTA,   name: "PL DELTA (city river crossings, limit of advance)", order: 4, points: [[0, 9500], [73000, 9500]]}
+
+  named_positions:
+    # Battle positions (sector NORTH = west bank / K1; CENTRAL = valley + city; SOUTH = E20 avenue)
+    - {id: BP_N1, name: "BP North 1 (E6 south of Kungalv)",        kind: battle_position, pos: [29500, 21000], sector: NORTH}
+    - {id: BP_N2, name: "BP North 2 (airport K1 north)",           kind: battle_position, pos: [24500, 17500], sector: NORTH}
+    - {id: BP_C1, name: "BP Central 1 (Rte 45, valley)",           kind: battle_position, pos: [32300, 19000], sector: CENTRAL}
+    - {id: BP_C2, name: "BP Central 2 (Angered heights)",          kind: battle_position, pos: [34000, 14000], sector: CENTRAL}
+    - {id: BP_C3, name: "BP Central 3 (city river crossings)",     kind: battle_position, pos: [29500, 10500], sector: CENTRAL}
+    - {id: BP_S1, name: "BP South 1 (E20 at Lerum)",               kind: battle_position, pos: [48000, 15500], sector: SOUTH}
+    - {id: BP_S2, name: "BP South 2 (E20 eastern suburbs)",        kind: battle_position, pos: [39500, 11500], sector: SOUTH}
+    - {id: BP_CITY, name: "BP Oland City (south bank)",            kind: battle_position, pos: [30000, 8000], sector: CENTRAL}
+    # Observation posts (forward screen, just south of the FLET)
+    - {id: OP_N, name: "OP North (E6)",  kind: observation_post, pos: [29000, 22300], sector: NORTH}
+    - {id: OP_C, name: "OP Central (Rte 45)", kind: observation_post, pos: [33500, 22000], sector: CENTRAL}
+    - {id: OP_S, name: "OP South (E20)", kind: observation_post, pos: [52500, 19500], sector: SOUTH}
+    # Fires
+    - {id: FP_1, name: "Firing Point 1 (island south)",  kind: firing_point, pos: [25500, 9000],  sector: CENTRAL}
+    - {id: FP_2, name: "Firing Point 2 (south bank)",    kind: firing_point, pos: [31000, 6000],  sector: CENTRAL}
+    - {id: FP_3, name: "Firing Point 3 (island north)",  kind: firing_point, pos: [26500, 13500], sector: NORTH}
+    # Air / UAS launch & AD
+    - {id: LS_CAMP,     name: "UAS Launch Site Camp",              kind: launch_site, pos: [21800, 7600],  sector: CENTRAL}
+    - {id: LS_AIRFIELD, name: "Oland Airport (K1) aviation site",  kind: launch_site, pos: [23200, 15800], sector: NORTH}
+    - {id: AD_CAMP, name: "AD Site Camp", kind: air_defense_site, pos: [21600, 7000], sector: CENTRAL}
+    - {id: AD_PORT, name: "AD Site Port", kind: air_defense_site, pos: [20800, 6700], sector: CENTRAL}
+    - {id: AD_HOGBERG, name: "AD Site Ramberget hill", kind: air_defense_site, pos: [26500, 8700], sector: CENTRAL}
+    # Maritime
+    - {id: BERTH_PORT, name: "Port Berths", kind: berth, pos: [20300, 6450], sector: LITTORAL}
+    - {id: PB_HARBOR,  name: "Harbor Patrol Box", kind: patrol_box, pos: [18500, 6000], radius_m: 1500, sector: LITTORAL}
+    - {id: PB_LITTORAL, name: "North-west Littoral Patrol Box", kind: patrol_box, pos: [10000, 13000], radius_m: 3000, sector: LITTORAL}
+    # C2 / relay / sustainment
+    - {id: CP_MAIN, name: "JFN Main CP (Camp)",     kind: command_post, pos: [21300, 7600],  sector: CENTRAL}
+    - {id: CP_TAC,  name: "TF Tactical CP",         kind: command_post, pos: [27500, 12000], sector: NORTH}
+    - {id: CP_ALT,  name: "Alternate CP (island south)", kind: command_post, pos: [24800, 9000], sector: CENTRAL}
+    - {id: RELAY_HOGBERG, name: "Island-north heights relay", kind: relay, pos: [27500, 18500], sector: NORTH}
+    - {id: RELAY_HEIGHTS, name: "Ramberget relay",            kind: relay, pos: [26500, 8700],  sector: CENTRAL}
+    - {id: SP_CAMP, name: "Camp Supply Point", kind: supply_point, pos: [21600, 7500], sector: CENTRAL}
+    - {id: SP_PORT, name: "Port Supply Point", kind: supply_point, pos: [20700, 6800], sector: CENTRAL}
+    # Engineer obstacle sites (just south of the FLET on each avenue)
+    - {id: OBS_N, name: "Obstacle Site North (E6)",     kind: obstacle_site, pos: [30000, 22000], sector: NORTH,   radius_m: 700}
+    - {id: OBS_C, name: "Obstacle Site Central (Rte 45)", kind: obstacle_site, pos: [32600, 21500], sector: CENTRAL, radius_m: 700}
+    - {id: OBS_S, name: "Obstacle Site South (E20)",    kind: obstacle_site, pos: [53000, 20000], sector: SOUTH,   radius_m: 700}
+    # Red assembly areas and start points (from the SITTEMP, p.10 and pp.11-22)
+    - {id: AA_RED_ME,    name: "Red Main Effort assembly (E20, Alingsas)",  kind: assembly_area, pos: [62000, 29500]}
+    - {id: AA_RED_SE1,   name: "Red SE1 assembly (Kungalv, west bank)",     kind: assembly_area, pos: [31200, 30500]}
+    - {id: AA_RED_SE2,   name: "Red SE2 (reserve) assembly",               kind: assembly_area, pos: [39500, 56900]}
+    - {id: AA_RED_HQ,    name: "Red Bn HQ (SE5)",                          kind: assembly_area, pos: [38900, 45100]}
+    - {id: AA_RED_FIRES, name: "Red SP artillery (Enabler 5)",             kind: assembly_area, pos: [42800, 26800]}
+    - {id: AA_RED_SIG1,  name: "Red signal section 1 (with reserve)",      kind: assembly_area, pos: [42700, 54400]}
+    - {id: AA_RED_SIG2,  name: "Red signal section 2 (west, coast)",       kind: assembly_area, pos: [12800, 20500]}
+    - {id: AA_RED_SIG3,  name: "Red signal section 3 (central)",           kind: assembly_area, pos: [40200, 19100]}
+    - {id: AA_RED_RCN1,  name: "Red recon section 1 (island west)",        kind: assembly_area, pos: [16900, 13900]}
+    - {id: AA_RED_RCN2,  name: "Red recon section 2 (valley)",             kind: assembly_area, pos: [33100, 14400]}
+    - {id: AA_RED_RCN3,  name: "Red recon section 3 (E20 north)",          kind: assembly_area, pos: [54400, 18200]}
+    - {id: AA_RED_RCN4,  name: "Red recon section 4 (E20 south)",          kind: assembly_area, pos: [46600, 11500]}
+    - {id: AA_RED_SEA,   name: "Red maritime start (Enablers 3-4)",        kind: assembly_area, pos: [4000, 24500]}
+    - {id: AA_RED_AVN,   name: "Red attack aviation entry (Enabler 1, off-map base)", kind: assembly_area, pos: [40000, 62500]}
+    - {id: AA_RED_AIR,   name: "Red fixed-wing stand-off area (Enabler 2, protected airspace)", kind: assembly_area, pos: [36000, 62500]}
+    - {id: AA_RED_REAR,  name: "Red rear / Geran-2 launch direction (Enabler 6)", kind: assembly_area, pos: [45000, 62000]}
+
+  roads:
+    - {id: R_E20, name: "E20 (eastern avenue)", road_class: highway,
+       points: [[72999, 36000], [66000, 33500], [62000, 29500], [58500, 25700], [54200, 21700], [49000, 16000],
+                [44700, 14000], [39000, 11500], [34000, 9800], [30500, 8900]]}
+    - {id: R_E6N, name: "E6 (west bank, Kungalv)", road_class: highway,
+       points: [[22000, 62999], [25000, 52000], [28500, 44000], [30500, 36000], [31200, 30500], [31200, 28500],
+                [30800, 26300], [30300, 24000], [29200, 19000], [28800, 14500], [28600, 11500], [28200, 9400],
+                [28200, 8900], [30500, 8900]]}
+    - {id: R_45, name: "Route 45 (Gota valley east bank)", road_class: highway,
+       points: [[40500, 62999], [39500, 57000], [37000, 45000], [34800, 37000], [33200, 30000], [32500, 23000],
+                [32000, 17000], [31500, 12500], [30500, 8900]]}
+    - {id: R_ISL_S, name: "Island south shore road (city - Camp)", road_class: secondary,
+       points: [[28200, 9400], [25000, 8800], [22500, 7900], [21500, 7300]]}
+    - {id: R_ISL_W, name: "Airport road (K1 - Camp)", road_class: secondary,
+       points: [[28800, 14500], [26500, 15300], [23200, 15800], [22500, 12500], [22000, 9500], [21500, 7300]]}
+    - {id: R_SOUTHBANK, name: "South-bank road and harbor-mouth bridge", road_class: secondary,
+       points: [[30500, 8900], [27000, 6500], [23500, 5800], [22500, 6600], [22500, 7900]]}
+    - {id: R_190, name: "Lateral road (valley - E20)", road_class: secondary,
+       points: [[32500, 23000], [38000, 22000], [42800, 26800], [50000, 26000], [58500, 25700]]}
+
+  bridges:
+    - {id: BR_NORDRE,   name: "E6 bridge over the northern branch (Kungalv)", pos: [30800, 26300], road: R_E6N}
+    - {id: BR_CITY,     name: "City river crossings (bridge/tunnel)",         pos: [28200, 9300],  road: R_E6N}
+    - {id: BR_ALVSBORG, name: "Harbor-mouth bridge",                          pos: [22500, 7100],  road: R_SOUTHBANK}
+
+  routes:  # Red avenues of approach (north -> south)
+    - {id: AA_SOUTH, name: "Eastern avenue (E20) - Red main effort", kind: road, axis: east,
+       points: [[62000, 29500], [58500, 25700], [54200, 21700], [49000, 16000], [44700, 14000], [39000, 11500],
+                [34000, 9800], [30500, 8900], [28200, 8900], [28200, 9900], [25000, 8800], [22500, 7900],
+                [21500, 7300], [20700, 6700]],
+       description: "Main effort (p.11): E20 from Alingsas via Lerum into the city, across the city crossings, west along the south shore of the island to the Camp and Port"}
+    - {id: AA_NORTH, name: "Western avenue (E6) to Oland Airport - Red SE1", kind: road, axis: north,
+       points: [[31200, 30500], [31200, 28500], [30800, 26300], [30300, 24000], [29200, 19000], [28800, 14500],
+                [26500, 15300], [23200, 15800]],
+       description: "Supporting effort 1 (p.12): down the west bank via Kungalv to seize the airport (K1)"}
+    - {id: AA_CENTRAL, name: "Gota valley (Rte 45) to the city crossings", kind: road, axis: central,
+       points: [[34800, 37000], [33200, 30000], [32500, 23000], [32000, 17000], [31500, 12500], [30500, 8900],
+                [28200, 8900], [28200, 9900], [25000, 8800], [22500, 7900], [21500, 7300]],
+       description: "East-bank valley road into the city; the arrows on p.10 run down this valley"}
+    - {id: AA_SOUTHBANK, name: "E20 then the south bank and harbor-mouth bridge", kind: road, axis: south,
+       points: [[62000, 29500], [58500, 25700], [54200, 21700], [49000, 16000], [44700, 14000], [39000, 11500],
+                [34000, 9800], [30500, 8900], [27000, 6500], [23500, 5800], [22500, 6600], [22500, 7900], [21500, 7300]],
+       description: "Alternative main-effort route avoiding the city crossings (not in the package; COA excursion)"}
+    - {id: AA_LITTORAL, name: "Littoral approach to the Port", kind: sea, axis: littoral,
+       points: [[3900, 22100], [1700, 19100], [2200, 14800], [6000, 10500], [12900, 6600], [17600, 4500], [20200, 6300]],
+       description: "Enablers 3-4 (pp.19-20): UUVs and explosive ASVs down the coast into the Port (arrow on p.10)"}
+
+  sectors:
+    - {id: NORTH,    name: "Northern Sector (west bank, airport island)", polygon: [[0, 9500], [30000, 9500], [30000, 63000], [0, 63000]]}
+    - {id: CENTRAL,  name: "Central Sector (city and Gota valley)",       polygon: [[0, 0], [40000, 0], [40000, 63000], [30000, 63000], [30000, 9500], [0, 9500]]}
+    - {id: SOUTH,    name: "Southern Sector (eastern E20 avenue)",        polygon: [[40000, 0], [73000, 0], [73000, 63000], [40000, 63000]]}
+    - {id: LITTORAL, name: "Littoral Sector",
+       polygon: [[0, 0], [20000, 0], [19200, 4600], [20400, 6300], [16600, 8100], [14900, 12000], [14400, 15000], [13200, 18000],
+                 [11400, 21400], [9700, 24400], [7600, 27900], [8500, 31000], [11000, 34000], [13200, 38000], [16000, 42000],
+                 [16600, 50000], [16600, 63000], [0, 63000]]}
+    - {id: EA_EAST,  name: "Engagement Area (rural north and east, assumed largely evacuated)", polygon: [[16600, 14000], [73000, 14000], [73000, 63000], [16600, 63000]]}
+    - {id: DEEP,     name: "Deep Area (north of the FLET)", polygon: [[0, 23134], [73000, 23134], [73000, 63000], [0, 63000]]}
+
+  weather:  # not in the package: same representative late-November Baltic timeline as the notional scenario
+    - {t_h: 0,  visibility_km: 6,  ceiling_m: 800,  wind_mps: 7,  precip: light,    temp_c: 3, sea_state: 3}
+    - {t_h: 3,  visibility_km: 2,  ceiling_m: 300,  wind_mps: 4,  precip: fog,      temp_c: 2, sea_state: 2}
+    - {t_h: 9,  visibility_km: 5,  ceiling_m: 500,  wind_mps: 6,  precip: light,    temp_c: 3, sea_state: 3}
+    - {t_h: 13, visibility_km: 10, ceiling_m: 1200, wind_mps: 9,  precip: none,     temp_c: 5, sea_state: 3}
+    - {t_h: 18, visibility_km: 8,  ceiling_m: 900,  wind_mps: 11, precip: none,     temp_c: 3, sea_state: 4}
+    - {t_h: 24, visibility_km: 4,  ceiling_m: 400,  wind_mps: 14, precip: moderate, temp_c: 2, sea_state: 5}
+    - {t_h: 30, visibility_km: 8,  ceiling_m: 1000, wind_mps: 8,  precip: light,    temp_c: 3, sea_state: 3}
+
+  roe:
+    lethal_autonomy_max: autonomous_within_constraints
+    autonomous_engagement_zones: [EA_EAST]
+    no_strike_objectives: [OBJ_PORT, OBJ_POWER]
+    urban_indirect_fire_allowed: false
+    require_pid_for_lethal: true
+    notes: >
+      Package ROE (pp.5-6): Torrike armed forces are a declared hostile force; positively identified
+      Torrike forces may be engaged with lethal force IAW the Law of War; no pursuit or engagement
+      beyond Arnland's borders or territorial waters (the whole AO is inside Arnland, so this does
+      not bind here); Law of War (civilians, distinction, unnecessary suffering). Key tasks iv-v
+      (p.7) add protecting civilian infrastructure and populations. Our implementation (assumption):
+      PID required for lethal engagement; no Blue indirect fire into urban areas or the Port/power
+      plant; pre-delegated autonomous lethal engagement only in the rural engagement area.
+
+  red_oob: red_oob_official.yaml
+  red_coas: red_coas_official.yaml
+  standard_coa: official_standard
+
+  blue_constraints:
+    budget_cap_usd: 1500000000
+    personnel_cap: 1500
+  scoring_refs:
+    personnel_cas_ref: 150
+    crewed_loss_ref: 20
+    s2s_good_s: 60
+    s2s_bad_s: 900
+    defense_good_s: 7200
+    defense_bad_s: 21600
+    loss_cost_ref_frac: 0.5
+
+  provenance:
+    # ---- stated by the package ----
+    start_time:        {source: SRC_FF_SCENARIO_PACKAGE, note: "p.6 Mission: 'Starting on 18 November 2026'; 00:00 local start hour is a model choice (see duration_h)"}
+    objectives.OBJ_CAMP:    {source: SRC_FF_SCENARIO_PACKAGE, note: "p.6 (Camp Oland co-located with the Port, K2); position digitised from p.8/p.10 (~1 km); weight is an assumption (see objective_weights)"}
+    objectives.OBJ_PORT:    {source: SRC_FF_SCENARIO_PACKAGE, note: "p.6 key terrain; p.11 main-effort objective; position p.8/p.10"}
+    objectives.OBJ_AIRPORT: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.6 Oland Airport K1, key terrain, ~5 mi from Camp Oland; p.12 SE1 objective. Placed at the airfield visible in the imagery (~9 km from the camp, i.e. a little over the stated ~5 mi)"}
+    phase_lines.PL_ALPHA:   {source: SRC_FF_SCENARIO_PACKAGE, note: "p.10 FLET, digitised at y = 23 134 m"}
+    routes.AA_SOUTH:        {source: SRC_FF_SCENARIO_PACKAGE, note: "p.10-11 main-effort arrow from the eastern assembly area into the city; road trace and the final leg to the Port are assumptions"}
+    routes.AA_NORTH:        {source: SRC_FF_SCENARIO_PACKAGE, note: "p.12 SE1 task 'attack to seize the airport north of Oland'; p.10 arrows down the valley; trace on the west-bank road is an assumption"}
+    routes.AA_LITTORAL:     {source: SRC_FF_SCENARIO_PACKAGE, note: "p.10 maritime arrow from the north-west coast into the Port; pp.19-20 Enabler 3-4 tasks"}
+    named_positions.AA_RED_ME:    {source: SRC_FF_SCENARIO_PACKAGE, note: "p.11 main-effort symbols, digitised"}
+    named_positions.AA_RED_SE1:   {source: SRC_FF_SCENARIO_PACKAGE, note: "p.12 SE1 symbols (straddle the valley; placed on the west bank, assumption)"}
+    named_positions.AA_RED_SE2:   {source: SRC_FF_SCENARIO_PACKAGE, note: "p.13 SE2 (reserve) symbols, digitised"}
+    named_positions.AA_RED_HQ:    {source: SRC_FF_SCENARIO_PACKAGE, note: "p.16 SE5 HQ symbol, digitised"}
+    named_positions.AA_RED_FIRES: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.21 Enabler 5 symbol, digitised"}
+    named_positions.AA_RED_SIG1:  {source: SRC_FF_SCENARIO_PACKAGE, note: "p.14 SE3 signal section symbols, digitised"}
+    named_positions.AA_RED_SIG2:  {source: SRC_FF_SCENARIO_PACKAGE, note: "p.14, digitised; moved ~2 km inland because the symbol sits on water"}
+    named_positions.AA_RED_SIG3:  {source: SRC_FF_SCENARIO_PACKAGE, note: "p.14, digitised"}
+    named_positions.AA_RED_RCN1:  {source: SRC_FF_SCENARIO_PACKAGE, note: "p.15 SE4 recon section symbols (four), digitised"}
+    named_positions.AA_RED_RCN2:  {source: SRC_FF_SCENARIO_PACKAGE, note: "p.15, digitised"}
+    named_positions.AA_RED_RCN3:  {source: SRC_FF_SCENARIO_PACKAGE, note: "p.15, digitised"}
+    named_positions.AA_RED_RCN4:  {source: SRC_FF_SCENARIO_PACKAGE, note: "p.15, digitised"}
+    named_positions.AA_RED_SEA:   {source: SRC_FF_SCENARIO_PACKAGE, note: "pp.19-20 Enabler 3-4 symbols on the north-west coast, digitised"}
+    named_positions.LS_AIRFIELD:  {source: SRC_FF_SCENARIO_PACKAGE, note: "p.6 JFN aviation operates out of Oland Airport (K1)"}
+    named_positions.CP_MAIN:      {source: SRC_FF_SCENARIO_PACKAGE, note: "p.6 JFN based out of Camp Oland"}
+    roe:               {source: SRC_FF_SCENARIO_PACKAGE, note: "pp.5-6 ROE 1-3; p.7 key tasks iv-v. The autonomy limits, engagement area and no-strike list are the team's implementation (assumption, see roe_implementation)"}
+    red_advance_bearing_deg: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.5 the battalion is ~20 miles north of Oland; p.10 FLET and arrows run north -> south"}
+    red_start_line:    {source: SRC_FF_SCENARIO_PACKAGE, note: "p.10 FLET"}
+    scoring_profile:   {source: SRC_FF_EVAL_FRAMEWORK, note: "pp.3-4 four Mission Accomplishment conditions"}
+    # ---- inferred by the team (listed in ASSUMPTIONS.md, "Official scenario") ----
+    georef:            {assumption: true, source: SRC_FF_SCENARIO_PACKAGE, rationale: "Package maps (p.8, pp.10-22) are commercial imagery of the Gothenburg region; anchor chosen so the Camp sits at the river mouth; display and daylight only"}
+    extent:            {assumption: true, rationale: "Crop of the p.10 SITTEMP image that holds every Red element except off-map enablers"}
+    map_scale:         {assumption: true, rationale: "86 m per 150-dpi pixel from georeferencing two identifiable features (no scale bar in the package); agrees within ~3%"}
+    terrain:           {assumption: true, source: SRC_FF_SCENARIO_PACKAGE, rationale: "Coast, rivers, lakes, towns and forests traced by eye from the p.10 imagery at ~1 km accuracy; elevation is procedural (no DEM in the package)"}
+    objectives.OBJ_CROSSINGS: {assumption: true, source: SRC_FF_SCENARIO_PACKAGE, rationale: "p.5 lists key logistics hubs as likely targets; the city crossings link the Port to the mainland and sit on the main-effort route"}
+    objectives.OBJ_POWER:     {assumption: true, source: SRC_FF_SCENARIO_PACKAGE, rationale: "p.5 lists power generation as a likely target; position of a plant near the Port is notional"}
+    objective_weights: {assumption: true, rationale: "The package names Camp, Port (K2) and Airport (K1) as key terrain without weights; Camp 0.35 and Port 0.30 (Eval Framework condition 1 names both), Airport 0.20, crossings 0.10, power 0.05"}
+    phase_lines.PL_BRAVO:   {assumption: true, rationale: "Blue control measure (package gives only the FLET): midway between the FLET and the northern suburbs"}
+    phase_lines.PL_CHARLIE: {assumption: true, rationale: "Blue control measure at the airport / northern suburbs latitude"}
+    phase_lines.PL_DELTA:   {assumption: true, rationale: "Blue limit of advance at the city river crossings; crossing it is scored as failure (as PL DELTA in the notional scenario)"}
+    named_positions:   {assumption: true, rationale: "Blue battle positions, OPs, firing points, AD sites, CPs, relays, supply points and obstacle sites are the team's planning choices placed on the official terrain, reusing the notional ids (NORTH = west bank/K1, CENTRAL = valley/city, SOUTH = E20 avenue)"}
+    named_positions.AA_RED_AVN:  {assumption: true, rationale: "p.17 Enabler 1 is based far north (macro map); helicopters enter at the north map edge"}
+    named_positions.AA_RED_AIR:  {assumption: true, rationale: "p.18 / p.25 fixed-wing aircraft stay in protected airspace; stand-off area placed at the north map edge"}
+    named_positions.AA_RED_REAR: {assumption: true, rationale: "p.22 / p.26 Geran-2 range 1,000-2,500 km: launched from far north; enters at the north edge"}
+    roads:             {assumption: true, rationale: "Road network traced from the imagery (main highways visible on p.10); classes assumed"}
+    bridges:           {assumption: true, rationale: "River crossings where the traced roads cross the rivers"}
+    routes.AA_CENTRAL:   {assumption: true, rationale: "East-bank valley road; the p.10 arrows run down this valley but the package assigns no unit to it"}
+    routes.AA_SOUTHBANK: {assumption: true, rationale: "Alternative main-effort route via the harbor-mouth bridge for COA excursions; not in the package"}
+    sectors:           {assumption: true, rationale: "Team sectoring of the official terrain mapped onto the notional sector ids"}
+    weather:           {assumption: true, rationale: "Package gives no weather; representative late-November Baltic conditions reused from the notional scenario"}
+    roe_implementation: {assumption: true, rationale: "Autonomy ceiling, rural autonomous engagement area and urban/no-strike limits implement package ROE 1-3 and key tasks iv-v; the package does not restrict autonomy levels"}
+    blue_constraints:  {assumption: true, rationale: "Package states no budget or personnel cap (none in the Competitor Guide either); the notional order-of-magnitude caps are kept for affordability scoring"}
+    scoring_refs:      {assumption: true, rationale: "Normalisation anchors carried over from the notional scenario"}
+    duration_h:        {assumption: true, rationale: "36 h window: long enough for the reserve to close from ~35 km north of the FLET and for one full night of drone swarms"}
+    penetration_roles: {assumption: true, source: SRC_FF_SCENARIO_PACKAGE, rationale: "p.15 places the four Red recon sections south of the FLET at the start; penetration and phase-line crossings count maneuver and armor only so the metric measures the attack, not the pre-positioned screen"}
+    red_start_line_x:  {assumption: true, rationale: "Schema placeholder; unused when the attack bearing is 180"}
+    landcover_classes: {notional: true, rationale: "Same representative land-cover effects as the notional scenario"}

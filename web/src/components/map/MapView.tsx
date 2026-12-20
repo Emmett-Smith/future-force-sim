@@ -16,6 +16,7 @@ import { findAdaptiveCoa } from "../../store/runSlice";
 import { LAYER_KEYS, type LayerKey } from "../../store/types";
 import { Loading, OfflineState } from "../common";
 import { buildDynamicLayers, buildStaticLayers, tooltipFor } from "./layers";
+import { buildGeorefPointLayers, useGeorefImages, useMapPick } from "./georefMap";
 
 const LAYER_LABEL: Record<LayerKey, string> = {
   terrain: "Terrain",
@@ -207,6 +208,7 @@ export default function MapView() {
         return html ? { html, className: "ffs-deck-tooltip" } : null;
       },
       onClick: ({ object, layer }) => {
+        if (useStore.getState().mapPick !== null) return; // georeference point picking owns clicks
         if (layer?.id === "units" && object) selectEntity((object as EntityFrame).id);
       },
     });
@@ -231,6 +233,10 @@ export default function MapView() {
     if (!map || !mapReady) return;
     map.setLayoutProperty("terrain", "visibility", layers.terrain ? "visible" : "none");
   }, [layers.terrain, mapReady]);
+
+  const georefDraft = useStore((s) => s.georefDraft);
+  const mapPick = useMapPick(mapRef, mapReady, proj);
+  useGeorefImages(mapRef, mapReady, proj);
 
   const frameIdx = frameIndexAt(frames, playhead);
   const frame = frameIdx >= 0 ? frames[frameIdx] : null;
@@ -262,8 +268,9 @@ export default function MapView() {
     if (!overlay || !proj) return;
     const recent = frameIdx >= 0 ? frames.slice(Math.max(0, frameIdx - ENGAGEMENT_FADE_FRAMES + 1), frameIdx + 1) : [];
     const dyn = buildDynamicLayers({ proj, layers, entities, frame, recentFrames: recent, trails, selectedId });
-    overlay.setProps({ layers: [...staticLayers, ...dyn] });
-  }, [staticLayers, entities, frame, frames, frameIdx, trails, selectedId, layers, proj, mapReady]);
+    const geo = georefDraft ? buildGeorefPointLayers(georefDraft.points, proj, mapPick) : [];
+    overlay.setProps({ layers: [...staticLayers, ...dyn, ...geo] });
+  }, [staticLayers, entities, frame, frames, frameIdx, trails, selectedId, layers, proj, mapReady, georefDraft, mapPick]);
 
   const theatreEffects = (frame?.effects ?? []).filter((e) => e.x === null || e.x === undefined || !(e.radius_m ?? 0));
   const blueAlive = entities.filter((e) => e.side === "blue" && e.count > 0).length;
@@ -288,7 +295,12 @@ export default function MapView() {
           ))}
         </div>
       )}
-      {!frames.length && (
+      {mapPick !== null && (
+        <div className="ffs-map-hint ffs-map-pick-hint" data-testid="georef-pick-hint">
+          <Icon icon="locate" size={12} /> Click the map to place control point {mapPick + 1} (Esc to cancel)
+        </div>
+      )}
+      {mapPick === null && !frames.length && (
         <div className="ffs-map-hint">
           <Icon icon="info-sign" size={12} /> Run a replay (Red COA &amp; Run tab) to stream units onto the map.
         </div>

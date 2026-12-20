@@ -1,0 +1,553 @@
+                 VANDERBILT INSTITUTE OF NATIONAL SECURITY
+
+
+
+             FUTURE FORCE
+     Scenario Package | The Autonomous Warfare Challenge
+
+
+
+
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   1
+Table of Contents
+READ FIRST: Future Force Challenge Scenario Orientation ...............................................................3
+01. Future Force Challenge Scenario ...................................................................................................4
+02. Future Force Challenge Maps ........................................................................................................8
+03. Future Force Challenge Threat Capabilities Matrix ......................................................................23
+
+
+
+
+          FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY                        2
+READ FIRST: Future Force Challenge Scenario Orientation
+This document, together with the accompanying scenario products, establishes the operational
+environment in which you will work throughout Future Force: The Autonomous Warfare Challenge.
+You will assume the role of a commander in the United States military, tasked with designing and
+organizing a Joint Force capable of defeating/repelling the Torrike 1133 Mechanized Infantry
+Battalion advancement described in the scenario. Your proposed force should integrate existing
+military systems, emerging technologies that could reasonably be fielded within the next five years
+based on current capabilities, and autonomous systems operating across as many domains as
+possible: land, air, maritime, space, and cyberspace.
+The accompanying scenario products provide the information necessary to understand the
+operational environment, assess the threat, and develop your proposed Joint Force:
+   •   01. Future Force Challenge Scenario: Provides the overarching scenario, including the
+       operational situation, enemy (REDFOR) composition and capabilities, assigned mission, and
+       desired end state.
+   •   02. Future Force Challenge Maps: Provides a graphical representation of the area of
+       operations, enemy force organization, assessed battlefield disposition, and the task and
+       purpose of each subordinate enemy unit.
+   •   03. Future Force Challenge Threat Capabilities Matrix: Details the capabilities of the
+       systems organic to the Torrike 1133 Mechanized Infantry Battalion, along with anticipated
+       capabilities of external enablers assessed to support enemy operations.
+
+REDFOR Intelligence Assessment: All enemy analysis reflects the best available assessment of a
+U.S. intelligence analyst, based on available intelligence sources, including geospatial intelligence
+(GEOINT), human intelligence (HUMINT), open-source intelligence (OSINT), and signals intelligence
+(SIGINT). For the purposes of this challenge, the provided REDFOR composition, disposition,
+capabilities, mission, and location should be treated as established planning assumptions.
+DESIGN OBJECTIVE: Develop an integrated, multi-domain Joint Force that can accomplish the
+assigned mission against the identified threat, using a combination of existing capabilities and
+realistic near-term technological advancements.
+
+
+
+
+       FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   3
+01. Future Force Challenge Scenario
+1. Situation
+      a. The Area of Interest includes the northern portion of Europe centered on the Baltic Sea.
+         Forty years ago, the Skolkan Empire included the nations of Torrike, Osto, and Donovia.
+         Ten years after the Empire’s collapse, internal strife led to a civil war that divided Torrike
+         into two nations: Donovia-aligned Torrike and Western-leaning Arnland.
+      b. Boundaries
+               i.   Osto: Osto lies to the east of Torrike and shares land borders with Torrike and
+                    Donovia. After the fall of the Skolkan Empire, the country of Osto was formed.
+                    From its inception, the government and its people have claimed neutrality toward
+                    the nations of Torrike, Arnland, and Donovia, as well as NATO and the EU.
+               ii. Torrike: Torrike is in northern Europe and shares land borders with Norway to
+                   the west, Osto to the east, and Arnland to the south. It also has an expansive
+                   coastline on the Gulf of Bothnia and several deep-water ports that support its
+                   trade. Oil, logging, and fishing account for a majority of its exports and contribute
+                   significantly to its GDP.
+                    The post-civil war border cut off Torrike’s access to the North Sea, a critical trade
+                    route for its economy. Although Torrike seeks to remain independent, it is closely
+                    aligned with Donovia through shared cultural ties and opposition to Western
+                    expansion. Donovia provides Torrike with firearms, military equipment, and
+                    financial support, but has not committed ground forces to its conflict with Arnland.
+                    Torrike views the outcome of the Torrike-Arnland Civil War as a national
+                    humiliation and considers Arnland territory as unjustly taken from them.
+               iii. Arnland: Arnland comprises the southern tip of the Torriken Peninsula. Although
+                    not a member of NATO or the EU, it aligns more closely with the West and
+                    strongly opposes Donovian influence and, consequently, Torrike. Its geographic
+                    location gives it a strategic influence over the Baltic region and global shipping.
+                    Following the Torrike-Arnland Civil War, the United States entered a security
+                    agreement with Arnland due to its strategic location and concerns of further
+                    Donovian influence spread. The agreement allowed the United States to
+                    establish and maintain a military base, Camp Oland at the Port of Oland, the
+                    country’s only deep-water port on its western coast. U.S. investment correlating
+                    with the agreement also supported Arnland’s economic development.
+               iv. Torrike and Arnland both possess modern communication architecture and each
+                   recognize the importance and influence of media. Torrike tightly controls public
+                   communications and media, while Arnland maintains a more open information
+                   environment.
+               v. Both countries possess modern, well-developed infrastructure, including
+                  extensive road and rail networks, seaports, airports, and maritime fleets. Torrike
+                  relies on waste-to-energy, fossil fuel, and nuclear power, while Arnland relies
+                  primarily on hydroelectric, fossil fuel, nuclear and wind power.
+
+
+
+      FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   4
+c. Road to War
+        i.   Tensions between Torrike and Arnland have persisted for the 30 years following
+             the Torrike-Arnland War, though no direct force-on-force clashes have occurred.
+             In April 2026, Arnland’s intelligence observed unusual Torrike military activity
+             near its ports and along the Arnland border, indicating preparations for potential
+             invasion. Intelligence assesses that Torrike intends to regain access to the North
+             Sea and control the Strait of Alstaad, increasing its global influence. Donovia is
+             not expected to participate but will likely provide Torrike with munitions, weapons
+             systems, and intelligence support.
+        ii. Intelligence has identified three key targets of a Torrike offensive: the Port of Tyr
+            (located in the capital city of Arnland), the Strait of Alstaad, and the Port of
+            Oland. All three are critical to Arnland’s economy and potential allied resupply
+            efforts. Additional targets could include military installations, power generation
+            and distribution facilities, defense-industrial sites, and key logistics hubs.
+            Intelligence also assesses that Torrike Special Forces may already be operating
+            in Arnland to conduct reconnaissance of critical infrastructure in preparation for
+            the invasion.
+        iii. On 18 September 2026, Torrike initiated its invasion with deep strike missions
+             across Arnland and ground force advances along the border. Its main effort was
+             on the east side of the country to take the capital city of Tyr, based on the
+             assumption that capturing the capital and central command hub would cause
+             Arnland to concede. Arnland has held their defense around Tyr, but Torrike
+             forces have made significant gains in the west. The 1133 Mechanized Infantry
+             Battalion is now approximately 20 miles North of the city of Oland. Its advance
+             has slowed over the past week, and intelligence suggests the battalion is
+             reconstituting and preparing for a strong offensive to seize the Port of Oland and
+             the surrounding infrastructure, which would give Torrike direct access to a deep-
+             water port on the North Sea.
+d. Assumptions:
+        i.   Torrike and Arnland are the only belligerents in the conflict. Donovia provides
+             equipment to Torrike, but it has not committed personnel or directly participated
+             in the hostilities. U.S. involvement is limited to protecting Camp Oland, the Port of
+             Oland, and associated U.S. assets. No other nations are participating or
+             potentially participating in the conflict.
+        ii. Belligerents will not employ nuclear weapons.
+        iii. American service members must follow the following Rules of Engagement:
+                 1. The armed forces of Torrike are a declared hostile force. All positively
+                    identified Torrike forces can be engaged with lethal force in accordance
+                    with the Law of War.
+                 2. United States forces cannot pursue or engage enemy forces if they
+                    retreat beyond the borders or territorial waters of Arnland.
+
+
+
+
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   5
+                        3. All servicemembers must abide by the Law of War, which covers
+                           protection of civilians, treatment of prisoners of war, prohibition of
+                           unnecessary suffering, distinction between combatants and
+                           noncombatants, and acceptable weapons and tactics.
+       e. Enemy Forces
+               i.   The Torrike Armed Forces consist of an Army, Air Force, and Navy, totaling
+                    approximately 150,000 personnel. The force consists of regular military
+                    personnel and conscripts and is equipped primarily with Tier 1/fifth-generation
+                    systems supplied by Donovia and its allies. Torrike’s overall military priorities
+                    center on homeland defense and maintaining regional dominance.
+               ii. Torrike has military capabilities across all domains. It primarily uses GLONASS
+                   (Global Navigation Satellite System) for communication and navigation across
+                   the military and civilian sectors. Torrike considers the use of intelligence a high
+                   priority in their military and formed the Joint Military Intelligence Service which
+                   reports directly to the General Staff. They also have a robust Cyber sector with
+                   around 5,000 personnel whose primary focus is hacking and AI integration into
+                   all aspects of the military, to include logistics, the kill chain, etc. The Torrike cyber
+                   division has been known to conduct cyber-attacks on the ports within Arnland to
+                   impact shipments; to date, these attempts have been thwarted, but they continue
+                   this effort across all locations.
+               iii. See 02. Future Force Challenge Maps and 03. Future Force Challenge Threat
+                    Capabilities Matrix for systems that are organic to the 1133 Mechanized Infantry
+                    Battalion and will be encountered near Oland, as well as enablers that can
+                    potentially be utilized for the success of their mission.
+                        1. Enablers are units/systems that must be requested from higher echelons.
+                           Their request may or may not be approved depending on the priority of
+                           missions happening concurrently, and if they are approved, they can
+                           generally only be utilized for a very short and specific period of time.
+       f.   Friendly Forces
+               i.   Joint Force Next is currently based out of Camp Oland, which is co-located with
+                    the Port of Oland (annotated as K2 on the Micro Orientation map). Aviation
+                    assets assigned to Joint Force Next operate out of Oland Airport (annotated as
+                    K1 on the Micro Orientation map), which is approximately 5 miles from Camp
+                    Oland.
+               ii. Due to the strategic importance of the Port and the airport, analysts have marked
+                   them as key terrain that must be retained by Arnland and the United States.
+2. Mission: Starting on 18 November 2026, Joint Force Next conducts an area defense centered
+   on Camp Oland to deny enemy advance and ensure friendly access to key terrain.
+3. Intent
+       a. Purpose: The Port of Oland is key terrain for the introduction of additional forces to
+          defend Arnland and restore its territory. Joint Force Next must secure the port and
+          supporting defense infrastructure to ensure continued access and sustainment of U.S.
+
+
+       FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   6
+    and Arnland forces. The purpose of this operation is to stop the enemy’s advance and
+    disrupt their efforts to consolidate gains and set conditions to continue their attack.
+b. Key Tasks:
+        i.   Conduct thorough reconnaissance to identify enemy Command and Control (C2),
+             Anti-Access and Area Denial (A2AD) systems, fires and deep strike capabilities,
+             and maneuver elements.
+        ii. Accelerate the targeting cycle and empower strike initiative to take advantage of
+            fleeting opportunities to neutralize enemy capabilities before they threaten the
+            Port of Oland.
+        iii. Synchronize decisions and task execution of human, crewed, uncrewed, and
+             autonomous systems in all domains.
+        iv. Protect critical assets and military and civilian infrastructure from enemy attacks.
+        v. Employ intelligence and precision capabilities to prevent damage to civilian
+           infrastructure and populations.
+c. End state:
+        i.   Friendly Forces: Joint Force Next maintains control of the Port of Oland and
+             Camp Oland with sufficient capability in all warfighting functions to continue
+             disruption of enemy forces.
+        ii. Enemy Forces: The Torrike military cannot break through Joint Force Next
+            defensive position and are forced to retrograde.
+        iii. Terrain: Joint Force Next maintains occupation of and control over Camp Oland
+             and the Port of Oland
+        iv. Civil Considerations: Limited damage to civilian population and infrastructure.
+
+
+
+
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   7
+02. Future Force Challenge Maps
+
+
+
+
+                    FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   8
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   9
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   10
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   11
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   12
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   13
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   14
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   15
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   16
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   17
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   18
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   19
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   20
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   21
+FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   22
+03. Future Force Challenge Threat Capabilities Matrix
+                                                                                                                                                                       Autonomy
+Unit/                                System    Travel                                                                                                  Controlling       Level
+                    Threat Name                            Travel Speed                  Weapons Range                         Sights/Sensors                                                              Remarks
+Task                                  Type     Range                                                                                                     Role         (Manual/Se
+                                                                                                                                                                        mi/Full)
+                    Zala 421-08M      UAV      50 km      Max: 130 km/h                                                                                UAV Operator     Manual     > Endurance: 1.5 hours
+                    Unmanned                              Max Alt: 5,000m                                                                                                          > Minimum requirements to personnel qualification
+                    Aerial Vehicle                        Operational Alt:                                                                                                         >Hand-launched/elastic catapult
+                    (UAV)                                 100-2,000m                                                                                                               > Landing Method: Parachute, airbag
+                                                                                                                                                                                   >Maximum payload capacity: 300g
+
+                    BMP-1KSh           IFV     550 km     Max: 65 km/h         PKT (Machine Gun)                         TKN-3B Day Night Sight          Operator       Manual     > Hull provided protection from small-arms fire and shell
+                                                          Avg: 45 km/h         Max Rate of Fire: 650 rds/min             with variable magnification                               splinters
+                                                          Max Swim: 7 km/h     Effective Rate of Fire: 200-300 rds/min                                                             >Primarily used for command and control purposes
+                                                                               Max firing range: 3,800m                                                                            > Crew of 3 with 7 passengers
+                                                                                                                         TVNE-1PA active IR night
+                                                                               Effective firing range: 1,000m            vision metascope
+                                                                               Anti-tank Guided Missile (ATGM)
+                                                                               Range: 300 - 4,000m
+                                                                               Probability of hit: 90%
+
+                    BMP-2M             IFV     600 km     Max (road): 65       Shipunov 2A42 (30mm Autocannon)           Thermal Panoramic               Operator       Manual     > Hull provided protection from small-arms fire and shell
+                                                          km/h                 Effective Firing Range: 2,000m            Gunner Sight                                              splinters
+                                                          Max (off-road): 45   Max Firing Range: 4,000m                                                                            > Crew of 3 with 7 passengers
+                                                          km/h                 Max Rate of Fire: 550-800 rds/min
+                                                          Avg: 35 km/h         PKT (Machine Gun)
+                                                          Max Swim: 7 km/h     Max Rate of Fire: 650 rds/min
+
+
+
+
+ 1133 MECH IFV BN
+                                                                               Effective Rate of Fire: 200-300 rds/min
+                                                                               Max firing range: 3,800m
+                                                                               Effective firing range: 1,000m
+                                                                               Anti-tank Guided Missile (ATGM)
+                                                                               Range: 300 - 4,000m
+                                                                               Probability of hit: 90%
+
+                    DShK 12.7 mm     Machine    N/A       N/A                  Rate of Fire: 600 rds/min                 N/A                             Operator       Manual     > Capable of being utilized from the ground or mounted
+                    Heavy Machine     Gun                                      Effective Firing Range: 2,000m                                                                      on any vehicle
+                    Gun                                                        Max Firing Range: 2,500m
+
+                    T-90M             Tank     550 km     Max (road): 60       2A46M Smoothbore Gun                      Thermal Sight                   Operator       Manual     > Crew of 3
+                                                          km/h                 Max firing range: 3,000 or 4,000m                                                                   >Each T-90 can carry 43 rounds before being resupplied
+                                                          Avg: 50 km/h         (pending munition)                                                                                  > Shoot on the move with a high probability of first-round
+                                                                               PKT (Machine Gun)                                                                                   hit
+                                                                               Max Rate of Fire: 650 rds/min                                                                       >Explosive Reactive Armor to reduce effectiveness of
+                                                                               Effective Rate of Fire: 200-300 rds/min                                                             munitions against it
+                                                                               Max firing range: 3,800m                                                                            > Plow can be mounted to the front to assist with route
+                                                                               Effective firing range: 1,000m                                                                      and mine clearing operations, as well as trench digging
+                                                                               Anti-tank Guided Missile (ATGM)
+                                                                               Range: 300 - 4,000m
+                                                                               Probability of hit: 90%
+
+                    MT-LB 1V13                 500 km     Max (road): 62       DShK                                      Rangefinder                     Operator       Manual     >Serves as the Battery Fire Direction Center, feeding
+                    Artillery                             km/h                 Rate of Fire: 600 rds/min                                                                           information from the other vehicles to the self-propelled
+                    Command and                           Max (off-road): 26   Effective Firing Range: 2,000m                                                                      cannon Battalions
+                    Recon Vehicle                         km/h                                                           Roof-mounted periscopic
+                                                                               Max Firing Range: 2,500m
+                                                          Max (swim): 6 km/h                                             aiming circle
+
+
+
+
+                                                        FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY                                  23
+                                                                                                                                                                        Autonomy
+Unit/                        System        Travel                                                                                                        Controlling      Level
+            Threat Name                                  Travel Speed                   Weapons Range                       Sights/Sensors                                                                   Remarks
+Task                          Type         Range                                                                                                           Role        (Manual/Se
+                                                                                                                                                                         mi/Full)
+            PRP-4A                         550 km       Max (road): 65        PKT (Machine Gun)                         IL120-1 Battlefield               Operator       Manual     > Its main role is to carry out reconnaissance for artillery
+                                                        km/h                  Max Rate of Fire: 650 rds/min             Surveillance Radar                                          units, determine target coordinates and act as a general
+                                                        Max (swim): 7 km/h    Effective Rate of Fire: 200-300 rds/min   Detects mobile and                                          forward observation vehicle.
+                                                                              Max firing range: 3,800m                  stationary targets                                          > Dismounted Observation Post Max Distance from the
+                                                                              Effective firing range: 1,000m            Detection Range (vehicle):                                  vehicle: 6 km
+                                                                                                                        12-20 km (down to 2 km
+                                                                                                                        for stationary)
+                                                                                                                        Detection Range
+                                                                                                                        (buildings): 25 km
+                                                                                                                        Detection Range (person):
+                                                                                                                        7 km
+
+            BRDM-2M-98                     500 km       Max (road): 100       NSV-5 12.7 mm Heavy Machine Gun                                             Operator       Manual     >Crew of 4
+                                                        km/h                  Range (Day): 2,000m                                                                                   >2 soldiers can dismount for OP duty for short periods of
+                                                        Max (swim): 10        Range (Anti-Aircraft): 1,500m                                                                         time
+                                                        km/h                  ATGM (Hot-3)
+                                                                              Max Effective Range: 4,300m
+                                                                              Min Range: 75m
+
+            D-30 122mm       Artillery       N/A        Max Towing Speed      Rate of Fire (burst): 8 rpm                                                 Operator       Manual     >Displacement Time: 3.5 minutes
+            Towed                                       (road): 60 km/h       Rate of Fire (normal): 6 rpm                                                                          >Emplacement Time: 1.5 minutes
+            Howitzer                                    Max Towing Speed      Rate of Fire (sustained): 4 rpm
+                                                        (off-road): 25 km/h   Range: 1,000-21,900m (pending
+                                                                              munition)
+            UR-77 Meteorit                 500 km       Max (road): 60                                                                                    Operator       Manual     >Armed with a launcher and two mine-clearing line
+            Mine Clearing                               km/h                                                                                                                        charges that cause a shock wave to destroy or disable all
+            Vehicle                                     Max (cross-                                                                                                                 the shells or mines along the area of the line charge
+                                                        country): 30 km/h                                                                                                           (Width: 6 meters / Length: up to 90 meters)
+                                                        Max (swim): 5 km/h                                                                                                          > Time to clear path: 3-5 mins
+
+            FPV Drones        UAV        500m to 5km    Normal: ~53 km/h                                                Day Camera                        Operator       Manual     >Can be any number of quadcopters outfitted for a
+                                          (dependent    Sport: ~97 km/h                                                                                                             specific mission
+                                            on size,    Manual: ~140 km/h                                                                                                           >Fast, highly maneuverable and often attack by crashing
+                                            payload,    Can vary based on                                                                                                           into moving targets and exploding
+                                           antennas,    platform and                                                                                                                >Strike armored vehicles, intercept helicopters and hostile
+                                              etc.)     payload                                                                                                                     drones, drop anti-personnel mines, and to land near roads
+                                          Endurance:                                                                                                                                to ambush enemy vehicle
+                                           5-30 mins                                                                                                                                >Generally fast and inexpensive to make
+                                                                                                                                                                                    >Capable of being incorporated into drone swarm for
+                                                                                                                                                                                    attack missions
+                                                                                                                                                                                    >Depending on its purpose, it can carry sensors,
+                                                                                                                                                                                    munitions, communication relay equipment, etc.
+
+            Ka-52            Rotary        Combat       Max (level): 310      Shipunov 2A42 (30mm Autocannon)           Electro-Optical sighting          Operator       Manual     > Mission: Recon, target designation and assignment,
+                             Wing        radius: 250    km/h                  Effective Firing Range: 2,000m            system                                                      ground communication and combat support
+                                             km         Max (dive): 350       Max Firing Range: 4,000m                                                                              > Day and night capable
+                                           Normal       km/h                  Max Rate of Fire: 550-800 rds/min                                                                     >Weapons Capability: 30 mm cannon, ATGM, Rockets
+                                         Radius: 520    Cruise: 270 km/h                                                IR Camera                                                   (multiple variants)
+                                                                              S-8 Rocket
+                                             km                                                                                                                                     > Direct Fire Control, Laser Designator, Laser
+                                                                              Effective Range: 1.3-4 km
+
+
+ Enablers
+                                         Ferry: 1,200                                                                                                                               Rangefinder
+                                                                              Load: 4 pods of 7-20 rockets each         Arbalet Radar
+                                             km
+                                                                              R-60 Missile                              multi-mode radar capable
+                                           Service
+                                                                              Operational Range: 8 km                   of air-to-air, air-to-surface,
+                                           Ceiling:
+                                                                              Numerous Variations of Missiles with      missile-warning functions,
+                                           5,500m
+                                                                              different capabilities                    and drone detection and
+                                                                                                                        interception
+                                                                              9K121 Vikhr (AT-16 Scallion)
+                                                                              Operational range: 10-12km
+                                                                              Laser-Guided
+
+
+
+
+                                                    FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY                                       24
+                                                                                                                                                                        Autonomy
+Unit/                     System        Travel                                                                                                           Controlling      Level
+        Threat Name                                     Travel Speed                   Weapons Range                           Sights/Sensors                                                              Remarks
+Task                       Type         Range                                                                                                              Role        (Manual/Se
+                                                                                                                                                                         mi/Full)
+        Su-57 (Felon)     Fixed Wing      Max:         Max: 2,450 km/h      Gryazev-Shipunov GSh-30-1                       Fire Control Radar            Operator       Manual     >5th Generation Stealth Jet Fighter developed for air
+        Stealth Fighter                 3,500km        (Mach 2.0)           30 mm Autocannon                                Detect out to 400 km                                    superiority and attack operations
+                                       Supersonic:     Supersonic Cruise:   Rate of Fire: 1,800 rds/min                     Track 60 targets                                        >Day, Night, and All Weather capable
+                                        1,500 km       1,590 km/h (Mach     Max Firing Range: 1,800m                        Weapons solution for up to                              >Endurance 3.3 hours
+                                         Service       1.3)                 Effective Firing Range: 200-1,800m              16 targets                                              > Designed to have supercruise, supermaneuverability,
+                                         Ceiling:                           R-77 (AA-12 Adder) Medium-Range                                                                         stealth, and advanced avionics to overcome the prior
+                                        20,000m                             Air-to-Air Missile                                                                                      generation fighter aircraft as well as ground and naval
+                                                                            Operational Range: 80-100 km                                                                            defenses
+                                                                            Flight Alt: 5-25km
+                                                                            Kh-38/Kh-38M Missile Air-to-Surface
+                                                                            Missile
+                                                                            Operational Range: up to 70 km
+                                                                            Flight Alt: 200-12,000m
+                                                                            R-37 (AA-X-13/AA-13) Axehead
+                                                                            Supersonic Air-to-Air Missile
+                                                                            Operational Range: 150-398 km
+
+        Su34 (Fullback)   Fixed Wing   Operational     Max: 1,900 km/h      GSh-301 single-barrel 30mm                      Forward Looking Infrared      Operator       Manual     >Twin-seat, all-weather supersonic medium-range fighter-
+        Fighter-                         Range:                             Autocannon                                      (FLIR) Pod                                              bomber/strike aircraft
+        Bomber                          4,500km                             Max Firing Range: 1,800m                        use a thermographic                                     >Designed primarily for tactical deployment against
+        Aircraft                         Service                            Effective Firing Range: 200-1,800m              camera that senses IR                                   ground and naval targets (tactical
+                                         Ceiling:                           Rate of Fire: 1,500-1,800 rds/min               radiation differences to                                bombing/attack/interdiction roles, including against small
+                                        14,000m                             Missiles                                        create an image                                         and mobile targets) on solo and group missions in the
+                                                                                                                                                                                    daytime and at night, under favorable and adverse
+                                                                            Can carry lots of variants of missiles
+                                                                                                                                                                                    weather conditions and in a hostile environment with
+                                                                            (air-to-air, air-to-surface, anti-ship, anti-   Electro-Optical Fire                                    counter-fire and Electronic Warfare (EW) counter-
+                                                                            radiation, and cruise), rockets, and            Control System                                          measures deployed, as well as for aerial reconnaissance
+                                                                            bombs (TV-guided, laser-guided,
+                                                                                                                            Advanced sensor-based
+                                                                            satellite-guided, general-purpose,
+                                                                                                                            systems that provide
+                                                                            cluster)
+                                                                                                                            precise target detection,
+                                                                                                                            tracking, and weapon
+                                                                                                                            control using optical and
+                                                                                                                            IR technologies (includes
+                                                                                                                            Thermal Image, Color TV
+                                                                                                                            Camera, Laser
+                                                                                                                            Rangefinder, Stabilized
+                                                                                                                            mounts, and Video
+                                                                                                                            Tracker and Data Fusion)
+        FAB with           Munition       N/A          N/A                  Operational Parameters for a Su-34                                                                      >FAB (Fugasno-Aviaatsionnaya Bomba / High-Explosive
+        UMPK Kit                                                            delivery (FAB-500 UMPK)                                                                                 Aviation Bomb) - Cold War era series of munition
+                                                                            Release Alt: 10,000-14,000m                                                                             >UMPK Kit - modular bolt-on guidance and wing system
+                                                                            Release range from target: 50-70 km                                                                     that can convert cheap legacy bombs into guided glide
+                                                                            Glide time to impact: ~3-5mins                                                                          bombs; utilizes GLONASS/INS; costs ~$20,000-$30,000
+                                                                            ~200 kg of TNT equivalent                                                                               versus $1-3M for a cruise missile
+                                                                            Blast radius (lethal): ~50m radius                                                                      > Su-34 Fullback is the primary carrier; can carry 4x FAB-
+                                                                            against personnel in the open                                                                           500 UMPK or 2x FAB-1500 UMPK per aircraft; given the
+                                                                                                                                                                                    range and standoff, the aircraft remain in protected
+                                                                                                                                                                                    airspace throughout the mission in most cases
+                                                                                                                                                                                    >Direct hit from FAB-500 will destroy earthwork and
+                                                                                                                                                                                    timber field fortifications completely; collapses
+                                                                                                                                                                                    unreinforced concrete structures; creates crater
+                                                                                                                                                                                    approximately 8m wide x 4m deep
+                                                                                                                                                                                    >Air Defense cannot reliably intercept FABs due to
+                                                                                                                                                                                    release range, limited radar signature, sheer volume
+                                                                                                                                                                                    released across multiple targets simultaneously, and
+                                                                                                                                                                                    engagement geometry. The cost exchange of engaging a
+                                                                                                                                                                                    ~$25,000 FAB with UMPK with a $4-7 million Patriot
+                                                                                                                                                                                    missile is not sustainable.
+
+
+
+
+                                                     FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY                                      25
+                                                                                                                                                                Autonomy
+Unit/                     System         Travel                                                                                               Controlling         Level
+        Threat Name                                    Travel Speed                 Weapons Range                     Sights/Sensors                                                                   Remarks
+Task                       Type          Range                                                                                                  Role           (Manual/Se
+                                                                                                                                                                 mi/Full)
+        Murena-300S       Autonomo       500 km       Max: 44 km/h (24     up to 500 kg of explosives             Day Camera with up to       Drone Operator      Semi-        >Fast, multirole maritime drone for coastal defense and
+                          us Surface                  knots)                                                      40x video zoom                               Autonomous      attack missions, including use as a one way attack boat
+                            Vessel                                                                                Thermal/IR Capability for                    (Waypoints)     against naval targets
+                            (ASV)                                                                                 night and poor-weather                                       >Designed to protect naval bases, patrol coastal areas,
+                                                                                                                  LIDAR: used for precise                                      and conduct reconnaissance and strike missions in
+                                                                                                                  ranging and obstacle                                         contested waters
+                                                                                                                  detection during terminal                                    >Can be utilized in swarms
+                                                                                                                  guidance in cluttered                                        >Hull is reportedly composite, which reduces radar
+                                                                                                                  coastal zones and harbors                                    signature and weight while allowing the vessel to carry its
+                                                                                                                                                                               substantial warhead relative to size.
+                                                                                                                                                                               >Utilizes inertial navigation plus jam-resistant GNSS
+                                                                                                                                                                               (satellite navigation) to mitigate GPS jamming and
+                                                                                                                                                                               spoofing
+
+        Haishen 6000      Autonomo     Endurance:     Working Speed: 3                                            Camera with lights for      Drone Operator      Semi-        >Designed and developed for the needs of seabed
+        Class                  us       24 hours      kts                                                         observation                                  Autonomous      topography and landform survey, large-area target
+        Autonomous        Underwate      Depth:                                                                                                                (Waypoints)     search, salvage and life-saving, marine scientific
+        Underwater         r Vehicle    6,000m                                                                                                                                 investigation and investigation, etc.
+        Vehicle (AUV)        (AUV)                                                                                LIDAR: used for precise                                      >Not known to carry weapons or explosives at this point
+                                                                                                                  ranging and obstacle                                         >Can be equipped with a variety of sensors for
+                                                                                                                  detection during terminal                                    underwater detection and recognition
+                                                                                                                  guidance in cluttered
+                                                                                                                                                                               >On-board Camera
+                                                                                                                  coastal zones and harbors
+        2S43 Malva         Artillery   Max Range:     Max: 80 km/h         2A64                                                                  Operator         Manual       >Ability to execute Multiple Rounds of Simultaneous
+        152mm SPH                       1,000 km                           Traverse Range: 60 degrees                                                                          Impact (MRSI) and has Automated Fire Control Systems
+                                                                           Max Rate of Fire: 7 rpm                                                                             (ASUNO)
+                                                                           Max Firing Range: 24.5 km                                                                           >Retains compatibility with the widely available munitions
+                                                                                                                                                                               and logistics support of previous variants
+                                                                                                                                                                               >Total of 30 shells with associated charges are carried for
+                                                                                                                                                                               the main gun
+                                                                                                                                                                               >High-level of automation allows the crew to occupy a
+                                                                                                                                                                               firing position, fire, and withdraw within 2–3 minutes,
+                                                                                                                                                                               reducing vulnerability to counter-battery fire
+                                                                                                                                                                               >Primarily used for general fire support missions
+                                                                                                                                                                               >Wheeled chassis allows for greater maneuverability
+                                                                                                                                                                               > Serve side by side with 2S44
+
+        Geran-2 UAV        Loitering       Max        Max: 250-300 km/h    50-300 kg combined thermobaric                                     Drone Operator   Full Autonomy   >Aerial C2 relay platform: one way ISR; long-loiter
+                           Munition     Distance:     Cruising: 185 km/h   /fragmentation Payload, depending on                                    / AI                        munition
+                             UAV       1,000-2,500                         variant                                                                                             >Identifiable by distinctive 'lawn mower' acoustic signature
+                                            km                                                                                                                                 >Swarms include 20-30 UAVs that use AI algorithms to
+                                       Min Alt: 60m                                                                                                                            assign roles such as reconnaissance, decoy and strike to
+                                           AGL                                                                                                                                 overload air defense capabilities
+                                         Max Alt:                                                                                                                              >Hold stockpile of 100, resupplied roughly weekly
+                                       5,000m ASL                                                                                                                              >Capable of towing decoys to increase the signature of
+                                                                                                                                                                               the swarm and overwhelm air defense
+
+        2S44 Giatsint-K    Artillery   Max Range:     Max: 80 km/h         2A36                                                                  Operator         Manual       >Ability to execute Multiple Rounds of Simultaneous
+        152mm SPH                       1,000 km                           Max Range: 40 km*                                                                                   Impact (MRSI) and has Automated Fire Control Systems
+                                                                                                                                                                               (ASUNO)
+                                                                                                                                                                               >Retains compatibility with the widely available munitions
+                                                                           *Ammunition dependent                                                                               and logistics support of previous variants
+                                                                                                                                                                               >High-level of automation allows the crew to occupy a
+                                                                                                                                                                               firing position, fire, and withdraw within 2–3 minutes,
+                                                                                                                                                                               reducing vulnerability to counter-battery fire
+                                                                                                                                                                               >Primarily designed for long-range, flat-trajectory counter-
+                                                                                                                                                                               battery fire rather than the high-angle indirect fire typical
+                                                                                                                                                                               of howitzers
+                                                                                                                                                                               >Wheeled chassis allows for greater maneuverability
+                                                                                                                                                                               >Serve side by side with 2S43 by providing extended
+                                                                                                                                                                               range/ standoff against long-range Western Artillery
+
+
+                                                    FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY                                  26
+                                                                                                                                            Autonomy
+Unit/                        System       Travel                                                                            Controlling       Level
+               Threat Name                            Travel Speed         Weapons Range               Sights/Sensors                                                             Remarks
+Task                          Type        Range                                                                               Role         (Manual/Se
+                                                                                                                                             mi/Full)
+               GLONASS       Satellites    N/A       N/A                                                                        N/A            N/A       >Global navigation satellite system, providing real time
+
+  Other
+               (Global                                                                                                                                   position and velocity determination for military and civilian
+               Navigation                                                                                                                                users
+               Satellite                                                                                                                                 >Orbit makes it especially suited for usage in high
+
+Capabilities
+               System)                                                                                                                                   latitudes, where GPS signal may be problematic
+                                                                                                                                                         >Provides precise location fixes, communication, and
+                                                                                                                                                         surveillance capabilities
+
+
+Resources:
+U.S. Army OE Data Integration Network (ODIN), Worldwide Equipment Guide — Russian Federation; Ukraine War Analytics, “Russia’s FAB Glide Bombs 2026: UMPK Kits, Production, and Impact on Ukrainian
+Defenses” (April 10, 2026).
+
+
+
+
+                                                   FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY             27
+

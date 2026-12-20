@@ -1,0 +1,140 @@
+# OFFICIAL Red courses of action. `official_standard` is the package's stated plan (pp.10-22):
+# main effort on the eastern avenue to the Port, SE1 on the western avenue to the airport, SE2
+# follows the main effort and assumes its task. The others are excursions the team chose to test
+# the design against (assumption: true, not in the package). Route ids: AA_SOUTH = eastern E20
+# avenue (main effort), AA_NORTH = western E6 avenue to K1, AA_CENTRAL = Gota valley,
+# AA_SOUTHBANK = E20 then the harbor-mouth bridge, AA_LITTORAL = sea approach.
+#
+# assignments = explicit task organisation (whole units -> group). Timing, intensities and
+# H-hour are not in the package: they are assumptions (see the provenance block).
+coas:
+  - id: official_standard
+    name: "Package plan: ME east to the Port, SE1 west to the airport, SE2 follows (standard)"
+    description: "Main effort attacks down E20 to seize the Port; SE1 attacks down the west bank to seize Oland Airport; SE2 follows the main effort and assumes its task if it cannot continue; fixed-wing prep strikes on air defense / jamming / naval / air assets; nightly Geran-2 swarms; UUVs and ASVs attack naval assets in the Port."
+    main_axis: AA_SOUTH
+    force_split: {AA_SOUTH: 0.3, AA_NORTH: 0.3}
+    reserve_fraction: 0.4
+    assignments: {R_ME_IFV: AA_SOUTH, R_ME_TK: AA_SOUTH, R_ME_PLOW: AA_SOUTH,
+                  R_SE1_IFV: AA_NORTH, R_SE1_TK: AA_NORTH, R_SE1_PLOW: AA_NORTH,
+                  R_SE2_IFV: reserve, R_SE2_TK: reserve, R_SE2_PLOW: reserve}
+    commit_reserve_on: follow_and_assume
+    h_hour_h: 6
+    attack_type: deliberate
+    prep_fires_h: 1.0
+    ew_intensity: 0.5
+    uas_intensity: 0.6
+    cyber_intensity: 0.5
+    maritime_intensity: 0.6
+    objective_priority: [OBJ_PORT, OBJ_CAMP, OBJ_AIRPORT, OBJ_CROSSINGS]
+    tags: [standard, official]
+  - id: official_se1_main
+    name: "Main effort shifts west: airport first, reserve follows SE1"
+    description: "Red reweights to the western avenue after recon finds the eastern avenue strongly held: SE2 follows SE1 to the airport."
+    main_axis: AA_NORTH
+    force_split: {AA_NORTH: 0.3, AA_SOUTH: 0.3}
+    reserve_fraction: 0.4
+    assignments: {R_ME_IFV: AA_SOUTH, R_ME_TK: AA_SOUTH, R_ME_PLOW: AA_SOUTH,
+                  R_SE1_IFV: AA_NORTH, R_SE1_TK: AA_NORTH, R_SE1_PLOW: AA_NORTH}
+    commit_reserve_on: follow_and_assume
+    h_hour_h: 6
+    attack_type: deliberate
+    prep_fires_h: 1.0
+    uas_intensity: 0.6
+    cyber_intensity: 0.5
+    maritime_intensity: 0.6
+    objective_priority: [OBJ_AIRPORT, OBJ_CAMP, OBJ_PORT]
+  - id: official_valley
+    name: "SE1 down the Gota valley to the city crossings"
+    description: "SE1 attacks down the east-bank valley road instead of the west bank, converging with the main effort on the city crossings."
+    main_axis: AA_SOUTH
+    force_split: {AA_SOUTH: 0.3, AA_CENTRAL: 0.3}
+    reserve_fraction: 0.4
+    assignments: {R_ME_IFV: AA_SOUTH, R_ME_TK: AA_SOUTH, R_ME_PLOW: AA_SOUTH,
+                  R_SE1_IFV: AA_CENTRAL, R_SE1_TK: AA_CENTRAL, R_SE1_PLOW: AA_CENTRAL}
+    commit_reserve_on: follow_and_assume
+    h_hour_h: 6
+    attack_type: deliberate
+    prep_fires_h: 1.0
+    uas_intensity: 0.6
+    objective_priority: [OBJ_CROSSINGS, OBJ_PORT, OBJ_CAMP]
+  - id: official_southbank
+    name: "Main effort bypasses the city crossings via the harbor-mouth bridge"
+    description: "Main effort stays on the south bank and crosses at the harbor-mouth bridge right beside the Camp; SE1 to the airport as planned."
+    main_axis: AA_SOUTHBANK
+    force_split: {AA_SOUTHBANK: 0.3, AA_NORTH: 0.3}
+    reserve_fraction: 0.4
+    assignments: {R_ME_IFV: AA_SOUTHBANK, R_ME_TK: AA_SOUTHBANK, R_ME_PLOW: AA_SOUTHBANK,
+                  R_SE1_IFV: AA_NORTH, R_SE1_TK: AA_NORTH, R_SE1_PLOW: AA_NORTH}
+    commit_reserve_on: follow_and_assume
+    h_hour_h: 6
+    attack_type: deliberate
+    prep_fires_h: 1.0
+    uas_intensity: 0.6
+    objective_priority: [OBJ_CAMP, OBJ_PORT, OBJ_AIRPORT]
+  - id: official_swarm_night
+    name: "Night attack led by massed Geran-2 swarms"
+    description: "H-hour after dark (18:00) with two hours of massed drone and FAB strikes on Blue positions and air defense first; package plan otherwise."
+    main_axis: AA_SOUTH
+    force_split: {AA_SOUTH: 0.3, AA_NORTH: 0.3}
+    reserve_fraction: 0.4
+    assignments: {R_ME_IFV: AA_SOUTH, R_ME_TK: AA_SOUTH, R_ME_PLOW: AA_SOUTH,
+                  R_SE1_IFV: AA_NORTH, R_SE1_TK: AA_NORTH, R_SE1_PLOW: AA_NORTH}
+    commit_reserve_on: follow_and_assume
+    h_hour_h: 18
+    attack_type: deliberate
+    prep_fires_h: 2.0
+    uas_intensity: 1.0
+    cyber_intensity: 0.5
+    maritime_intensity: 0.6
+    objective_priority: [OBJ_PORT, OBJ_CAMP, OBJ_AIRPORT]
+    tags: [uas]
+  - id: official_littoral_cyber
+    name: "Port-focused: maximum maritime and cyber effort"
+    description: "UUVs and explosive ASVs at full effort against the Port with heavy cyber attacks on port and C2 (Torrike's cyber sector targets ports, p.5); package ground plan."
+    main_axis: AA_SOUTH
+    force_split: {AA_SOUTH: 0.3, AA_NORTH: 0.3}
+    reserve_fraction: 0.4
+    assignments: {R_ME_IFV: AA_SOUTH, R_ME_TK: AA_SOUTH, R_ME_PLOW: AA_SOUTH,
+                  R_SE1_IFV: AA_NORTH, R_SE1_TK: AA_NORTH, R_SE1_PLOW: AA_NORTH}
+    commit_reserve_on: follow_and_assume
+    h_hour_h: 6
+    attack_type: deliberate
+    prep_fires_h: 1.0
+    uas_intensity: 0.6
+    cyber_intensity: 0.9
+    maritime_intensity: 1.0
+    objective_priority: [OBJ_PORT, OBJ_CAMP, OBJ_AIRPORT]
+    tags: [maritime]
+  - id: official_hasty
+    name: "Hasty attack before Blue is set"
+    description: "Red attacks three hours after the start, faster, with minimal prep fires and the reserve committed at H+2 h."
+    main_axis: AA_SOUTH
+    force_split: {AA_SOUTH: 0.3, AA_NORTH: 0.3}
+    reserve_fraction: 0.4
+    assignments: {R_ME_IFV: AA_SOUTH, R_ME_TK: AA_SOUTH, R_ME_PLOW: AA_SOUTH,
+                  R_SE1_IFV: AA_NORTH, R_SE1_TK: AA_NORTH, R_SE1_PLOW: AA_NORTH}
+    commit_reserve_on: "time:5"
+    h_hour_h: 3
+    attack_type: hasty
+    prep_fires_h: 0.25
+    uas_intensity: 0.6
+    speed_mult: 1.15
+    objective_priority: [OBJ_PORT, OBJ_CAMP, OBJ_AIRPORT]
+  - id: official_three_axes
+    name: "All three companies forward on three axes"
+    description: "No reserve: SE2 attacks down the Gota valley simultaneously with the main effort and SE1 to overload Blue sensors and reserves."
+    main_axis: AA_SOUTH
+    force_split: {AA_SOUTH: 0.3, AA_NORTH: 0.3, AA_CENTRAL: 0.4}
+    reserve_fraction: 0.0
+    assignments: {R_ME_IFV: AA_SOUTH, R_ME_TK: AA_SOUTH, R_ME_PLOW: AA_SOUTH,
+                  R_SE1_IFV: AA_NORTH, R_SE1_TK: AA_NORTH, R_SE1_PLOW: AA_NORTH,
+                  R_SE2_IFV: AA_CENTRAL, R_SE2_TK: AA_CENTRAL, R_SE2_PLOW: AA_CENTRAL}
+    h_hour_h: 6
+    attack_type: deliberate
+    prep_fires_h: 1.0
+    uas_intensity: 0.6
+    objective_priority: [OBJ_PORT, OBJ_CAMP, OBJ_AIRPORT, OBJ_CROSSINGS]
+# Provenance (all COA parameters other than the standard COA's task organisation are assumptions):
+#  official_standard task organisation, main effort, objectives and reserve rule: SRC_FF_SCENARIO_PACKAGE pp.10-16.
+#  H-hour, prep-fire duration, intensities: assumption (package gives no timing; p.22 says swarms are nightly).
+#  All other COAs: assumption (team-chosen excursions).

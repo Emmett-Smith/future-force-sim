@@ -7,6 +7,7 @@ import type {
   Fidelity,
   ForceDesign,
   Frame,
+  GeorefOverlay,
   Health,
   JobKind,
   JobOut,
@@ -24,6 +25,7 @@ import type {
   ValidationOut,
   Variant,
 } from "../api/types";
+import type { GeorefMethod } from "../lib/georef";
 
 export type LoadState = "idle" | "loading" | "ready" | "error";
 export type BackendState = "unknown" | "online" | "offline";
@@ -135,7 +137,7 @@ export interface JobsSlice {
   activeJob: (kind: JobKind) => JobOut | null;
 }
 
-export type LeftTab = "builder" | "redcoa";
+export type LeftTab = "builder" | "redcoa" | "georef";
 export type RightTab = "mc" | "sens" | "opt" | "dsm" | "export";
 export type BottomTab = "events" | "aar";
 
@@ -184,4 +186,54 @@ export interface UiSlice {
   runQuickStart: () => Promise<void>;
 }
 
-export type AppState = ScenarioSlice & CatalogSlice & DesignsSlice & RunSlice & JobsSlice & UiSlice;
+export interface OverlayView {
+  visible: boolean;
+  opacity: number;
+}
+
+/** A control point being edited: image pixel (px, py) and/or scenario metres (x, y). */
+export interface DraftPoint {
+  px?: number;
+  py?: number;
+  x?: number;
+  y?: number;
+}
+
+export interface GeorefDraft {
+  file: File;
+  /** object URL of the uploaded image (revoked on clear) */
+  imageUrl: string;
+  filename: string;
+  name: string;
+  width: number;
+  height: number;
+  method: GeorefMethod;
+  points: DraftPoint[];
+  preview: boolean;
+  opacity: number;
+  saving: boolean;
+}
+
+export interface GeorefSlice {
+  overlays: GeorefOverlay[];
+  overlaysStatus: LoadState;
+  overlayViews: Record<string, OverlayView>;
+  georefDraft: GeorefDraft | null;
+  /** index of the draft control point awaiting a click on the sim map (null = not picking) */
+  mapPick: number | null;
+  loadOverlays: () => Promise<void>;
+  overlayView: (id: string) => OverlayView;
+  setOverlayView: (id: string, p: Partial<OverlayView>) => void;
+  deleteOverlay: (id: string) => Promise<void>;
+  startDraft: (file: File) => Promise<void>;
+  patchDraft: (p: Partial<GeorefDraft>) => void;
+  setDraftPoint: (i: number, p: DraftPoint) => void;
+  /** appends a point and returns its index */
+  addDraftPoint: (p?: DraftPoint) => number;
+  removeDraftPoint: (i: number) => void;
+  clearDraft: () => void;
+  saveDraft: () => Promise<boolean>;
+  setMapPick: (i: number | null) => void;
+}
+
+export type AppState = ScenarioSlice & CatalogSlice & DesignsSlice & RunSlice & JobsSlice & UiSlice & GeorefSlice;

@@ -14,6 +14,8 @@ description, sensitivity bounds, and rationale/source. ``ASSUMPTIONS.md`` is gen
 
 from __future__ import annotations
 
+import math
+
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -77,15 +79,19 @@ class SourcesFile(Strict):
 class Provenance(Strict):
     source: str | None = None  # Source.id
     notional: bool = False
+    # assumption: True = value INFERRED by the team from a source (e.g. digitised from a scenario
+    # map, or filling a gap the source leaves open). Needs a rationale and is listed in
+    # ASSUMPTIONS.md; ``source`` may still name what it was inferred from.
+    assumption: bool = False
     rationale: str | None = None
     note: str | None = None  # e.g. page / table reference
 
     @model_validator(mode="after")
     def _check(self) -> Provenance:
-        if not self.source and not self.notional:
-            raise ValueError("provenance must have a source id or notional: true")
-        if self.notional and not self.rationale:
-            raise ValueError("notional provenance requires a one-line rationale")
+        if not self.source and not self.notional and not self.assumption:
+            raise ValueError("provenance must have a source id, notional: true or assumption: true")
+        if (self.notional or self.assumption) and not self.rationale:
+            raise ValueError("notional/assumption provenance requires a one-line rationale")
         return self
 
 
@@ -356,7 +362,9 @@ class Route(Strict):
     id: str
     name: str
     kind: Literal["road", "cross_country", "sea", "air"] = "road"
-    axis: Literal["north", "central", "south", "littoral"]
+    # Avenue label. "littoral" is special (sea approach); the others are descriptive. The notional
+    # scenario uses north/central/south; the official one adds east/west/northeast.
+    axis: Literal["north", "central", "south", "littoral", "east", "west", "northeast", "northwest"]
     points: list[XY]
     description: str = ""
 
@@ -415,6 +423,21 @@ class ScenarioSpec(Strict):
     objectives: list[Objective]
     camp_objective: str  # id of Camp Oland objective (penetration reference)
     red_start_line_x: float  # Red line of departure (x, m); penetration measured from here toward camp
+    # Direction Red advances (compass bearing, degrees; 270 = westward, the notional default; 180 =
+    # southward as in the official package). Penetration, phase-line crossing and "forward"
+    # exposure are measured along this axis (see :meth:`advance_of`).
+    red_advance_bearing_deg: float = 270.0
+    # Red start line as a coordinate along the advance axis (m). None = derived from
+    # red_start_line_x (only meaningful for bearing 270).
+    red_start_line: float | None = None
+    # Blue personnel whose position is further forward (toward Red, along -advance) than this
+    # coordinate count as "forward" (human-risk exposure). None = scenario default (notional:
+    # x > 8 000 m, i.e. east of the Port).
+    forward_line: float | None = None
+    # Red roles whose advance counts for penetration and phase-line crossings. The official
+    # package pre-positions Red recon sections south of the FLET (p.15), so it counts maneuver
+    # and armor only; None = maneuver, armor and recon (notional default).
+    penetration_roles: list[str] | None = None
     phase_lines: list[PhaseLine]
     named_positions: list[NamedPosition]
     routes: list[Route]
@@ -428,7 +451,66 @@ class ScenarioSpec(Strict):
     standard_coa: str  # COA id the judges' "standardized Red force" is assumed closest to
     blue_constraints: dict[str, float] = Field(default_factory=dict)  # budget_cap_usd, personnel_cap
     scoring_refs: dict[str, float] = Field(default_factory=dict)  # normalisation references
+    # Scoring profile (sim/analytics/scoring.yaml): None = the original Competitor-Guide-based
+    # profile; "eval_framework_2026" = the four Mission Accomplishment conditions of the official
+    # Submission & Evaluation Framework.
+    scoring_profile: str | None = None
     provenance: dict[str, Provenance] = Field(default_factory=dict)  # dotted path -> provenance
+
+    # ---- attack-axis geometry (generalised from the notional east -> west frame) -------------
+    def advance_dir(self) -> tuple[float, float]:
+        """Unit vector Red advances along (exact for multiples of 90 degrees)."""
+        b = float(self.red_advance_bearing_deg) % 360.0
+        exact = {0.0: (0.0, 1.0), 90.0: (1.0, 0.0), 180.0: (0.0, -1.0), 270.0: (-1.0, 0.0)}
+        if b in exact:
+            return exact[b]
+        r = math.radians(b)
+        return (math.sin(r), math.cos(r))
+
+    def advance_of(self, x: float, y: float) -> float:
+        """Coordinate along Red's advance axis (grows as Red advances)."""
+        dx, dy = self.advance_dir()
+        if dy == 0.0:
+            return dx * x
+        if dx == 0.0:
+            return dy * y
+        return dx * x + dy * y
+
+    def lateral_of(self, x: float, y: float) -> float:
+        """Coordinate across the advance axis (for bearing 270 this is y, the northing)."""
+        dx, dy = self.advance_dir()
+        return dy * x - dx * y
+
+    def start_line_adv(self) -> float:
+        if self.red_start_line is not None:
+            return float(self.red_start_line)
+        return self.advance_of(float(self.red_start_line_x), 0.0)
+
+    def penetration_of(self, x: float, y: float) -> float:
+        """Red advance past its start line (m, may be negative). = start_x - x for bearing 270."""
+        if float(self.red_advance_bearing_deg) % 360.0 == 270.0 and self.red_start_line is None:
+            return float(self.red_start_line_x) - x
+        return self.advance_of(x, y) - self.start_line_adv()
+
+    def forward_of(self, x: float, y: float) -> float:
+        """Coordinate toward Red (= -advance; = x for bearing 270)."""
+        return -self.advance_of(x, y)
+
+    def crossed_phase_line(self, pts: list[XY] | list[list[float]], x: float, y: float) -> bool:
+        """True if (x, y) is past the phase line in Red's advance direction."""
+        lat = self.lateral_of(x, y)
+        q = sorted(((self.lateral_of(a, b), self.advance_of(a, b)) for a, b in pts), key=lambda r: r[0])
+        if lat <= q[0][0]:
+            line = q[0][1]
+        elif lat >= q[-1][0]:
+            line = q[-1][1]
+        else:
+            line = q[-1][1]
+            for (l0, a0), (l1, a1) in zip(q, q[1:]):
+                if l0 <= lat <= l1:
+                    line = max(a0, a1) if l1 == l0 else a0 + (lat - l0) / (l1 - l0) * (a1 - a0)
+                    break
+        return self.advance_of(x, y) > line
 
     def objective(self, oid: str) -> Objective:
         for o in self.objectives:
@@ -630,7 +712,12 @@ class RedCOA(Strict):
     objective_priority: list[str] = Field(default_factory=list)
     speed_mult: float = Field(default=1.0, gt=0)
     breakpoint: float | None = None  # override ModelParams.red_force_breakpoint
-    commit_reserve_on: str = "main_axis_success"  # or "pl:<id>" or "time:<h>"
+    commit_reserve_on: str = "main_axis_success"  # or "pl:<id>", "time:<h>", "follow_and_assume"
+    # Explicit task organisation: OOB maneuver unit id -> group (a route id in force_split, or
+    # "reserve"). When given, whole units are assigned as listed (the official package states
+    # which company is the main effort, supporting attack and reserve) instead of the
+    # fraction-based fill; unlisted maneuver units go to the reserve.
+    assignments: dict[str, str] = Field(default_factory=dict)
     tags: list[str] = Field(default_factory=list)
 
     @field_validator("force_split")
@@ -864,7 +951,12 @@ def _read_yaml(path: Path) -> Any:
 
 
 def load_scenario(path: str | Path | None = None) -> ScenarioSpec:
-    p = Path(path) if path else SCENARIO_DIR / "oland_notional.yaml"
+    if not path:
+        from sim.core.scenario_select import default_scenario_id
+
+        sid = default_scenario_id()
+        path = sid if sid.endswith((".yaml", ".yml")) else SCENARIO_DIR / f"{sid}.yaml"
+    p = Path(path)
     raw = _read_yaml(p)
     return ScenarioSpec.model_validate(raw["scenario"] if "scenario" in raw else raw)
 

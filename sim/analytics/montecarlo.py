@@ -145,16 +145,22 @@ def build_plan(
     standard_coa: str | None = None,
     h_hour_h: float | None = None,
     duration_h: float | None = None,
-    scenario_id: str = "oland_notional",
+    scenario_id: str | None = None,
 ) -> list[RunSpec]:
     """All RunSpecs of a study, ordered seed-major (so partial results are balanced)."""
     fid = Fidelity(fidelity)
+    if scenario_id is None:
+        from sim.core.scenario_select import default_scenario_id
+
+        scenario_id = default_scenario_id()
     if include_scalability is None:
         include_scalability = include_resilience
     if (include_resilience or include_scalability) and (standard_coa is None or h_hour_h is None):
         from sim.core.schemas import load_coas, load_scenario
 
-        sc = load_scenario()
+        from sim.core.catalog import scenario_path
+
+        sc = load_scenario(scenario_path(scenario_id))
         standard_coa = standard_coa or sc.standard_coa
         if h_hour_h is None:
             h_hour_h = float(load_coas(sc)[standard_coa].h_hour_h)

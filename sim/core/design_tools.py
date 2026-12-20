@@ -10,6 +10,10 @@ Plain-language rules
   the Port of Oland) -- the exposure measure used for human risk.
 * **Within budget** = cost <= ``blue_constraints.budget_cap_usd`` and personnel <=
   ``blue_constraints.personnel_cap`` (when present).
+* **Five-year fieldability** (hard constraint, SRC_FF_SCENARIO_PACKAGE p. 3): every Blue platform
+  has a status in ``data/fielding.yaml`` -- ``fielded`` | ``near_term`` (reasonably fieldable by
+  end-2031) | ``beyond_5yr``. A design using a ``beyond_5yr`` platform is an ERROR; a Blue catalog
+  platform (``blue_*`` id) missing from the register, or a ``contested`` near-term one, is a WARNING.
 * **Scaling** multiplies every element quantity by a factor (round half up); an element that had
   at least one platform keeps at least one, so the concept of employment is unchanged.
 """
@@ -18,12 +22,71 @@ from __future__ import annotations
 
 import math
 import re
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
+import yaml
+
 from sim.core.contracts import AutonomyLevel
-from sim.core.schemas import ForceDesign, PositionRef, ScenarioSpec
+from sim.core.schemas import DATA_DIR, ForceDesign, PositionRef, ScenarioSpec
 
 FORWARD_X_M = 8000.0
+FIELDING_FILE = DATA_DIR / "fielding.yaml"
+FIELDING_STATUSES = ("fielded", "near_term", "beyond_5yr")
+BLUE_CATALOG_PREFIX = "blue_"
+
+
+@lru_cache(maxsize=4)
+def _load_fielding_cached(path: str, mtime: float) -> dict[str, dict[str, Any]]:
+    with open(path) as f:
+        raw = yaml.safe_load(f) or {}
+    out = {}
+    for pid, rec in (raw.get("platforms") or {}).items():
+        rec = dict(rec or {})
+        if rec.get("status") not in FIELDING_STATUSES:
+            raise ValueError(f"fielding.yaml: {pid} has invalid status {rec.get('status')!r}")
+        out[str(pid)] = rec
+    return out
+
+
+def load_fielding(path: str | Path | None = None) -> dict[str, dict[str, Any]]:
+    """Platform id -> {status, rationale, source | assumption, contested?} from data/fielding.yaml
+    (empty dict if the file is absent)."""
+    p = Path(path) if path else FIELDING_FILE
+    if not p.exists():
+        return {}
+    return dict(_load_fielding_cached(str(p), p.stat().st_mtime))
+
+
+def fielding_issues(platform_id: str, where: str, fielding: dict[str, dict[str, Any]],
+                    side: str | None = None) -> tuple[list[str], list[str]]:
+    """(errors, warnings) for one platform reference under the five-year fieldability rule."""
+    if side == "red":
+        return [], []
+    rec = fielding.get(platform_id)
+    if rec is None:
+        if platform_id.startswith(BLUE_CATALOG_PREFIX):
+            return [], [f"{where}: platform {platform_id} has no five-year fieldability status in data/fielding.yaml"]
+        return [], []
+    if rec["status"] == "beyond_5yr":
+        return [f"{where}: platform {platform_id} is not fieldable within five years (beyond_5yr in "
+                f"data/fielding.yaml: {rec.get('rationale', '')})"], []
+    if rec.get("contested"):
+        return [], [f"{where}: platform {platform_id} five-year fieldability is contested "
+                    f"({rec['status']}); justify it in the thesis"]
+    return [], []
+
+
+def _is_forward(xy: Any, scenario: Any) -> bool:
+    """Forward of the scenario's forward line (toward Red). Notional default: x > 8 000 m."""
+    fl = getattr(scenario, "forward_line", None)
+    if fl is None and float(getattr(scenario, "red_advance_bearing_deg", 270.0)) % 360.0 == 270.0:
+        return xy[0] > FORWARD_X_M
+    if fl is None:
+        port = next((o for o in scenario.objectives if o.kind == "port"), None)
+        fl = scenario.forward_of(*port.pos) + port.radius_m if port else -math.inf
+    return scenario.forward_of(float(xy[0]), float(xy[1])) > float(fl)
 _ID_RE = re.compile(r"^[A-Za-z0-9_\-]+$")
 
 
@@ -73,7 +136,7 @@ def summarize_design(design: ForceDesign, catalog: dict[str, Any], scenario: Sce
         else:
             uncrewed += q
         xy = resolve_xy(el.position, scenario)
-        if xy is not None and xy[0] > FORWARD_X_M:
+        if xy is not None and _is_forward(xy, scenario):
             forward += pers
     for node in design.c2_nodes:
         if not node.platform:
@@ -91,7 +154,7 @@ def summarize_design(design: ForceDesign, catalog: dict[str, Any], scenario: Sce
         else:
             uncrewed += q
         xy = resolve_xy(node.position, scenario)
-        if xy is not None and xy[0] > FORWARD_X_M:
+        if xy is not None and _is_forward(xy, scenario):
             forward += pers
     bc = scenario.blue_constraints or {}
     within = True
@@ -126,10 +189,22 @@ def scale_design(design: ForceDesign, factor: float) -> ForceDesign:
     return d
 
 
-def validate_design(design: ForceDesign, catalog: dict[str, Any], scenario: ScenarioSpec) -> tuple[list[str], list[str]]:
-    """Return (errors, warnings). Errors make the design unrunnable / non-compliant."""
+def validate_design(design: ForceDesign, catalog: dict[str, Any], scenario: ScenarioSpec,
+                    fielding: dict[str, dict[str, Any]] | None = None) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings). Errors make the design unrunnable / non-compliant.
+    ``fielding`` defaults to data/fielding.yaml (five-year fieldability register)."""
     errors: list[str] = []
     warnings: list[str] = []
+    if fielding is None:
+        fielding = load_fielding()
+    warned_fielding: set[str] = set()
+
+    def check_fielding(pid: str, where: str, side: str | None) -> None:
+        e, w = fielding_issues(pid, where, fielding, side)
+        errors.extend(e)
+        if w and pid not in warned_fielding:  # one warning per platform, not per element
+            warned_fielding.add(pid)
+            warnings.extend(w)
     named = {p.id for p in scenario.named_positions} | {o.id for o in scenario.objectives}
     sectors = {s.id for s in scenario.sectors}
     pls = {p.id for p in scenario.phase_lines}
@@ -170,6 +245,7 @@ def validate_design(design: ForceDesign, catalog: dict[str, Any], scenario: Scen
             continue
         if p.side == "red":
             errors.append(f"{w}: platform {p.id} is a Red platform")
+        check_fielding(p.id, w, str(getattr(p.side, "value", p.side)))
         level = el.autonomy or p.default_autonomy
         if el.autonomy is not None and el.autonomy not in p.autonomy_levels:
             errors.append(f"{w}: autonomy {el.autonomy.value} not supported by {p.id} "
@@ -185,6 +261,9 @@ def validate_design(design: ForceDesign, catalog: dict[str, Any], scenario: Scen
         check_ref(n.position, f"{w}.position")
         if n.platform is not None and n.platform not in catalog:
             errors.append(f"{w}: unknown platform {n.platform!r}")
+        elif n.platform is not None:
+            np_ = catalog[n.platform]
+            check_fielding(n.platform, w, str(getattr(np_.side, "value", np_.side)))
         if n.platform is None:
             warnings.append(f"{w}: no platform -> cost and staff not counted")
         if n.parent is not None and n.parent not in node_ids:

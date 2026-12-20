@@ -179,6 +179,9 @@ def plan_allocation(
 ) -> AllocationPlan:
     """Pure allocation of maneuver platforms to COA groups (module docstring steps 1-3)."""
     pools = sorted(pools, key=lambda p: p.unit_id)
+    assign = dict(getattr(coa, "assignments", None) or {})
+    if assign:
+        return _plan_assigned(coa, pools, assign, existing_ids or set())
     groups = coa_groups(coa)
     n_total = sum(p.count for p in pools)
     q = largest_remainder([g.share for g in groups], n_total)
@@ -207,6 +210,33 @@ def plan_allocation(
                 need -= take
     plan = AllocationPlan(groups=groups, quotas=quotas, pulls=pulls)
     plan.elements = _element_specs(plan, pools, existing_ids or set())
+    return plan
+
+
+def _plan_assigned(coa: Any, pools: list[Pool], assign: dict[str, str], existing: set[str]) -> AllocationPlan:
+    """Explicit task organisation (``coa.assignments``): whole units to named groups.
+
+    Group ids are route ids (attack groups) or ``"reserve"``; the COA's main axis is the "main"
+    group, other routes are "support". Shares are the actual platform fractions. Unlisted units
+    go to the reserve.
+    """
+    main = coa.main_axis
+    counts: dict[str, int] = {}
+    pulls: list[Pull] = []
+    for p in pools:
+        gid = assign.get(p.unit_id, "reserve")
+        if p.count > 0:
+            pulls.append(Pull(p.unit_id, gid, p.count))
+            counts[gid] = counts.get(gid, 0) + p.count
+    total = max(1, sum(counts.values()))
+    order = [main] + sorted(g for g in counts if g not in (main, "reserve")) + ["reserve"]
+    groups = []
+    for gid in order:
+        kind = "main" if gid == main else ("reserve" if gid == "reserve" else "support")
+        groups.append(Group(id=gid, kind=kind, route_id=None if gid == "reserve" else gid,
+                            share=counts.get(gid, 0) / total))
+    plan = AllocationPlan(groups=groups, quotas={g.id: counts.get(g.id, 0) for g in groups}, pulls=pulls)
+    plan.elements = _element_specs(plan, pools, existing)
     return plan
 
 

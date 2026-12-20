@@ -1,0 +1,86 @@
+# OFFICIAL Red order of battle: Torrike 1133 Mechanized IFV Battalion + enablers, task-organised as
+# the Scenario Package shows it (SRC_FF_SCENARIO_PACKAGE p.9 task organization; pp.11-22 task,
+# purpose and composition of each effort; pp.23-27 threat capabilities matrix). Platform ids are in
+# data/platforms/red_official.yaml. Start points are named positions in scenario/oland_official.yaml.
+#
+# Cross-check (p.9 vs pp.11-16): 33 BMP-2M in the three companies = 11 ME + 11 SE1 + 11 SE2;
+# 11 T-90 (tank coy 5 + support platoon 6) = 2 ME + 2 SE1 + 7 SE2; 4 UR-77 = 2 + 2; 12 Zala =
+# 4 + 4 + 4; 3 PRP-4A = 1 + 1 + 1; 23 DShK = 6 ME + 6 SE1 + 5 SE2 + 3 SIG + 3 HQ; HQ 1 BMP-1KSh +
+# 2 BMP-2M; SIG 3 BMP-1KSh; recon 4 BRDM-2M-98 + 12 quadcopters + 16 PAX; 2 D-30; 1 MT-LB 1V13.
+#
+# Roles drive the existing Red doctrine (sim/red/behavior.py): maneuver/armor elements execute the
+# COA; engineer, recon and hq followers move along the MAIN axis (so SE1's UR-77s follow the main
+# effort: simplification, D-031); "logistics" units hold in place (signal relays, DShK support
+# vehicles).
+oob:
+  id: torrike_1133_mib_official
+  name: "Torrike 1133 Mechanized IFV Battalion with enablers (Scenario Package)"
+  notional: false
+  description: >
+    Main effort (1 Co + 2 T-90 + 2 UR-77 + 4 Zala + PRP-4A + 6 DShK) attacks to seize the Port;
+    supporting effort 1 (same composition) attacks to seize the airport; supporting effort 2
+    (1 Co + 7 T-90 + 4 Zala + PRP-4A + MT-LB 1V13 + 2 D-30 + 5 DShK) follows and assumes;
+    signal sections relay, recon sections screen all avenues, HQ commands. Enablers on request:
+    15 Ka-52, 5 Su-57 + 10 Su-34, 2 Haishen AUV, 2 Murena-300S ASV, 2 2S43 + 2 2S44, 100 Geran-2.
+  units:
+    # ---- Main effort (p.11): attack to seize the Port of Oland
+    - {id: R_ME_IFV,  name: "ME mechanized company (11 BMP-2M)", platform: red_bmp2m,      quantity: 11, role: maneuver, echelon: company,  parent: R_HQ, start: {named: AA_RED_ME, spread_m: 1500}}
+    - {id: R_ME_TK,   name: "ME T-90 with ATGM",                 platform: red_t90m,       quantity: 1,  role: armor,    echelon: team,     parent: R_HQ, start: {named: AA_RED_ME}}
+    - {id: R_ME_PLOW, name: "ME T-90 with plow",                 platform: red_t90m_plow,  quantity: 1,  role: armor,    echelon: team,     parent: R_HQ, start: {named: AA_RED_ME}}
+    - {id: R_ME_ENG,  name: "ME UR-77 breaching vehicles",       platform: red_ur77,       quantity: 2,  role: engineer, echelon: team,     parent: R_HQ, start: {named: AA_RED_ME}}
+    - {id: R_ME_UAV,  name: "ME Zala 421-08M UAVs",              platform: red_zala_421,   quantity: 4,  role: uas,      echelon: team,     parent: R_HQ, start: {named: AA_RED_ME}}
+    - {id: R_ME_FO,   name: "ME PRP-4A artillery recon vehicle", platform: red_prp4a,      quantity: 1,  role: recon,    echelon: team,     parent: R_HQ, start: {named: AA_RED_ME}}
+    - {id: R_ME_SPT,  name: "ME support vehicles with DShK",     platform: red_dshk_support, quantity: 6, role: logistics, echelon: platoon, parent: R_HQ, start: {named: AA_RED_ME}}
+    # ---- Supporting effort 1 (p.12): attack to seize the airport north of Oland
+    - {id: R_SE1_IFV,  name: "SE1 mechanized company (11 BMP-2M)", platform: red_bmp2m,     quantity: 11, role: maneuver, echelon: company, parent: R_HQ, start: {named: AA_RED_SE1, spread_m: 1500}}
+    - {id: R_SE1_TK,   name: "SE1 T-90 with ATGM",                 platform: red_t90m,      quantity: 1,  role: armor,    echelon: team,    parent: R_HQ, start: {named: AA_RED_SE1}}
+    - {id: R_SE1_PLOW, name: "SE1 T-90 with plow",                 platform: red_t90m_plow, quantity: 1,  role: armor,    echelon: team,    parent: R_HQ, start: {named: AA_RED_SE1}}
+    - {id: R_SE1_ENG,  name: "SE1 UR-77 breaching vehicles",       platform: red_ur77,      quantity: 2,  role: engineer, echelon: team,    parent: R_HQ, start: {named: AA_RED_SE1}}
+    - {id: R_SE1_UAV,  name: "SE1 Zala 421-08M UAVs",              platform: red_zala_421,  quantity: 4,  role: uas,      echelon: team,    parent: R_HQ, start: {named: AA_RED_SE1}}
+    - {id: R_SE1_FO,   name: "SE1 PRP-4A artillery recon vehicle", platform: red_prp4a,     quantity: 1,  role: recon,    echelon: team,    parent: R_HQ, start: {named: AA_RED_SE1}}
+    - {id: R_SE1_SPT,  name: "SE1 support vehicles with DShK",     platform: red_dshk_support, quantity: 6, role: logistics, echelon: platoon, parent: R_HQ, start: {named: AA_RED_SE1}}
+    # ---- Supporting effort 2 / reserve (p.13): follow and assume
+    - {id: R_SE2_IFV,  name: "SE2 mechanized company (11 BMP-2M)", platform: red_bmp2m,     quantity: 11, role: maneuver, echelon: company, parent: R_HQ, start: {named: AA_RED_SE2, spread_m: 1500}}
+    - {id: R_SE2_TK,   name: "SE2 T-90M and T-90A with ATGM",      platform: red_t90m,      quantity: 5,  role: armor,    echelon: platoon, parent: R_HQ, start: {named: AA_RED_SE2}}
+    - {id: R_SE2_PLOW, name: "SE2 T-90 with plow",                 platform: red_t90m_plow, quantity: 2,  role: armor,    echelon: team,    parent: R_HQ, start: {named: AA_RED_SE2}}
+    - {id: R_SE2_UAV,  name: "SE2 Zala 421-08M UAVs",              platform: red_zala_421,  quantity: 4,  role: uas,      echelon: team,    parent: R_HQ, start: {named: AA_RED_SE2}}
+    - {id: R_SE2_FO,   name: "SE2 PRP-4A artillery recon vehicle", platform: red_prp4a,     quantity: 1,  role: recon,    echelon: team,    parent: R_HQ, start: {named: AA_RED_SE2}}
+    - {id: R_SE2_FDC,  name: "SE2 MT-LB 1V13 battery FDC vehicle", platform: red_mtlb_1v13, quantity: 1,  role: recon,    echelon: team,    parent: R_HQ, start: {named: AA_RED_SE2}}
+    - {id: R_SE2_ART,  name: "SE2 D-30 122 mm towed howitzers",    platform: red_d30,       quantity: 2,  role: fires,    echelon: battery, parent: R_HQ, start: {named: AA_RED_SE2}}
+    - {id: R_SE2_SPT,  name: "SE2 support vehicles with DShK",     platform: red_dshk_support, quantity: 5, role: logistics, echelon: platoon, parent: R_HQ, start: {named: AA_RED_SE2}}
+    # ---- Supporting effort 3 / signal (p.14): relay points throughout the battlespace
+    - {id: R_SIG_1, name: "Signal section 1 (BMP-1KSh)", platform: red_bmp1ksh, quantity: 1, role: logistics, echelon: squad, parent: R_HQ, start: {named: AA_RED_SIG1}}
+    - {id: R_SIG_2, name: "Signal section 2 (BMP-1KSh)", platform: red_bmp1ksh, quantity: 1, role: logistics, echelon: squad, parent: R_HQ, start: {named: AA_RED_SIG2}}
+    - {id: R_SIG_3, name: "Signal section 3 (BMP-1KSh)", platform: red_bmp1ksh, quantity: 1, role: logistics, echelon: squad, parent: R_HQ, start: {named: AA_RED_SIG3}}
+    - {id: R_SIG_SPT, name: "Signal sections' DShK vehicles", platform: red_dshk_support, quantity: 3, role: logistics, echelon: squad, parent: R_HQ, start: {named: AA_RED_SIG3}}
+    # ---- Supporting effort 4 / recon (p.15): recon all avenues; 4 sections of 1 BRDM + 3 FPV + 4 PAX
+    - {id: R_RCN_1, name: "Recon section 1 (BRDM-2M-98)", platform: red_brdm2m98, quantity: 1, role: recon, echelon: squad, parent: R_HQ, start: {named: AA_RED_RCN1}}
+    - {id: R_RCN_2, name: "Recon section 2 (BRDM-2M-98)", platform: red_brdm2m98, quantity: 1, role: recon, echelon: squad, parent: R_HQ, start: {named: AA_RED_RCN2}}
+    - {id: R_RCN_3, name: "Recon section 3 (BRDM-2M-98)", platform: red_brdm2m98, quantity: 1, role: recon, echelon: squad, parent: R_HQ, start: {named: AA_RED_RCN3}}
+    - {id: R_RCN_4, name: "Recon section 4 (BRDM-2M-98)", platform: red_brdm2m98, quantity: 1, role: recon, echelon: squad, parent: R_HQ, start: {named: AA_RED_RCN4}}
+    - {id: R_FPV_1, name: "Recon section 1 FPV quadcopters", platform: red_fpv_quad, quantity: 3, role: strike_uas, echelon: team, parent: R_RCN_1, start: {named: AA_RED_RCN1}}
+    - {id: R_FPV_2, name: "Recon section 2 FPV quadcopters", platform: red_fpv_quad, quantity: 3, role: strike_uas, echelon: team, parent: R_RCN_2, start: {named: AA_RED_RCN2}}
+    - {id: R_FPV_3, name: "Recon section 3 FPV quadcopters", platform: red_fpv_quad, quantity: 3, role: strike_uas, echelon: team, parent: R_RCN_3, start: {named: AA_RED_RCN3}}
+    - {id: R_FPV_4, name: "Recon section 4 FPV quadcopters", platform: red_fpv_quad, quantity: 3, role: strike_uas, echelon: team, parent: R_RCN_4, start: {named: AA_RED_RCN4}}
+    # ---- Supporting effort 5 / HQ (p.16): command and control
+    - {id: R_HQ,     name: "1133 Bn HQ (BMP-1KSh)",     platform: red_bmp1ksh,      quantity: 1, role: hq, echelon: battalion, start: {named: AA_RED_HQ}}
+    - {id: R_HQ_SEC, name: "HQ BMP-2M section",         platform: red_bmp2m,        quantity: 2, role: hq, echelon: squad, parent: R_HQ, start: {named: AA_RED_HQ}}
+    - {id: R_HQ_SPT, name: "HQ DShK vehicles",          platform: red_dshk_support, quantity: 3, role: logistics, echelon: squad, parent: R_HQ, start: {named: AA_RED_HQ}}
+    # ---- Enablers (pp.17-22); p.5: requested from higher, may not be approved, short windows
+    - {id: R_E1_KA52,  name: "Enabler 1: 11 RW Attack Avn Bn (15 Ka-52), QRF", platform: red_ka52,   quantity: 15,  role: aviation,   echelon: battalion, start: {named: AA_RED_AVN}, enabler: true}
+    - {id: R_E2_SU57,  name: "Enabler 2: 18 FW Attack Avn Bn (5 Su-57)",       platform: red_su57,   quantity: 5,   role: fires,      echelon: group, start: {named: AA_RED_AIR}, enabler: true}
+    - {id: R_E2_SU34,  name: "Enabler 2: 18 FW Attack Avn Bn (10 Su-34, FAB-500 UMPK)", platform: red_su34_fab, quantity: 10, role: fires, echelon: group, start: {named: AA_RED_AIR}, enabler: true}
+    - {id: R_E3_UUV,   name: "Enabler 3: UUV company (2 Haishen 6000 AUV)",    platform: red_haishen6000, quantity: 2, role: maritime, echelon: group, start: {named: AA_RED_SEA}, enabler: true}
+    - {id: R_E4_ASV,   name: "Enabler 4: autonomous assault vessel company (2 Murena-300S)", platform: red_murena300s, quantity: 2, role: maritime, echelon: group, start: {named: AA_RED_SEA}, enabler: true}
+    - {id: R_E5_2S43,  name: "Enabler 5: SP artillery (2 2S43 Malva)",         platform: red_2s43,   quantity: 2,   role: fires,      echelon: battery, start: {named: AA_RED_FIRES}, enabler: true}
+    - {id: R_E5_2S44,  name: "Enabler 5: SP artillery (2 2S44 Giatsint-K)",    platform: red_2s44,   quantity: 2,   role: fires,      echelon: battery, start: {named: AA_RED_FIRES}, enabler: true}
+    - {id: R_E6_GERAN, name: "Enabler 6: UAV Bn (100 Geran-2), nightly swarms", platform: red_geran2, quantity: 100, role: strike_uas, echelon: battalion, start: {named: AA_RED_REAR}, enabler: true}
+    - {id: R_CYBER,    name: "Torrike cyber sector (port attacks)",            platform: red_cyber_team, quantity: 1, role: cyber,   echelon: detachment, start: {named: AA_RED_REAR}, enabler: true}
+  provenance:
+    units: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.9 task organization and enablers; pp.11-22 composition of each effort; pp.23-27 threat capabilities matrix"}
+    units.R_CYBER: {assumption: true, source: SRC_FF_SCENARIO_PACKAGE, rationale: "p.5: Torrike's ~5,000-person cyber sector attacks Arnland's ports; not on the p.9 chart, so represented by the generic notional cyber team"}
+    units.R_SE2_FDC: {assumption: true, rationale: "MT-LB 1V13 given the recon role (observes for fires) because the doctrine has no fire-direction role"}
+    units.roles: {assumption: true, rationale: "Doctrine role per unit chosen to match the package task (signal relays and DShK support vehicles hold in place as 'logistics'; HQ BMP-2M section escorts the HQ)"}
+    units.starts: {assumption: true, rationale: "Start points digitised from the p.10-22 maps (~1 km); enablers that are based off-map enter at the north edge"}
+    enabler_approval: {assumption: true, rationale: "p.5 says enablers may not be approved and are available only briefly; the standard case assumes all are approved (conservative for Blue); approval and timing are COA excursions"}
+    no_red_ew: {assumption: true, source: SRC_FF_SCENARIO_PACKAGE, rationale: "The package lists no Red jamming/EW system (pp.9, 23-27); Red EW is therefore absent in the official OOB. Blue resilience to jamming is still tested by the ew_contested model variant (Eval Framework p.4 Resilience)"}

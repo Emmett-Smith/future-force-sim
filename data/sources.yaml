@@ -34,6 +34,46 @@ sources:
       Survivability 15%, Resource Efficiency 10%, Speed & Responsiveness 10%, Resilience 10%,
       Force Efficiency & Scalability 5%.
 
+  - id: SRC_FF_SCENARIO_PACKAGE
+    title: "Future Force: The Autonomous Warfare Challenge - Scenario Package (Scenario, Maps, Threat Capabilities Matrix)"
+    author: null
+    publisher: Vanderbilt Institute of National Security
+    year: 2026
+    url: scenario/official/Future_Force_Challenge_Scenario_Package.pdf
+    kind: other
+    verified: true
+    accessed: '2026-12-20'
+    notes: >-
+      Official competition scenario package (27 pp.), downloaded from
+      vanderbilt.edu/national-security/research-challenge; local copy in scenario/official/ with a
+      pdftotext transcript and 150-dpi renders of the map pages (scenario/official/maps/p-NN.png).
+      Read in session 2026-12-20. pp. 3-7 scenario (situation, ROE p. 5-6, mission p. 6, intent,
+      key tasks and end state p. 7); p. 8 regional and micro maps (Camp Oland = K2 co-located with
+      the Port, Oland Airport = K1, ~5 mi from the camp per p. 6); p. 9 1133 Mech IFV Bn task
+      organization and enablers; p. 10 enemy SITTEMP with FLET; pp. 11-22 task/purpose/composition
+      of the main effort, supporting efforts 1-5 and enablers 1-6; pp. 23-27 threat capabilities
+      matrix (speeds, ranges, sensors, autonomy level per system). The matrix states its own
+      sources: U.S. Army ODIN Worldwide Equipment Guide (Russian Federation) and Ukraine War
+      Analytics (Apr 2026). Treated by the competition as "established planning assumptions"
+      (p. 3), so values from it are cited to this package, not re-verified against the WEG.
+
+  - id: SRC_FF_EVAL_FRAMEWORK
+    title: "Future Force: The Autonomous Warfare Challenge - Submission & Evaluation Framework"
+    author: null
+    publisher: Vanderbilt Institute of National Security
+    year: 2026
+    url: scenario/official/Future_Force_Evaluation_Framework.pdf
+    kind: other
+    verified: true
+    accessed: '2026-12-20'
+    notes: >-
+      Official evaluation framework (5 pp.), local copy in scenario/official/. Read in session
+      2026-12-20. p. 3 Cycle 1 rubric (15/25/25/20/15 points) and Cycle 2 description (3 runs,
+      averaged); pp. 3-4 the four Mission Accomplishment conditions (retain key terrain, defeat
+      the Red offensive, preserve sufficient Blue combat power, preserve mission-critical
+      infrastructure) and the six Cycle 2 criteria with working measures (50/15/10/10/10/5);
+      p. 4 translation into the simulation environment; p. 5 Cycle 3 panel criteria.
+
   # ------------------------------------------------------------------------------------------
   # Method: combat modelling, wargaming, force ratios
   # ------------------------------------------------------------------------------------------

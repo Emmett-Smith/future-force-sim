@@ -12,7 +12,8 @@ Genome (fixed-length so NSGA-II crossover/mutation works across seed designs)
                 and committed maneuver elements, total unchanged)
     add<j>      lots of add-on package j from a platform menu built from the Blue catalog
                 (ISR, strike, fires, AD/C-UAS, EW, maneuver, engineer, maritime), each lot ~2% of
-                the budget cap; add<j>_sector chooses NORTH | CENTRAL | SOUTH placement
+                the budget cap; only platforms that are fielded / near_term in data/fielding.yaml
+                (five-year fieldability rule) are ever on the menu; add<j>_sector chooses NORTH | CENTRAL | SOUTH placement
 Repair
     While the design exceeds the budget cap (or personnel cap) the element with the largest cost
     (personnel) contribution loses 10% of its platforms (at least 1).
@@ -39,6 +40,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import logging
 import math
 import sys
 import time
@@ -51,7 +53,9 @@ import yaml
 
 from sim.analytics import montecarlo as mc
 from sim.analytics import results_db
-from sim.core.contracts import AutonomyLevel, Category, Fidelity, MissionKind, RunSpec
+from sim.core.contracts import AutonomyLevel, Category, Fidelity, LostLinkBehavior, MissionKind, RunSpec
+
+log = logging.getLogger(__name__)
 
 MULTS = [0.0, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
 AUTONOMY = {"hitl": AutonomyLevel.HUMAN_IN_THE_LOOP, "hotl": AutonomyLevel.HUMAN_ON_THE_LOOP,
@@ -103,11 +107,29 @@ def design_cost_personnel(design: Any, catalog: dict[str, Any]) -> tuple[float, 
     return cost, pers
 
 
-def build_menu(catalog: dict[str, Any], budget_cap: float, max_items: int = 12) -> list[dict[str, Any]]:
-    """Add-on packages: up to 2 Blue platforms per useful category (uncrewed first, then cheapest)."""
+def menu_fieldable(platform_id: str, fielding: dict[str, dict[str, Any]]) -> bool:
+    """Five-year fieldability gate for add-on packages (data/fielding.yaml): a platform may be
+    proposed only if its status is ``fielded`` or ``near_term``. If the register exists, a platform
+    missing from it is NOT proposed (fieldability unproven); with no register, nothing is filtered."""
+    if not fielding:
+        return True
+    rec = fielding.get(platform_id)
+    return rec is not None and rec.get("status") in ("fielded", "near_term")
+
+
+def build_menu(catalog: dict[str, Any], budget_cap: float, max_items: int = 12,
+               fielding: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Add-on packages: up to 2 Blue platforms per useful category (uncrewed first, then cheapest).
+    Never proposes a platform that fails the five-year fieldability rule (``menu_fieldable``)."""
+    from sim.core.design_tools import load_fielding
+
+    if fielding is None:
+        fielding = load_fielding()
     by_cat: dict[Category, list[Any]] = {}
     for p in catalog.values():
         if getattr(p, "side", "any") == "red" or not p.id.startswith("blue_") or p.category not in MENU_CATS:
+            continue
+        if not menu_fieldable(p.id, fielding):
             continue
         if p.unit_cost_usd <= 0:
             continue
@@ -145,6 +167,10 @@ def apply_genome(base: Any, params: dict[str, Any], *, menu: list[dict[str, Any]
             lvl = AUTONOMY[a]
             if lvl in p.autonomy_levels and lvl.ordinal <= lethal_max:
                 e.autonomy = lvl
+                # lost-link autonomous engagement is only legal at the AUTONOMOUS level
+                # (validate_design); below it the element holds weapons-tight on link loss
+                if e.lost_link is LostLinkBehavior.AUTONOMOUS_ENGAGE and lvl is not AutonomyLevel.AUTONOMOUS:
+                    e.lost_link = LostLinkBehavior.HOLD
     # position template
     tmpl = params.get("template", "as_designed")
     mapping = FORWARD if tmpl == "forward" else DEPTH if tmpl == "depth" else {}
@@ -267,11 +293,24 @@ def run_optimizer(req: Any, *, on_progress: Any = None, cancel_event: Any = None
     if base_designs is None:
         ids = list(req.seed_designs) or list_designs()
         base_designs = {k: v for k, v in mc.load_designs(ids).items() if v is not None}
+    from sim.core.design_tools import load_fielding
+
+    fielding = load_fielding()
+    def _platforms(d: Any) -> set[str]:
+        return {e.platform for e in d.elements} | {n.platform for n in d.c2_nodes if n.platform}
+
+    unfieldable = {b: sorted(pid for pid in _platforms(d) if fielding.get(pid, {}).get("status") == "beyond_5yr")
+                   for b, d in base_designs.items()}
+    unfieldable = {b: v for b, v in unfieldable.items() if v}
+    if unfieldable:  # never propose (descendants of) designs with beyond_5yr platforms
+        log.warning("optimizer: skipping seed designs with beyond_5yr platforms: %s", unfieldable)
+        base_designs = {b: d for b, d in base_designs.items() if b not in unfieldable}
     if not base_designs:
-        raise ValueError("optimizer needs at least one seed design (data/designs/*.yaml or seed_designs)")
+        raise ValueError("optimizer needs at least one seed design (data/designs/*.yaml or seed_designs)"
+                         " that passes the five-year fieldability rule")
     bases = sorted(base_designs)
     n_slots = max(len(base_designs[b].elements) for b in bases)
-    menu = build_menu(catalog, cap)
+    menu = build_menu(catalog, cap, fielding=fielding)
     variants = mc.resolve_variants(req.variants)
     coas = mc.resolve_coas(req.coas, scenario)
     cells = eval_cells(variants, coas, int(req.runs_per_eval), int(req.seed))

@@ -1,0 +1,988 @@
+# RED platform catalog, OFFICIAL threat set (owner: red-ai). One platform per system in the
+# Vanderbilt Future Force Scenario Package threat capabilities matrix (pp. 23-27) and task
+# organisation (p. 9), for scenario/red_oob_official.yaml (written by the Orchestrator).
+#
+# PROVENANCE: block-level provenance.default is NOTIONAL (with rationale) for every platform.
+# Every value the matrix actually STATES is overridden per field with
+# `source: SRC_FF_SCENARIO_PACKAGE` + page note. Values the team DERIVED from stated figures
+# (e.g. Pk = stated P(hit) x notional P(kill|hit); endurance = stated range / stated speed) carry
+# `assumption: true` + source + rationale (list them in ASSUMPTIONS.md). Everything else (Pk per
+# target class, Pd, signature, cost, MTBF, combat_value, unstated ammo/rates) is notional.
+# Where the matrix and the generic notional class (data/platforms/red.yaml) differ, the matrix wins.
+#
+# Conventions: identical to data/platforms/red.yaml (read its header). In short:
+#  * speed_road_kph / speed_xc_kph = road / cross-country speed (air & sea: cruise, both equal).
+#    The matrix gives MAX speeds; we use max road / max off-road where stated. Where only an
+#    "Avg" speed is given, it is used as the cross-country speed (assumption).
+#  * weapons.range_m = the matrix's EFFECTIVE firing range where it gives one (aimed fire), else
+#    its max/operational range. Machine-gun cyclic rates (rds/min) are NOT shots_per_hour (which
+#    counts aimed engagements per hour) and are recorded in descriptions only.
+#  * weapons.pk = single-shot kill probability per target class (INDIRECT: kill probability for a
+#    platform inside lethal_radius_m of the aim point). ammo = per platform (0 = unlimited).
+#  * combat_value SCALE (shared): IFV = 1.0, MBT = 1.6, recon veh ~0.5, support veh 0.1-0.3,
+#    aircraft/UAS/vessels = 0.
+#
+# REPRESENTATION DECISIONS (engine = sim/red/behavior.py role tasking + domain systems):
+#  * Su-34 + FAB-500/UMPK and Su-57 + Kh-38: modelled as STAND-OFF FIRES NODES in sanctuary:
+#    domain land, mobility static, target_class none (not detectable / not targetable, matching
+#    "aircraft remain in protected airspace" and "AD cannot reliably intercept FABs", p.25), with
+#    an INDIRECT weapon whose range is the stated release / missile range. Reason: an AIR-domain
+#    static platform gets air-availability 0 in sim/domains/air/sortie.py (no effect), and an
+#    orbiting aircraft is always "moving" so land.fires (fire-from-the-halt) would never fire it.
+#    OOB role "fires" -> behavior key "artillery" (range >= 10 km): STRIKE from the prep-fires
+#    window on Red tracks; a static node never displaces. Its OOB position must be within 70 km
+#    of the Blue area. Air-to-air weapons (R-77, R-37, cannons) are deliberately not represented.
+#  * Geran-2: air-domain loitering-munition STOCK exactly like red_lm (OOB role strike_uas; count =
+#    stockpile 100), AUTONOMOUS only, no datalink needed. Swarm size 20-30 = Red launch rate (COA).
+#  * FPV quadcopters: loitering-munition stock (role strike_uas); stocks do not move, so the
+#    launch site must be placed within 5 km of where Red wants effects (see report TODO).
+#  * Haishen 6000 AUV: unarmed subsurface ISR (sonar), OOB role maritime (sails the littoral
+#    route toward the port and reports tracks). Murena-300S: explosive USV like red_usv (role
+#    maritime; anti-ship only).
+#  * T-90 with mine plow: category ENGINEER (so sim/domains/land/obstacles.py counts it as a Red
+#    breaching asset) but OOB role armor/maneuver so it moves and fights with the tank company.
+#  * BMP-1KSh: category c2, mesh_relay true; OOB role hq for both HQ and the 3 signal sections.
+#  * ERA on T-90 is captured by the heavy_armor column of BLUE Pk tables (no per-platform armour
+#    model at this abstraction level).
+catalog:
+  owner: red-ai
+  side: red
+  notional: false
+  primary_source: SRC_FF_SCENARIO_PACKAGE
+  combat_value_scale: "IFV=1.0, MBT=1.6, recon veh~0.5, dismounted team~0.4-0.6, support veh 0.1-0.3, air/sea/cyber=0"
+  notes: >
+    Official Red threat systems from the Future Force Scenario Package threat capabilities matrix
+    (pp. 23-27) and task organisation (p. 9). Stated values cited per field; Pk/Pd/signature/cost/
+    MTBF/combat_value notional. Recommended OOB roles are given in each description.
+
+platforms:
+  # =================================================================== 1133 MECH IFV BN: maneuver
+  - id: red_bmp2m
+    name: "BMP-2M tracked IFV"
+    side: red
+    description: >-
+      Recommended OOB role: maneuver (1/2/3 CO, 11 each; HQ 2). Tracked IFV: 2A42 30 mm autocannon
+      (550-800 rds/min cyclic, max 4,000 m), PKT MG (650 rds/min), ATGM 300-4,000 m with stated
+      90% probability of hit, thermal panoramic gunner sight; swims at 7 km/h. Squad weapons of
+      the 7 passengers are folded into the vehicle's weapon list (as in red_ifv).
+    domain: land
+    category: maneuver
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 3
+    dismounts: 7
+    speed_road_kph: 65
+    speed_xc_kph: 45
+    signature: 1.0
+    combat_value: 1.0
+    unit_cost_usd: 2000000
+    sensors:
+      - {kind: eo_ir, range_m: 3000, pd: 0.6, scan_interval_s: 30, detects: [land]}
+      - {kind: visual, range_m: 2000, pd: 0.5, scan_interval_s: 30, detects: [land, air]}
+    weapons:
+      - id: bmp2m_2a42
+        kind: direct_fire
+        range_m: 2000
+        shots_per_hour: 30
+        ammo: 300
+        pk: {personnel: 0.25, soft_vehicle: 0.4, light_armor: 0.15, heavy_armor: 0.02, structure: 0.1, air_rotary: 0.08, air_small: 0.03}
+        cost_per_shot_usd: 300
+      - id: bmp2m_atgm
+        kind: atgm
+        range_m: 4000
+        min_range_m: 300
+        shots_per_hour: 4
+        ammo: 4
+        pk: {heavy_armor: 0.45, light_armor: 0.68, soft_vehicle: 0.72, structure: 0.45, air_rotary: 0.1}
+        cost_per_shot_usd: 20000
+      - id: bmp2m_pkt
+        kind: direct_fire
+        range_m: 1000
+        shots_per_hour: 30
+        pk: {personnel: 0.15, soft_vehicle: 0.1}
+        cost_per_shot_usd: 50
+      - id: bmp2m_squad_weapons
+        kind: direct_fire
+        range_m: 600
+        shots_per_hour: 20
+        pk: {personnel: 0.15, soft_vehicle: 0.2, light_armor: 0.1, heavy_armor: 0.04, structure: 0.05}
+        cost_per_shot_usd: 100
+    comms_range_m: 12000
+    reliability_mtbf_h: 100
+    tags: [mechanized, carries_dismounts]
+    provenance:
+      default: {notional: true, rationale: "Unstated values copied from the generic red_ifv class (IFV scale anchor combat_value 1.0); no verified source for Pk/Pd/cost/MTBF"}
+      fields:
+        crew: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 BMP-2M: crew of 3 with 7 passengers"}
+        dismounts: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 BMP-2M: crew of 3 with 7 passengers"}
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 BMP-2M max (road) 65 km/h"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 BMP-2M max (off-road) 45 km/h"}
+        weapons.bmp2m_2a42.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 2A42 effective firing range 2,000 m (max 4,000 m)"}
+        weapons.bmp2m_atgm.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 ATGM range 300-4,000 m"}
+        weapons.bmp2m_atgm.min_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 ATGM range 300-4,000 m"}
+        weapons.bmp2m_atgm.pk: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Pk = stated P(hit) 0.9 (p.23) x notional P(kill|hit): heavy 0.5 (ERA), light 0.75, soft 0.8, structure 0.5; air_rotary 0.1 notional", note: "p.23 'Probability of hit: 90%' is not a Pk"}
+        weapons.bmp2m_pkt.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 PKT effective firing range 1,000 m (max 3,800 m)"}
+
+  - id: red_bmp1ksh
+    name: "BMP-1KSh command and staff IFV"
+    side: red
+    description: >-
+      Recommended OOB role: hq (HQ 1x; SIG PLT 3x as signal relay sections). Tracked command/staff
+      vehicle "primarily used for command and control"; PKT MG; the matrix also lists an ATGM
+      (300-4,000 m, 90% P(hit)) which is kept because the matrix wins. TKN-3B day/night sight and
+      TVNE-1PA active-IR metascope. Long-range radios modelled as comms range + mesh relay.
+    domain: land
+    category: c2
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 3
+    dismounts: 7
+    speed_road_kph: 65
+    speed_xc_kph: 45
+    signature: 1.3
+    combat_value: 0.2
+    unit_cost_usd: 1500000
+    sensors:
+      - {kind: eo_ir, range_m: 1500, pd: 0.5, scan_interval_s: 60, detects: [land]}
+    weapons:
+      - id: bmp1ksh_pkt
+        kind: direct_fire
+        range_m: 1000
+        shots_per_hour: 30
+        pk: {personnel: 0.15, soft_vehicle: 0.1}
+        cost_per_shot_usd: 50
+      - id: bmp1ksh_atgm
+        kind: atgm
+        range_m: 4000
+        min_range_m: 300
+        shots_per_hour: 2
+        ammo: 2
+        pk: {heavy_armor: 0.45, light_armor: 0.68, soft_vehicle: 0.72, structure: 0.45}
+        cost_per_shot_usd: 20000
+    comms_range_m: 30000
+    mesh_relay: true
+    reliability_mtbf_h: 150
+    tags: [hq, relay, emitter, command_vehicle]
+    provenance:
+      default: {notional: true, rationale: "Unstated values follow the generic red_hq_vehicle class (C2 vehicle combat_value 0.2, long-range radio, strong emitter); no verified source"}
+      fields:
+        crew: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 BMP-1KSh: crew of 3 with 7 passengers"}
+        dismounts: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 BMP-1KSh: crew of 3 with 7 passengers (staff)"}
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 BMP-1KSh max 65 km/h"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Matrix gives only Max 65 / Avg 45 km/h; the average speed is used as cross-country speed", note: "p.23 Avg 45 km/h"}
+        weapons.bmp1ksh_pkt.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 PKT effective firing range 1,000 m"}
+        weapons.bmp1ksh_atgm.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 ATGM range 300-4,000 m"}
+        weapons.bmp1ksh_atgm.min_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 ATGM range 300-4,000 m"}
+        weapons.bmp1ksh_atgm.pk: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Pk = stated P(hit) 0.9 (p.23) x notional P(kill|hit): heavy 0.5, light 0.75, soft 0.8, structure 0.5", note: "p.23 'Probability of hit: 90%'"}
+
+  - id: red_t90m
+    name: "T-90M / T-90A main battle tank"
+    side: red
+    description: >-
+      Recommended OOB role: armor (TANK CO 1x T-90M + 2x T-90M with ATGM; SPT PLT 4x T-90A with
+      ATGMs). 2A46M smoothbore gun (3,000 or 4,000 m depending on munition) incl. gun-launched
+      ATGM (300-4,000 m, 90% P(hit)), PKT coax, thermal sight, crew 3, 43 rounds before resupply,
+      shoots on the move with high first-round hit probability, explosive reactive armour.
+    domain: land
+    category: maneuver
+    target_class: heavy_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 3
+    speed_road_kph: 60
+    speed_xc_kph: 50
+    signature: 1.2
+    combat_value: 1.6
+    unit_cost_usd: 4500000
+    sensors:
+      - {kind: eo_ir, range_m: 4000, pd: 0.65, scan_interval_s: 30, detects: [land]}
+    weapons:
+      - id: t90_main_gun
+        kind: direct_fire
+        range_m: 3000
+        shots_per_hour: 20
+        ammo: 39
+        pk: {heavy_armor: 0.4, light_armor: 0.6, soft_vehicle: 0.6, personnel: 0.15, structure: 0.4, air_rotary: 0.05}
+        cost_per_shot_usd: 5000
+      - id: t90_gun_atgm
+        kind: atgm
+        range_m: 4000
+        min_range_m: 300
+        shots_per_hour: 2
+        ammo: 4
+        pk: {heavy_armor: 0.45, light_armor: 0.68, structure: 0.45, air_rotary: 0.15}
+        cost_per_shot_usd: 40000
+      - id: t90_pkt
+        kind: direct_fire
+        range_m: 1000
+        shots_per_hour: 30
+        pk: {personnel: 0.2, soft_vehicle: 0.1}
+        cost_per_shot_usd: 50
+    comms_range_m: 12000
+    reliability_mtbf_h: 90
+    tags: [armor, era]
+    provenance:
+      default: {notional: true, rationale: "Unstated values follow the generic red_mbt class (MBT scale anchor combat_value 1.6); main-gun Pk raised 0.05 vs red_mbt for the stated high first-round hit probability on the move; no verified source"}
+      fields:
+        crew: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 T-90M: crew of 3"}
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 T-90M max (road) 60 km/h"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Matrix gives only Max (road) 60 / Avg 50 km/h; the average speed is used as cross-country speed", note: "p.23 Avg 50 km/h"}
+        weapons.t90_main_gun.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 2A46M max firing range 3,000 or 4,000 m (pending munition); lower value used for kinetic rounds"}
+        weapons.t90_main_gun.ammo: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Stated 43 rounds per tank split notionally into 39 gun rounds + 4 gun-launched ATGM", note: "p.23 'Each T-90 can carry 43 rounds before being resupplied'"}
+        weapons.t90_gun_atgm.ammo: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Stated 43 rounds per tank split notionally into 39 gun rounds + 4 gun-launched ATGM", note: "p.23 43 rounds"}
+        weapons.t90_gun_atgm.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 ATGM range 300-4,000 m"}
+        weapons.t90_gun_atgm.min_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 ATGM range 300-4,000 m"}
+        weapons.t90_gun_atgm.pk: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Pk = stated P(hit) 0.9 (p.23) x notional P(kill|hit): heavy 0.5, light 0.75, structure 0.5; air_rotary 0.15 notional", note: "p.23 'Probability of hit: 90%'"}
+        weapons.t90_pkt.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 PKT effective firing range 1,000 m"}
+
+  - id: red_t90m_plow
+    name: "T-90 MBT with mine plow"
+    side: red
+    description: >-
+      Recommended OOB role: armor (TANK CO 2x T-90M with plow; SPT PLT 2x T-90 with plow). Same
+      tank as red_t90m with a front-mounted plow for route and mine clearing and trench digging.
+      Category ENGINEER so the obstacle model counts it as a breaching asset; it still moves and
+      fights with its company through its OOB role.
+    domain: land
+    category: engineer
+    target_class: heavy_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 3
+    speed_road_kph: 60
+    speed_xc_kph: 45
+    signature: 1.3
+    combat_value: 1.5
+    unit_cost_usd: 4700000
+    sensors:
+      - {kind: eo_ir, range_m: 4000, pd: 0.65, scan_interval_s: 30, detects: [land]}
+    weapons:
+      - id: t90p_main_gun
+        kind: direct_fire
+        range_m: 3000
+        shots_per_hour: 20
+        ammo: 39
+        pk: {heavy_armor: 0.4, light_armor: 0.6, soft_vehicle: 0.6, personnel: 0.15, structure: 0.4, air_rotary: 0.05}
+        cost_per_shot_usd: 5000
+      - id: t90p_gun_atgm
+        kind: atgm
+        range_m: 4000
+        min_range_m: 300
+        shots_per_hour: 2
+        ammo: 4
+        pk: {heavy_armor: 0.45, light_armor: 0.68, structure: 0.45, air_rotary: 0.15}
+        cost_per_shot_usd: 40000
+      - id: t90p_pkt
+        kind: direct_fire
+        range_m: 1000
+        shots_per_hour: 30
+        pk: {personnel: 0.2, soft_vehicle: 0.1}
+        cost_per_shot_usd: 50
+    comms_range_m: 12000
+    reliability_mtbf_h: 80
+    tags: [armor, era, breach, mine_plow, engineer]
+    provenance:
+      default: {notional: true, rationale: "As red_t90m; plow modelled as slightly lower XC speed, higher signature, combat_value 1.5 (plow restricts gun use) - all notional"}
+      fields:
+        crew: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 T-90M: crew of 3"}
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 T-90M max (road) 60 km/h"}
+        weapons.t90p_main_gun.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 2A46M max firing range 3,000 or 4,000 m (pending munition)"}
+        weapons.t90p_main_gun.ammo: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Stated 43 rounds split notionally 39 gun + 4 ATGM", note: "p.23 43 rounds"}
+        weapons.t90p_gun_atgm.ammo: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Stated 43 rounds split notionally 39 gun + 4 ATGM", note: "p.23 43 rounds"}
+        weapons.t90p_gun_atgm.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 ATGM range 300-4,000 m"}
+        weapons.t90p_gun_atgm.min_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 ATGM range 300-4,000 m"}
+        weapons.t90p_gun_atgm.pk: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Pk = stated P(hit) 0.9 (p.23) x notional P(kill|hit): heavy 0.5, light 0.75, structure 0.5", note: "p.23 'Probability of hit: 90%'"}
+        weapons.t90p_pkt.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 PKT effective firing range 1,000 m"}
+
+  # =================================================================== support / C2 / recon
+  - id: red_dshk_support
+    name: "Logistics/support vehicle with DShK 12.7 mm HMG"
+    side: red
+    description: >-
+      Recommended OOB role: logistics (HQ 3, each CO 4, SIG PLT 3, TANK CO 5). Generic soft
+      logistics/support vehicle carrying a DShK 12.7 mm HMG "for protection" (p.9 footnote);
+      DShK 600 rds/min, effective 2,000 m, max 2,500 m, usable from ground or vehicle (p.23).
+    domain: land
+    category: logistics
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 2
+    speed_road_kph: 70
+    speed_xc_kph: 25
+    signature: 1.0
+    combat_value: 0.1
+    unit_cost_usd: 200000
+    sensors:
+      - {kind: visual, range_m: 2000, pd: 0.4, scan_interval_s: 60, detects: [land, air]}
+    weapons:
+      - id: dshk_hmg
+        kind: direct_fire
+        range_m: 2000
+        shots_per_hour: 30
+        pk: {personnel: 0.15, soft_vehicle: 0.12, light_armor: 0.02, air_small: 0.05, air_rotary: 0.05}
+        cost_per_shot_usd: 100
+    comms_range_m: 10000
+    reliability_mtbf_h: 200
+    tags: [logistics, hmg_protection]
+    provenance:
+      default: {notional: true, rationale: "Generic military truck (as red_logistics_truck) with a pintle HMG; matrix gives N/A for travel values; Pk notional"}
+      fields:
+        weapons.dshk_hmg.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 DShK effective firing range 2,000 m (max 2,500 m)"}
+
+  - id: red_mtlb_1v13
+    name: "MT-LB 1V13 artillery command and reconnaissance vehicle (battery FDC)"
+    side: red
+    description: >-
+      Recommended OOB role: hq (FA BTY 1x). Tracked battery fire direction centre feeding target
+      data from the other vehicles to the guns; DShK HMG, rangefinder, roof periscopic aiming
+      circle; swims 6 km/h; travel range 500 km.
+    domain: land
+    category: c2
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 4
+    speed_road_kph: 62
+    speed_xc_kph: 26
+    signature: 1.2
+    combat_value: 0.2
+    unit_cost_usd: 1000000
+    sensors:
+      - {kind: eo_ir, range_m: 5000, pd: 0.55, scan_interval_s: 60, detects: [land]}
+    weapons:
+      - id: mtlb_dshk
+        kind: direct_fire
+        range_m: 2000
+        shots_per_hour: 30
+        pk: {personnel: 0.15, soft_vehicle: 0.12, light_armor: 0.02, air_small: 0.05, air_rotary: 0.05}
+        cost_per_shot_usd: 100
+    comms_range_m: 20000
+    reliability_mtbf_h: 150
+    tags: [c2, fdc, artillery_recon, emitter]
+    provenance:
+      default: {notional: true, rationale: "Fires C2 vehicle on the red_hq_vehicle scale (combat_value 0.2); crew, optics range and Pk notional"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 MT-LB 1V13 max (road) 62 km/h"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 MT-LB 1V13 max (off-road) 26 km/h"}
+        weapons.mtlb_dshk.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 DShK effective firing range 2,000 m"}
+
+  - id: red_prp4a
+    name: "PRP-4A artillery reconnaissance vehicle (battlefield surveillance radar)"
+    side: red
+    description: >-
+      Recommended OOB role: recon (FA BTY 3x). Tracked artillery recon / forward observer vehicle
+      with IL120-1 battlefield surveillance radar: vehicles 12-20 km (down to 2 km if stationary),
+      buildings 25 km, persons 7 km; PKT MG; dismounted OP up to 6 km from the vehicle; swims 7 km/h.
+    domain: land
+    category: recon
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 4
+    speed_road_kph: 65
+    speed_xc_kph: 35
+    signature: 1.1
+    combat_value: 0.4
+    unit_cost_usd: 1500000
+    sensors:
+      - {kind: gmti_radar, range_m: 20000, pd: 0.6, scan_interval_s: 60, detects: [land]}
+      - {kind: eo_ir, range_m: 5000, pd: 0.6, scan_interval_s: 30, detects: [land]}
+    weapons:
+      - id: prp4a_pkt
+        kind: direct_fire
+        range_m: 1000
+        shots_per_hour: 30
+        pk: {personnel: 0.15, soft_vehicle: 0.1}
+        cost_per_shot_usd: 50
+    comms_range_m: 20000
+    reliability_mtbf_h: 120
+    tags: [recon, artillery_recon, spotter, emitter]
+    provenance:
+      default: {notional: true, rationale: "Artillery recon vehicle; crew, XC speed, EO range, Pd, Pk, combat_value 0.4 (below BRDM 0.5: observer role) notional"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 PRP-4A max (road) 65 km/h"}
+        sensors.gmti_radar.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 IL120-1 detection range (vehicle) 12-20 km; upper bound used as nominal max range (person 7 km, stationary down to 2 km handled by signature/pd)"}
+        weapons.prp4a_pkt.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 PKT effective firing range 1,000 m"}
+
+  - id: red_brdm2m98
+    name: "BRDM-2M-98 wheeled reconnaissance vehicle"
+    side: red
+    description: >-
+      Recommended OOB role: recon (RECON PLT 4x, 16 PAX). Amphibious wheeled recon vehicle: NSV
+      12.7 mm HMG (2,000 m day, 1,500 m anti-aircraft), Hot-3-class ATGM 75-4,300 m; crew of 4;
+      2 soldiers can dismount for OP duty; road 100 km/h, swim 10 km/h.
+    domain: land
+    category: recon
+    target_class: light_armor
+    mobility_class: wheeled
+    crewed: true
+    crew: 4
+    dismounts: 4
+    speed_road_kph: 100
+    speed_xc_kph: 40
+    signature: 0.8
+    combat_value: 0.5
+    unit_cost_usd: 800000
+    sensors:
+      - {kind: eo_ir, range_m: 5000, pd: 0.65, scan_interval_s: 30, detects: [land]}
+      - {kind: visual, range_m: 3000, pd: 0.5, scan_interval_s: 30, detects: [land, air]}
+    weapons:
+      - id: brdm_nsv
+        kind: direct_fire
+        range_m: 2000
+        shots_per_hour: 30
+        ammo: 500
+        pk: {personnel: 0.18, soft_vehicle: 0.15, light_armor: 0.04, structure: 0.03}
+        cost_per_shot_usd: 100
+      - id: brdm_nsv_aa
+        kind: ad_gun
+        range_m: 1500
+        shots_per_hour: 20
+        pk: {air_small: 0.08, air_rotary: 0.08, air_medium: 0.05}
+        cost_per_shot_usd: 100
+      - id: brdm_atgm
+        kind: atgm
+        range_m: 4300
+        min_range_m: 75
+        shots_per_hour: 4
+        ammo: 4
+        pk: {heavy_armor: 0.4, light_armor: 0.6, soft_vehicle: 0.6, structure: 0.4, air_rotary: 0.1}
+        cost_per_shot_usd: 30000
+    comms_range_m: 20000
+    reliability_mtbf_h: 120
+    tags: [recon]
+    provenance:
+      default: {notional: true, rationale: "Unstated values follow red_recon_vehicle (combat_value 0.5); ATGM Pk notional (matrix gives no P(hit) for Hot-3)"}
+      fields:
+        crew: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 BRDM-2M-98: crew of 4"}
+        dismounts: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "p.9 RECON PLT lists 4x BRDM-2M-98 and 16 PAX; read as 4 dismounted scouts per vehicle (alternative reading: 16 PAX = the 4 crews, dismounts 0)", note: "p.9 task organisation"}
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 max (road) 100 km/h"}
+        weapons.brdm_nsv.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 NSV range (day) 2,000 m"}
+        weapons.brdm_nsv_aa.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 NSV range (anti-aircraft) 1,500 m"}
+        weapons.brdm_atgm.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 Hot-3 max effective range 4,300 m"}
+        weapons.brdm_atgm.min_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 Hot-3 min range 75 m"}
+
+  - id: red_ur77
+    name: "UR-77 Meteorit mine-clearing line-charge vehicle"
+    side: red
+    description: >-
+      Recommended OOB role: engineer (ENG PLT 4x). Tracked launcher with two mine-clearing line
+      charges, each clearing a lane 6 m wide by up to 90 m long in 3-5 min (p.24). The engine
+      abstracts this as Red breaching (category engineer, sim/domains/land/obstacles.py).
+    domain: land
+    category: engineer
+    target_class: light_armor
+    mobility_class: tracked
+    crewed: true
+    crew: 2
+    speed_road_kph: 60
+    speed_xc_kph: 30
+    signature: 1.1
+    combat_value: 0.2
+    unit_cost_usd: 1500000
+    sensors:
+      - {kind: visual, range_m: 2000, pd: 0.5, scan_interval_s: 60, detects: [land]}
+    comms_range_m: 12000
+    reliability_mtbf_h: 100
+    tags: [engineer, breach, mine_clearing, line_charge]
+    provenance:
+      default: {notional: true, rationale: "Engineer breaching vehicle on the red_engineer scale; crew, signature, cost, MTBF, combat_value notional; no weapon listed in the matrix"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 UR-77 max (road) 60 km/h"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 UR-77 max (cross-country) 30 km/h"}
+
+  # =================================================================== fires
+  - id: red_d30
+    name: "D-30 122 mm towed howitzer (with prime mover)"
+    side: red
+    description: >-
+      Recommended OOB role: fires (SPT PLT 2x). Towed 122 mm howitzer, range 1,000-21,900 m
+      (munition dependent); burst 8 / normal 6 / sustained 4 rounds per minute; displacement
+      3.5 min, emplacement 1.5 min (p.24). Towing speed 60 km/h road, 25 km/h off-road.
+    domain: land
+    category: fires
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 6
+    speed_road_kph: 60
+    speed_xc_kph: 25
+    signature: 1.0
+    combat_value: 0.2
+    unit_cost_usd: 500000
+    weapons:
+      - id: d30_122
+        kind: indirect
+        range_m: 21900
+        min_range_m: 1000
+        shots_per_hour: 60
+        ammo: 40
+        lethal_radius_m: 40
+        pk: {personnel: 0.3, soft_vehicle: 0.25, light_armor: 0.07, heavy_armor: 0.02, structure: 0.07}
+        cost_per_shot_usd: 1200
+    comms_range_m: 12000
+    reliability_mtbf_h: 200
+    tags: [indirect, general_support, towed]
+    provenance:
+      default: {notional: true, rationale: "Towed 122 mm class; crew, ammo carried, abstract lethal radius and Pk notional; hourly rate 60 notional (stated 4-8 rpm are short-period tube rates, hourly throughput is supply-limited)"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 D-30 max towing speed (road) 60 km/h"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 D-30 max towing speed (off-road) 25 km/h"}
+        weapons.d30_122.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 range 1,000-21,900 m (pending munition)"}
+        weapons.d30_122.min_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 range 1,000-21,900 m"}
+
+  - id: red_2s43
+    name: "2S43 Malva 152 mm wheeled self-propelled howitzer"
+    side: red
+    description: >-
+      Recommended OOB role: fires (enablers 2x). 2A64 152 mm, max 24.5 km, max 7 rpm, 30 shells
+      carried, MRSI and automated fire control; occupies, fires and withdraws within 2-3 min
+      (shoot-and-scoot); general fire support; wheeled, 80 km/h, 1,000 km range.
+    domain: land
+    category: fires
+    target_class: light_armor
+    mobility_class: wheeled
+    crewed: true
+    crew: 4
+    speed_road_kph: 80
+    speed_xc_kph: 40
+    signature: 1.1
+    combat_value: 0.2
+    unit_cost_usd: 3000000
+    weapons:
+      - id: malva_152
+        kind: indirect
+        range_m: 24500
+        min_range_m: 3000
+        shots_per_hour: 60
+        ammo: 30
+        lethal_radius_m: 50
+        pk: {personnel: 0.35, soft_vehicle: 0.3, light_armor: 0.1, heavy_armor: 0.04, structure: 0.1}
+        cost_per_shot_usd: 2000
+    comms_range_m: 15000
+    reliability_mtbf_h: 150
+    tags: [indirect, general_support, shoot_and_scoot, mrsi]
+    provenance:
+      default: {notional: true, rationale: "152 mm SPH class as red_spg_152; crew, XC speed, min range, lethal radius, Pk notional; hourly rate 60 notional (stated max 7 rpm is a burst rate and the 30 rounds carried cap it)"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 2S43 max 80 km/h"}
+        weapons.malva_152.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 2A64 max firing range 24.5 km"}
+        weapons.malva_152.ammo: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 total of 30 shells with charges carried"}
+
+  - id: red_2s44
+    name: "2S44 Giatsint-K 152 mm wheeled self-propelled gun"
+    side: red
+    description: >-
+      Recommended OOB role: fires (enablers 2x). 2A36 152 mm, max 40 km (ammunition dependent);
+      long-range flat-trajectory counter-battery fire against Western artillery; MRSI, automated
+      fire control, 2-3 min shoot-and-scoot; wheeled, 80 km/h. (land.fires has no Red counter-
+      battery priority; it simply out-ranges Blue tube artillery.)
+    domain: land
+    category: fires
+    target_class: light_armor
+    mobility_class: wheeled
+    crewed: true
+    crew: 4
+    speed_road_kph: 80
+    speed_xc_kph: 40
+    signature: 1.1
+    combat_value: 0.2
+    unit_cost_usd: 3000000
+    weapons:
+      - id: giatsint_152
+        kind: indirect
+        range_m: 40000
+        min_range_m: 3000
+        shots_per_hour: 40
+        ammo: 30
+        lethal_radius_m: 50
+        pk: {personnel: 0.35, soft_vehicle: 0.3, light_armor: 0.1, heavy_armor: 0.04, structure: 0.1}
+        cost_per_shot_usd: 2500
+    comms_range_m: 15000
+    reliability_mtbf_h: 150
+    tags: [indirect, general_support, counter_battery, shoot_and_scoot, mrsi]
+    provenance:
+      default: {notional: true, rationale: "152 mm gun class as red_spg_152; crew, XC speed, rate, ammo (not stated for 2S44), lethal radius, Pk notional"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 2S44 max 80 km/h"}
+        weapons.giatsint_152.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 2A36 max range 40 km (ammunition dependent)"}
+
+  # ------------------------------------------------- fixed-wing stand-off strike (sanctuary nodes)
+  - id: red_su34_fab
+    name: "Su-34 fighter-bomber with FAB-500 UMPK glide bombs (stand-off fires node, sanctuary)"
+    side: red
+    description: >-
+      Recommended OOB role: fires (18 FW Attack AV BN, 10x Su-34). Each aircraft carries 4x
+      FAB-500 UMPK released 50-70 km from the target at 10-14 km altitude, ~3-5 min glide,
+      ~200 kg TNT equivalent, ~50 m lethal radius vs personnel in the open; a direct hit destroys
+      earthwork/timber field fortifications; ~USD 25,000 per kit; aircraft remain in protected
+      airspace and AD cannot reliably intercept FABs (p.25). Modelled as a static, untargetable
+      indirect-fire node within release range of the target area (see file header).
+    domain: land
+    category: fires
+    target_class: none
+    mobility_class: static
+    crewed: true
+    crew: 2
+    signature: 0.1
+    combat_value: 0.0
+    unit_cost_usd: 40000000
+    weapons:
+      - id: fab500_umpk
+        kind: indirect
+        range_m: 70000
+        min_range_m: 0
+        shots_per_hour: 1.0
+        ammo: 16
+        lethal_radius_m: 50
+        pk: {personnel: 0.9, structure: 0.8, soft_vehicle: 0.7, light_armor: 0.4, heavy_armor: 0.2}
+        cost_per_shot_usd: 25000
+        requires_gnss: true
+    comms_range_m: 300000
+    satcom: true
+    tags: [aviation, crewed_aircraft, standoff, sanctuary, glide_bomb]
+    provenance:
+      default: {notional: true, rationale: "Su-34 abstracted as a sanctuary stand-off fires node; aircraft cost order-of-magnitude, rates and Pk notional"}
+      fields:
+        crew: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.25 Su-34 'twin-seat'"}
+        weapons.fab500_umpk.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.25 release range from target 50-70 km"}
+        weapons.fab500_umpk.min_range_m: {notional: true, rationale: "Release-point geometry abstracted: the aircraft picks a release point 50-70 km (p.25) from each target, so the node only limits reach (70 km from the node) and imposes no minimum range"}
+        weapons.fab500_umpk.lethal_radius_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.25 blast radius (lethal) ~50 m against personnel in the open"}
+        weapons.fab500_umpk.cost_per_shot_usd: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.25 '~$25,000 FAB with UMPK' (kit USD 20-30k)"}
+        weapons.fab500_umpk.ammo: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Stated 4x FAB-500 UMPK per aircraft per sortie x notional 4 sorties per aircraft over the run", note: "p.25 4x FAB-500 UMPK per aircraft"}
+        weapons.fab500_umpk.shots_per_hour: {notional: true, rationale: "4 bombs per notional ~4 h sortie cycle per aircraft"}
+        weapons.fab500_umpk.pk: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Inside the stated 50 m lethal radius: personnel 0.9 (lethal radius definition, before cover modifiers), structure 0.8 (direct hit destroys field fortifications; not every round inside 50 m is a direct hit); vehicle columns notional", note: "p.25"}
+
+  - id: red_su57
+    name: "Su-57 stealth fighter, Kh-38-class air-to-surface missile strike (stand-off fires node, sanctuary)"
+    side: red
+    description: >-
+      Recommended OOB role: fires (18 FW Attack AV BN, 5x Su-57). For this scenario its role is
+      stand-off precision strike with the Kh-38/Kh-38M air-to-surface missile (up to 70 km) on
+      Blue air defence, EW, naval and parked air assets. Modelled as a static, untargetable
+      indirect-fire node (see header); Pk table has no personnel/heavy-armour columns so target
+      selection favours AD/EW vehicles, structures and vessels. Not represented: 400 km radar,
+      GSh-30-1 cannon, R-77 / R-37 air-to-air missiles, Mach 2 speed, 3.3 h endurance.
+    domain: land
+    category: fires
+    target_class: none
+    mobility_class: static
+    crewed: true
+    crew: 1
+    signature: 0.1
+    combat_value: 0.0
+    unit_cost_usd: 40000000
+    weapons:
+      - id: kh38_asm
+        kind: indirect
+        range_m: 70000
+        min_range_m: 0
+        shots_per_hour: 0.5
+        ammo: 8
+        lethal_radius_m: 15
+        pk: {soft_vehicle: 0.9, light_armor: 0.8, structure: 0.7, surface_vessel: 0.6}
+        cost_per_shot_usd: 500000
+    comms_range_m: 300000
+    satcom: true
+    tags: [aviation, crewed_aircraft, standoff, sanctuary, precision_strike]
+    provenance:
+      default: {notional: true, rationale: "Su-57 abstracted as a sanctuary stand-off precision-strike node; crew, cost, rate, ammo, min range, lethal radius, Pk notional"}
+      fields:
+        weapons.kh38_asm.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.25 Kh-38/Kh-38M operational range up to 70 km"}
+
+  # =================================================================== UAS / loitering munitions
+  - id: red_zala_421
+    name: "Zala 421-08M small ISR UAV"
+    side: red
+    description: >-
+      Recommended OOB role: uas (UAV PLT 12x). Hand/catapult-launched fixed-wing ISR UAV: 50 km
+      travel range, 1.5 h endurance, max 130 km/h, max altitude 5,000 m, operating 100-2,000 m,
+      300 g payload, parachute/airbag recovery, manual operator control (p.23).
+    domain: air
+    category: isr
+    target_class: air_small
+    mobility_class: uas
+    crewed: false
+    speed_road_kph: 90
+    speed_xc_kph: 90
+    cruise_alt_m: 1000
+    endurance_h: 1.5
+    turnaround_h: 1.0
+    signature: 0.2
+    combat_value: 0.0
+    unit_cost_usd: 50000
+    sensors:
+      - {kind: eo_ir, range_m: 4000, pd: 0.55, scan_interval_s: 20, detects: [land, sea]}
+    comms_range_m: 50000
+    gnss_dependent: true
+    autonomy_levels: [human_directed, human_in_the_loop]
+    default_autonomy: human_directed
+    reliability_mtbf_h: 40
+    weather_limits: {wind_mps: 12, ceiling_m: 150}
+    tags: [uas, isr, spotter]
+    provenance:
+      default: {notional: true, rationale: "Small ISR UAS class; cruise speed (below stated 130 km/h max), sensor range/Pd, turnaround, cost, MTBF, weather limits notional"}
+      fields:
+        endurance_h: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 endurance 1.5 hours"}
+        comms_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.23 travel range 50 km, used as control radius"}
+        cruise_alt_m: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Mid value inside the stated operational altitude band", note: "p.23 operational altitude 100-2,000 m"}
+
+  - id: red_fpv_quad
+    name: "FPV quadcopter one-way attack drone"
+    side: red
+    description: >-
+      Recommended OOB role: strike_uas (RECON PLT 12x quadcopters). Consumable, fast, cheap FPV
+      quadcopter that attacks by crashing into targets; 0.5-5 km reach, 5-30 min endurance,
+      ~53 km/h normal (97 sport, 140 manual); day camera; manually flown; can swarm (p.24).
+      Loitering-munition stock: count = drones; the launch site does not move.
+    domain: air
+    category: strike
+    target_class: air_small
+    mobility_class: uas
+    crewed: false
+    speed_road_kph: 53
+    speed_xc_kph: 53
+    cruise_alt_m: 50
+    endurance_h: 0.5
+    turnaround_h: 0
+    signature: 0.1
+    combat_value: 0.0
+    unit_cost_usd: 1000
+    sensors:
+      - {kind: eo_ir, range_m: 1000, pd: 0.5, scan_interval_s: 15, detects: [land]}
+    weapons:
+      - id: fpv_charge
+        kind: loitering
+        range_m: 5000
+        min_range_m: 500
+        shots_per_hour: 1
+        ammo: 1
+        pk: {heavy_armor: 0.15, light_armor: 0.3, soft_vehicle: 0.5, personnel: 0.3, structure: 0.1, air_rotary: 0.05}
+        cost_per_shot_usd: 0
+        requires_link: true
+        requires_gnss: false
+    comms_range_m: 5000
+    gnss_dependent: false
+    autonomy_levels: [human_directed]
+    default_autonomy: human_directed
+    reliability_mtbf_h: 5
+    weather_limits: {wind_mps: 10}
+    tags: [uas, loitering_munition, consumable, fpv]
+    provenance:
+      default: {notional: true, rationale: "Small FPV one-way attack drone; Pk (small warhead), cost (stated only as 'inexpensive'), Pd, MTBF, weather notional"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 normal ~53 km/h"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 normal ~53 km/h"}
+        endurance_h: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 endurance 5-30 min (upper bound)"}
+        weapons.fpv_charge.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 travel range 500 m to 5 km"}
+        weapons.fpv_charge.min_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 travel range 500 m to 5 km"}
+        comms_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 travel range up to 5 km (manually flown, link-limited)"}
+
+  - id: red_geran2
+    name: "Geran-2 long-range one-way attack loitering munition"
+    side: red
+    description: >-
+      Recommended OOB role: strike_uas (enablers, 100x; stockpile 100 resupplied roughly weekly).
+      Fully autonomous / AI one-way attack drone: 1,000-2,500 km, cruise 185 km/h (max 250-300),
+      60 m AGL to 5,000 m ASL, 50-300 kg thermobaric/fragmentation payload; swarms of 20-30 with
+      AI-assigned recon/decoy/strike roles and towed decoys to overload air defence; distinctive
+      'lawn mower' acoustic signature (p.26). Stock like red_lm; swarm size = Red launch rate.
+    domain: air
+    category: strike
+    target_class: air_medium
+    mobility_class: uas
+    crewed: false
+    speed_road_kph: 185
+    speed_xc_kph: 185
+    cruise_alt_m: 500
+    endurance_h: 5.4
+    turnaround_h: 0
+    signature: 0.5
+    combat_value: 0.0
+    unit_cost_usd: 50000
+    weapons:
+      - id: geran_warhead
+        kind: loitering
+        range_m: 1000000
+        shots_per_hour: 1
+        ammo: 1
+        pk: {structure: 0.6, soft_vehicle: 0.55, light_armor: 0.35, heavy_armor: 0.15, personnel: 0.4, surface_vessel: 0.4}
+        cost_per_shot_usd: 0
+        requires_link: false
+        requires_gnss: false
+    comms_range_m: 1000000
+    gnss_dependent: true
+    autonomy_levels: [autonomous_within_constraints]
+    default_autonomy: autonomous_within_constraints
+    reliability_mtbf_h: 20
+    weather_limits: {wind_mps: 20}
+    tags: [uas, loitering_munition, consumable, long_range, swarm, decoy_capable, acoustic_signature]
+    provenance:
+      default: {notional: true, rationale: "Long-range OWA drone; Pk by class (large blast warhead, no stated terminal seeker for movers), unit cost, MTBF, weather, signature notional"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 cruising 185 km/h"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 cruising 185 km/h"}
+        weapons.geran_warhead.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 max distance 1,000-2,500 km (lower bound)"}
+        comms_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 max distance 1,000 km (fully autonomous; no operator link needed)"}
+        endurance_h: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Derived: stated 1,000 km minimum max distance / stated 185 km/h cruise = 5.4 h", note: "p.26"}
+        cruise_alt_m: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Low cruise chosen inside the stated 60 m AGL - 5,000 m ASL band", note: "p.26"}
+
+  # =================================================================== aviation
+  - id: red_ka52
+    name: "Ka-52 attack helicopter"
+    side: red
+    description: >-
+      Recommended OOB role: aviation (11 RW Attack AV BN, 15x). Recon, target designation and
+      combat support, day/night: 2A42 30 mm (effective 2,000 m), S-8 rockets 1.3-4 km (4 pods of
+      7-20), 9K121 Vikhr laser-guided ATGM 10-12 km, R-60 air-to-air 8 km; EO/IR sighting, laser
+      designator/rangefinder, Arbalet multi-mode radar incl. drone detection/interception; max
+      310 km/h, cruise 270 km/h, combat radius 250 km, normal radius 520 km, ceiling 5,500 m.
+    domain: air
+    category: strike
+    target_class: air_rotary
+    mobility_class: rotary
+    crewed: true
+    crew: 2
+    speed_road_kph: 270
+    speed_xc_kph: 270
+    cruise_alt_m: 50
+    endurance_h: 3.8
+    turnaround_h: 1.0
+    signature: 1.5
+    combat_value: 0.0
+    unit_cost_usd: 16000000
+    sensors:
+      - {kind: eo_ir, range_m: 10000, pd: 0.75, scan_interval_s: 20, detects: [land, sea, air]}
+      - {kind: air_radar, range_m: 12000, pd: 0.6, scan_interval_s: 20, detects: [land, air]}
+    weapons:
+      - id: ka52_vikhr
+        kind: air_to_ground
+        range_m: 10000
+        min_range_m: 500
+        shots_per_hour: 8
+        ammo: 12
+        pk: {heavy_armor: 0.55, light_armor: 0.65, soft_vehicle: 0.65, structure: 0.5, surface_vessel: 0.4}
+        cost_per_shot_usd: 60000
+      - id: ka52_s8
+        kind: air_to_ground
+        range_m: 4000
+        min_range_m: 1300
+        shots_per_hour: 20
+        ammo: 80
+        pk: {personnel: 0.15, soft_vehicle: 0.2, light_armor: 0.05, structure: 0.05}
+        cost_per_shot_usd: 1500
+      - id: ka52_2a42
+        kind: direct_fire
+        range_m: 2000
+        shots_per_hour: 20
+        ammo: 250
+        pk: {personnel: 0.2, soft_vehicle: 0.3, light_armor: 0.1, air_small: 0.05, air_rotary: 0.1}
+        cost_per_shot_usd: 300
+      - id: ka52_r60
+        kind: sam
+        range_m: 8000
+        min_range_m: 300
+        shots_per_hour: 4
+        ammo: 2
+        pk: {air_rotary: 0.5, air_medium: 0.4, air_small: 0.2}
+        cost_per_shot_usd: 100000
+    comms_range_m: 40000
+    reliability_mtbf_h: 40
+    weather_limits: {wind_mps: 20, ceiling_m: 100}
+    tags: [aviation, crewed_aircraft]
+    provenance:
+      default: {notional: true, rationale: "Attack helicopter as red_attack_helo; Pk, Pd, ammo (Vikhr 12, R-60 2, cannon 250), sensor ranges, cost, MTBF, weather notional"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 cruise 270 km/h"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 cruise 270 km/h"}
+        endurance_h: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Derived: 2 x stated normal radius 520 km / stated cruise 270 km/h = 3.85 h flight time", note: "p.24"}
+        weapons.ka52_vikhr.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 9K121 Vikhr operational range 10-12 km (lower bound)"}
+        weapons.ka52_s8.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 S-8 effective range 1.3-4 km"}
+        weapons.ka52_s8.min_range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 S-8 effective range 1.3-4 km"}
+        weapons.ka52_s8.ammo: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Upper bound of stated load: 4 pods x 20 rockets", note: "p.24 load 4 pods of 7-20 rockets each"}
+        weapons.ka52_2a42.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 2A42 effective firing range 2,000 m"}
+        weapons.ka52_r60.range_m: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.24 R-60 operational range 8 km"}
+
+  # =================================================================== maritime
+  - id: red_murena300s
+    name: "Murena-300S explosive autonomous surface vessel"
+    side: red
+    description: >-
+      Recommended OOB role: maritime (Autonomous Amphibious Assault Vessel CO, 2x). Fast multirole
+      maritime drone used as a one-way attack boat against naval targets, in swarms; up to 500 kg
+      explosives; 44 km/h (24 kn); 500 km range; day camera (40x zoom), thermal/IR, LIDAR for
+      terminal guidance; composite low-radar-signature hull; semi-autonomous (waypoints); INS plus
+      jam-resistant GNSS (p.26). Anti-ship only, like red_usv.
+    domain: sea
+    category: strike
+    target_class: surface_vessel
+    mobility_class: surface_vessel
+    crewed: false
+    speed_road_kph: 44
+    speed_xc_kph: 44
+    endurance_h: 11.4
+    signature: 0.25
+    combat_value: 0.0
+    unit_cost_usd: 300000
+    sensors:
+      - {kind: eo_ir, range_m: 5000, pd: 0.6, scan_interval_s: 20, detects: [sea]}
+    weapons:
+      - id: murena_charge
+        kind: anti_ship
+        range_m: 300
+        shots_per_hour: 1
+        ammo: 1
+        pk: {surface_vessel: 0.75}
+        cost_per_shot_usd: 0
+        requires_link: true
+    comms_range_m: 40000
+    gnss_dependent: false
+    autonomy_levels: [human_in_the_loop, human_on_the_loop]
+    default_autonomy: human_in_the_loop
+    reliability_mtbf_h: 30
+    weather_limits: {sea_state: 4}
+    tags: [usv, one_way_attack, consumable, swarm]
+    provenance:
+      default: {notional: true, rationale: "Explosive USV class as red_usv; Pk (large 500 kg charge -> 0.75), terminal range, EO range/Pd, comms range, cost, MTBF, sea-state limit notional"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 max 44 km/h (24 knots); one-way attack transit at max speed"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 max 44 km/h (24 knots)"}
+        endurance_h: {source: SRC_FF_SCENARIO_PACKAGE, assumption: true, rationale: "Derived: stated 500 km travel range / stated 44 km/h = 11.4 h", note: "p.26"}
+
+  - id: red_haishen6000
+    name: "Haishen 6000-class autonomous underwater vehicle (survey / ISR)"
+    side: red
+    description: >-
+      Recommended OOB role: maritime (UUV CO, 2x). Seabed survey / large-area target search AUV:
+      3 kt working speed, 24 h endurance, 6,000 m depth, camera with lights, LIDAR, configurable
+      underwater detection sensors; NOT known to carry weapons or explosives (p.26). Unarmed
+      maritime ISR: sails the littoral route and reports tracks.
+    domain: subsurface
+    category: isr
+    target_class: subsurface
+    mobility_class: subsurface
+    crewed: false
+    speed_road_kph: 5.556
+    speed_xc_kph: 5.556
+    cruise_alt_m: 30
+    endurance_h: 24
+    signature: 0.3
+    combat_value: 0.0
+    unit_cost_usd: 2000000
+    sensors:
+      - {kind: sonar, range_m: 1500, pd: 0.5, scan_interval_s: 60, detects: [sea, subsurface]}
+    comms_range_m: 5000
+    gnss_dependent: false
+    autonomy_levels: [human_on_the_loop, autonomous_within_constraints]
+    default_autonomy: human_on_the_loop
+    reliability_mtbf_h: 100
+    tags: [uuv, isr, survey, unarmed]
+    provenance:
+      default: {notional: true, rationale: "Survey AUV; sonar range/Pd (sensors unspecified in matrix), operating depth, acoustic comms range, cost, MTBF notional"}
+      fields:
+        speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 working speed 3 kts (= 5.556 km/h)"}
+        speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 working speed 3 kts (= 5.556 km/h)"}
+        endurance_h: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 endurance 24 hours"}

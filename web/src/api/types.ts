@@ -781,3 +781,25 @@ export interface Variant {
   rationale: string;
   overrides: Record<string, number | boolean>;
 }
+
+/** Georeferenced map-image overlay (sim/api/routes_georef.py; planning aid, not in schema.py). */
+export interface GeorefOverlay {
+  id: string;
+  name: string;
+  filename?: string | null;
+  image_ext: "png" | "jpg";
+  image_width: number;
+  image_height: number;
+  image_url: string;
+  created: number;
+  control_points: { px: number; py: number; x: number; y: number; label?: string }[];
+  method: "affine" | "projective";
+  coeffs: number[];
+  residuals_m: number[];
+  rms_m: number;
+  max_residual_m: number;
+  /** TL, TR, BR, BL image corners in scenario local metres */
+  corners_xy: [number, number][];
+  warnings: string[];
+  opacity: number;
+}

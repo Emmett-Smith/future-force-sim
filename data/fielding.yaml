@@ -1,0 +1,221 @@
+# Five-year fieldability register for every Blue platform (HARD design constraint).
+#
+# Rule (Source: SRC_FF_SCENARIO_PACKAGE p. 3, "Read First"): the proposed force "should integrate
+# existing military systems, emerging technologies that could reasonably be fielded within the
+# next five years based on current capabilities, and autonomous systems". Our cut-off is the end
+# of 2031 (five years from the Nov 2026 scenario start).
+#
+# status:
+#   fielded     - the capability CLASS is in service today (with US or allied forces) at the level
+#                 of abstraction our catalog represents it (we never claim the exact notional
+#                 parameters are those of any real system).
+#   near_term   - not yet a fielded program of record, but prototypes / programs / combat use of
+#                 the class exist today, so fielding by end-2031 is reasonable from current
+#                 capability.
+#   beyond_5yr  - speculative; NOT allowed in a design (validate_design -> ERROR; the optimizer
+#                 never proposes it).
+# contested: true - near_term entries whose 5-year fieldability a judge could reasonably dispute;
+#                 validate_design emits a WARNING so the team justifies them in the thesis.
+#
+# Evidence: `source:` only cites verified entries of data/sources.yaml (and only for what that
+# source actually says, see its notes). Otherwise `assumption: true` -- a team judgement, listed in
+# ASSUMPTIONS.md (A-FLD-*), never presented as a sourced fact.
+#
+# Every Blue platform id in data/platforms/*.yaml (except the Red files) MUST appear here
+# (enforced by tests/analytics/test_fielding.py). Validation: sim/core/design_tools.py.
+
+platforms:
+  # ------------------------------------------------------------------ air (data/platforms/air.yaml)
+  blue_uas_g1_quad:
+    status: fielded
+    rationale: "Small quadcopter sUAS; Army SRR programme with current selections (Skydio X10D, Teal Black Widow)"
+    source: SRC_CRS_IF12668
+  blue_uas_g2_isr:
+    status: fielded
+    rationale: "Small fixed-wing ISR UAS class (ScanEagle) in current production and service"
+    source: SRC_INSITU_SCANEAGLE
+  blue_uas_g3_isr:
+    status: fielded
+    rationale: "Runway-independent Group 3 VTOL ISR UAS is a current production product (Aerosonde HQ datasheet); class-level representation only"
+    source: SRC_TEXTRON_AEROSONDE_FTUAS
+  blue_uas_g4_male:
+    status: fielded
+    rationale: "Armed MALE UAS class (MQ-1C Gray Eagle) in service"
+    source: SRC_GAASI_GRAY_EAGLE
+  blue_lm_small:
+    status: fielded
+    rationale: "Man-portable loitering munition class (Switchblade 300 Block 20) in current production"
+    source: SRC_AV_SWITCHBLADE_300_B20
+  blue_lm_large:
+    status: fielded
+    rationale: "Anti-armour loitering munition class (Switchblade 600) in current production"
+    source: SRC_AV_SWITCHBLADE_600
+  blue_uas_swarm:
+    status: near_term
+    contested: true
+    rationale: "Salvo-launched package of small autonomous attack drones = fielded loitering munitions plus collaborative autonomy that is demonstrated but not a US program of record; lethal autonomous use needs DoDD 3000.09 senior review. Team judgement: fieldable by 2031, but the most disputable entry"
+    assumption: true
+  blue_attack_helo:
+    status: fielded
+    rationale: "Attack helicopter class (AH-64E) in service"
+    source: SRC_BOEING_AH64E
+  blue_shorad:
+    status: fielded
+    rationale: "M-SHORAD Increment 1 battalions fielded"
+    source: SRC_CRS_IF12397
+  blue_mrad:
+    status: near_term
+    rationale: "IFPC Increment 2 launcher/interceptor programme is funded (FY2026/27 budget lines); full fielding inside the 5-year window"
+    source: SRC_CRS_IF12421
+  blue_cuas_kinetic:
+    status: fielded
+    rationale: "Radar-cued interceptor-drone C-UAS (Coyote with KuRFS in Army LIDS) in service"
+    source: SRC_RTX_COYOTE
+  blue_cuas_rf:
+    status: fielded
+    rationale: "RF detect-and-defeat C-UAS systems are among current DoD C-UAS programmes"
+    source: SRC_CRS_IF11426
+
+  # ------------------------------------------------------------------ C2 (data/platforms/c2.yaml)
+  blue_cp_main:
+    status: fielded
+    rationale: "Brigade main command post with SATCOM and line-of-sight backbone is standard current organisation"
+    assumption: true
+  blue_cp_tac:
+    status: fielded
+    rationale: "Mobile tactical command post is standard current organisation"
+    assumption: true
+  blue_relay_node:
+    status: fielded
+    rationale: "Emplaced mesh (MANET) radio relays are current commercial/military technology"
+    assumption: true
+  blue_relay_aerostat:
+    status: fielded
+    rationale: "Small tethered aerostats carrying relay/EO-IR payloads have been operated by US forces for over a decade"
+    assumption: true
+
+  # ------------------------------------------------------------------ cyber / EW (cyber_ew.yaml)
+  blue_ew_team:
+    status: fielded
+    rationale: "Vehicle-mounted tactical communications jammer plus direction finding is in-service technology"
+    assumption: true
+  blue_ew_uas_pod:
+    status: near_term
+    rationale: "Modular EA/ESM payloads on Group 3 UAS are demonstrated and in Army development; fieldable by 2031"
+    assumption: true
+  blue_cyber_team:
+    status: fielded
+    rationale: "Defensive cyber protection teams exist in current force structure"
+    assumption: true
+  blue_cyber_effects_team:
+    status: fielded
+    rationale: "Army expeditionary cyber/EW teams supporting tactical units exist; effect sizes in our model stay notional"
+    assumption: true
+  blue_esm_sensor:
+    status: fielded
+    rationale: "Unattended passive RF / ESM sensor nodes are current technology"
+    assumption: true
+
+  # ------------------------------------------------------------------ land (data/platforms/land.yaml)
+  blue_ifv:
+    status: fielded
+    rationale: "Bradley-class IFV in service (the programme the XM30 replaces)"
+    source: SRC_CRS_IF12094
+  blue_inf_squad:
+    status: fielded
+    rationale: "Dismounted infantry squad with fire-and-forget ATGM is current organisation"
+    assumption: true
+  blue_spg_155:
+    status: fielded
+    rationale: "155 mm self-propelled cannon artillery in service"
+    source: SRC_CRS_R46721
+  blue_mbt:
+    status: fielded
+    rationale: "Abrams-class main battle tank in service"
+    assumption: true
+  blue_atgm_team:
+    status: fielded
+    rationale: "Javelin man-portable fire-and-forget ATGM in production and service"
+    source: SRC_LM_JAVELIN
+  blue_rocket_launcher:
+    status: fielded
+    rationale: "HIMARS wheeled launcher in service"
+    source: SRC_LM_HIMARS
+  blue_mortar_120:
+    status: fielded
+    rationale: "120 mm mortar carriers in service"
+    assumption: true
+  blue_engineer_squad:
+    status: fielded
+    rationale: "Mounted combat engineer squads emplacing obstacle belts are current organisation"
+    assumption: true
+  blue_obstacle_system:
+    status: fielded
+    rationale: "Vehicle-mounted scatterable obstacle dispensers exist in current inventories (abstract delay/attrition only)"
+    assumption: true
+  blue_ugv_isr_small:
+    status: fielded
+    rationale: "Man-portable ISR ground robots have been in service for years"
+    assumption: true
+  blue_ugv_armed_medium:
+    status: near_term
+    rationale: "Armed medium UGV: Army RCV programme defined requirements and prototypes; not a program of record, fielding by 2031 is a team judgement"
+    source: SRC_CRS_IF11876
+  blue_ugv_obstacle:
+    status: near_term
+    rationale: "Uncrewed obstacle/mine-laying vehicles are demonstrated (teleoperated/semi-autonomous); fieldable by 2031"
+    assumption: true
+
+  # ------------------------------------------------------------------ logistics (logistics.yaml)
+  blue_supply_truck:
+    status: fielded
+    rationale: "Tactical cargo/fuel trucks in service"
+    assumption: true
+  blue_ugv_resupply:
+    status: near_term
+    rationale: "Small equipment-transport UGVs are fielded and leader-follower convoy autonomy is in development; autonomous point-to-point resupply legs by 2031 is reasonable"
+    assumption: true
+  blue_charging_station:
+    status: fielded
+    rationale: "Field generators/battery-swap stations are commercial off-the-shelf technology"
+    assumption: true
+
+  # ------------------------------------------------------------------ maritime (maritime.yaml)
+  blue_usv_patrol:
+    status: fielded
+    rationale: "Small uncrewed surface pickets with radar/EO-IR have been operated by US Navy units since the early 2020s"
+    assumption: true
+  blue_usv_attack:
+    status: near_term
+    rationale: "One-way attack USVs have been used in combat (Black Sea, 2023 onwards); US fielding by 2031 is reasonable"
+    assumption: true
+  blue_uuv_mcm:
+    status: fielded
+    rationale: "Small sonar UUVs for mine countermeasures are in naval service"
+    assumption: true
+  blue_patrol_boat:
+    status: fielded
+    rationale: "Crewed gun-armed patrol boats in service"
+    assumption: true
+  blue_coastal_asm:
+    status: fielded
+    rationale: "Truck-mounted coastal anti-ship missile launchers are in initial US fielding and in allied service"
+    assumption: true
+  blue_harbor_sensor:
+    status: fielded
+    rationale: "Fixed harbour surface radar plus hydrophone nodes are current technology"
+    assumption: true
+
+  # ------------------------------------------------------------------ space (space.yaml)
+  blue_space_isr_service:
+    status: fielded
+    rationale: "Commercial SAR/EO imagery tasking is purchasable today"
+    assumption: true
+  blue_pleo_satcom:
+    status: fielded
+    rationale: "Proliferated-LEO SATCOM terminals and service are commercially available and used by militaries today"
+    assumption: true
+  blue_alt_pnt:
+    status: near_term
+    rationale: "Jam-resistant GNSS receivers and inertial/alternative navigation are fielding; retrofitting the whole force by 2031 is reasonable"
+    assumption: true

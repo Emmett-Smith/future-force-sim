@@ -41,6 +41,20 @@ Force efficiency & scalability (run-level proxy; stats.py blends in the +/-25% s
     red_destroyed_per_cost  (Red combat power destroyed 0..1 / normalised cost) / attr_eff_ref, capped at 1
     where normalised cost = force cost / budget cap.
 
+Scoring profiles
+    ``scoring.yaml: profiles`` holds alternative sub-metric sets, chosen per scenario by
+    ``ScenarioSpec.scoring_profile`` (None = the default profile above, unchanged).
+    ``eval_framework_2026`` (SRC_FF_EVAL_FRAMEWORK pp. 3-4) scores Mission Accomplishment as the
+    four official victory conditions, 0.25 each:
+      retain_key_terrain      0.4 * time-avg Blue control of Camp & Port + 0.6 * both held at end
+      defeat_red_offensive    0.30 (1 - penetration) + 0.20 (1 - share of objectives Red holds at end)
+                              + 0.25 red_culmination + 0.25 ramp(Red combat power, 0.5 -> 1, 1.0 -> 0)
+      preserve_combat_power   ramp(Blue combat power left, 0.40 -> 0, 0.75 -> 1)
+      preserve_infrastructure (0.35 port throughput + 0.25 LOC open + 0.40 time-avg control of the
+                              other infrastructure objectives) x (1 - 0.5 x civilian harm index,
+                              only when a run records one)
+    and adds ``personnel_exposure`` = ramp(personnel forward, 0, personnel cap) to Human risk.
+
 Missing data never crashes scoring: a sub-metric that cannot be measured (e.g. no engagements, so
 no sensor-to-shooter latency) gets the neutral value ``refs.neutral`` (0.5) and a note.
 
@@ -71,6 +85,8 @@ from sim.core.contracts import (
 
 CONFIG_PATH = Path(__file__).with_name("scoring.yaml")
 CRITERIA = tuple(CYCLE2_WEIGHTS)
+DEFAULT_PROFILE = "default"
+EVAL_2026 = "eval_framework_2026"
 
 
 # --------------------------------------------------------------------------------------
@@ -86,12 +102,55 @@ def _load_config_cached(path: str) -> dict[str, Any]:
     return cfg
 
 
-def load_config(path: str | Path | None = None) -> dict[str, Any]:
-    """Load (and validate) the scoring configuration. Returns a deep copy (safe to mutate)."""
-    return copy.deepcopy(_load_config_cached(str(path or CONFIG_PATH)))
+def load_config(path: str | Path | None = None, profile: str | None = None) -> dict[str, Any]:
+    """Load (and validate) the scoring configuration. Returns a deep copy (safe to mutate).
+
+    ``profile`` (e.g. ``"eval_framework_2026"``) overlays a named profile from ``scoring.yaml:
+    profiles``; ``None``/``"default"`` returns the default profile unchanged."""
+    cfg = copy.deepcopy(_load_config_cached(str(path or CONFIG_PATH)))
+    return apply_profile(cfg, profile)
+
+
+def list_profiles(cfg: dict[str, Any] | None = None) -> list[str]:
+    """Names of all scoring profiles (``"default"`` first)."""
+    cfg = cfg or _load_config_cached(str(CONFIG_PATH))
+    return [DEFAULT_PROFILE, *sorted(cfg.get("profiles") or {})]
+
+
+def apply_profile(cfg: dict[str, Any], profile: str | None) -> dict[str, Any]:
+    """Return ``cfg`` with profile ``profile`` overlaid (criteria sub-metric weights replaced,
+    refs updated, ``components`` set) and ``cfg["active_profile"] = profile``. Idempotent; the
+    default profile leaves ``cfg`` untouched. Raises ``ValueError`` for an unknown profile."""
+    if profile in (None, "", DEFAULT_PROFILE):
+        if cfg.get("active_profile") in (None, DEFAULT_PROFILE):
+            return cfg
+        base = copy.deepcopy(_load_config_cached(str(CONFIG_PATH)))
+        return base
+    if cfg.get("active_profile") == profile:
+        return cfg
+    if cfg.get("active_profile") not in (None, DEFAULT_PROFILE):
+        cfg = copy.deepcopy(_load_config_cached(str(CONFIG_PATH)))
+    profs = cfg.get("profiles") or {}
+    if profile not in profs:
+        raise ValueError(f"unknown scoring profile {profile!r}; known: {list_profiles(cfg)}")
+    prof = profs[profile]
+    out = copy.deepcopy(cfg)
+    for k, c in (prof.get("criteria") or {}).items():
+        out["criteria"][k] = copy.deepcopy(c)
+    out["refs"] = {**out.get("refs", {}), **(prof.get("refs") or {})}
+    out["components"] = copy.deepcopy(prof.get("components") or {})
+    out["mission_model"] = prof.get("mission_model", "default")
+    out["civilian_harm_keys"] = list(prof.get("civilian_harm_keys") or [])
+    out["active_profile"] = profile
+    validate_config(out)
+    return out
 
 
 def validate_config(cfg: dict[str, Any]) -> None:
+    for name, comp in (cfg.get("components") or {}).items():
+        s = sum(float(w) for w in comp.values())
+        if abs(s - 1.0) > 1e-6 or any(float(w) < 0 for w in comp.values()):
+            raise ValueError(f"scoring.yaml: component weights of {name} must be >= 0 and sum to 1 (got {s})")
     crit = cfg.get("criteria", {})
     if set(crit) != set(CYCLE2_WEIGHTS):
         raise ValueError(f"scoring.yaml criteria {sorted(crit)} != CYCLE2_WEIGHTS {sorted(CYCLE2_WEIGHTS)}")
@@ -120,9 +179,12 @@ def resolve_refs(cfg: dict[str, Any], scenario: Any | None) -> dict[str, float]:
     refs = {k: float(v) for k, v in cfg.get("refs", {}).items()}
     if scenario is not None:
         refs.update({k: float(v) for k, v in (getattr(scenario, "scoring_refs", None) or {}).items()})
-        cap = (getattr(scenario, "blue_constraints", None) or {}).get("budget_cap_usd")
+        bc = getattr(scenario, "blue_constraints", None) or {}
+        cap = bc.get("budget_cap_usd")
         if cap:
             refs["budget_cap_usd"] = float(cap)
+        if bc.get("personnel_cap") and "personnel_cap" in refs:  # only profiles that use it
+            refs["personnel_cap"] = float(bc["personnel_cap"])
     return refs
 
 
@@ -248,7 +310,111 @@ def total_from_criteria(criteria: dict[str, CriterionScore]) -> float:
 # --------------------------------------------------------------------------------------
 
 
+def _culmination(m: RunMetrics, refs: dict[str, float], cfg: dict[str, Any], notes: list[str]) -> float:
+    """1 if Red culminated before crossing the limit of advance; partial credit otherwise."""
+    limit = cfg.get("phase_line_limit", "PL_DELTA")
+    t_cross = phase_limit_crossing_t(m, limit)
+    t_c = None if m.red_culminated_t is None else float(m.red_culminated_t)
+    if t_c is not None and (t_cross is None or t_c <= t_cross):
+        culm = 1.0
+    elif t_c is not None:  # culminated after crossing the limit of advance
+        span = max(float(m.duration_s or 0.0) - t_cross, 1.0)
+        culm = refs.get("culm_after_cross_max", 0.5) * clip01(1.0 - (t_c - t_cross) / span)
+        notes.append(f"Red culminated {(t_c - t_cross) / 60:.0f} min after crossing {limit}")
+    elif t_cross is None:
+        culm = refs.get("culm_none_no_cross", 0.5)
+    else:
+        culm = 0.0
+        notes.append(f"Red crossed {limit} and never culminated")
+    return culm
+
+
+def _weighted_control(m: RunMetrics, weights: dict[str, float]) -> float | None:
+    wsum = sum(weights.values())
+    if wsum <= 0:
+        return None
+    return sum(w * _objective_control(m, oid)[0] for oid, w in weights.items()) / wsum
+
+
+def _red_holds(m: RunMetrics, oid: str) -> bool:
+    if oid in m.objective_final:
+        return str(m.objective_final[oid]).lower() == "red"
+    return m.objective_lost_t.get(oid) is not None
+
+
+def _comp(cfg: dict[str, Any], name: str, parts: dict[str, float]) -> float:
+    w = cfg["components"][name]
+    return clip01(sum(float(w[k]) * clip01(parts[k]) for k in w))
+
+
+def _civilian_harm(m: RunMetrics, cfg: dict[str, Any]) -> float | None:
+    for k in cfg.get("civilian_harm_keys") or []:
+        v = (m.extra or {}).get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)):
+            return clip01(float(v))
+    return None
+
+
+def _mission_four_conditions(m: RunMetrics, scenario: Any, refs: dict[str, float],
+                             cfg: dict[str, Any]) -> CriterionScore:
+    """eval_framework_2026: the four victory conditions of SRC_FF_EVAL_FRAMEWORK pp. 3-4
+    (formulas in scoring.yaml comments and docs/MODEL_REFERENCE.md)."""
+    notes: list[str] = []
+    camp, port = _camp_port_ids(scenario)
+    wc, wp = refs.get("kt_camp_weight", 0.5), refs.get("kt_port_weight", 0.5)
+    kt_w = {camp: wc, **({port: wp} if port else {})}
+    kt_ctl = _weighted_control(m, kt_w)
+    kt_end = (wc * objective_held(m, camp) + (wp * objective_held(m, port) if port else 0.0)) / sum(kt_w.values())
+    retain = _comp(cfg, "retain_key_terrain", {"control_time_avg": kt_ctl if kt_ctl is not None else 0.0,
+                                                "end_state": kt_end})
+
+    weights = _objective_weights(scenario, m)
+    wsum = sum(weights.values())
+    seized = (sum(w for oid, w in weights.items() if _red_holds(m, oid)) / wsum) if wsum > 0 else 0.0
+    if seized > 0:
+        notes.append(f"Red holds {seized:.0%} (weighted) of objectives at end")
+    red_ineff = ramp(clip01(m.red_combat_power_final_frac), refs.get("red_cp_ineffective_frac", 0.5), 1.0)
+    defeat = _comp(cfg, "defeat_red_offensive", {
+        "breakthrough_denied": 1.0 - clip01(m.red_penetration_frac),
+        "objectives_not_seized": 1.0 - seized,
+        "red_culmination": _culmination(m, refs, cfg, notes),
+        "red_combat_ineffective": red_ineff,
+    })
+
+    lo, hi = refs.get("cp_insufficient_frac", 0.4), refs.get("cp_sufficient_frac", 0.75)
+    preserve_cp = 1.0 - ramp(clip01(m.blue_combat_power_final_frac), lo, hi)
+
+    kinds = {"infrastructure", "crossing", "city"}
+    if scenario is not None and getattr(scenario, "objectives", None):
+        infra_w = {o.id: float(o.weight) for o in scenario.objectives if o.kind in kinds}
+    else:
+        infra_w = {oid: w for oid, w in weights.items() if oid not in (camp, port)}
+    infra_ctl = _weighted_control(m, infra_w)
+    if infra_ctl is None:
+        infra_ctl = refs.get("neutral", 0.5)
+        notes.append("no other designated infrastructure objectives -> neutral")
+    infra = _comp(cfg, "preserve_infrastructure", {"port_throughput": m.port_throughput_frac,
+                                                    "loc_open": m.loc_open_frac,
+                                                    "other_infrastructure_control": infra_ctl})
+    harm = _civilian_harm(m, cfg)
+    if harm is None:
+        notes.append("civilian harm not represented in this run (no penalty)")
+    else:
+        infra *= 1.0 - refs.get("civ_harm_weight", 0.5) * harm
+        notes.append(f"civilian harm index {harm:.2f} applied to infrastructure condition")
+
+    subs = {
+        "retain_key_terrain": clip01(retain),
+        "defeat_red_offensive": clip01(defeat),
+        "preserve_combat_power": clip01(preserve_cp),
+        "preserve_infrastructure": clip01(infra),
+    }
+    return _crit("mission_accomplishment", subs, cfg, notes)
+
+
 def _mission(m: RunMetrics, scenario: Any, refs: dict[str, float], cfg: dict[str, Any]) -> CriterionScore:
+    if cfg.get("mission_model") == "four_conditions":
+        return _mission_four_conditions(m, scenario, refs, cfg)
     notes: list[str] = []
     weights = _objective_weights(scenario, m)
     wsum = sum(weights.values())
@@ -274,20 +440,7 @@ def _mission(m: RunMetrics, scenario: Any, refs: dict[str, float], cfg: dict[str
 
     access = 0.5 * clip01(m.loc_open_frac) + 0.5 * clip01(m.port_throughput_frac)
 
-    limit = cfg.get("phase_line_limit", "PL_DELTA")
-    t_cross = phase_limit_crossing_t(m, limit)
-    t_c = None if m.red_culminated_t is None else float(m.red_culminated_t)
-    if t_c is not None and (t_cross is None or t_c <= t_cross):
-        culm = 1.0
-    elif t_c is not None:  # culminated after crossing the limit of advance
-        span = max(float(m.duration_s or 0.0) - t_cross, 1.0)
-        culm = refs.get("culm_after_cross_max", 0.5) * clip01(1.0 - (t_c - t_cross) / span)
-        notes.append(f"Red culminated {(t_c - t_cross) / 60:.0f} min after crossing {limit}")
-    elif t_cross is None:
-        culm = refs.get("culm_none_no_cross", 0.5)
-    else:
-        culm = 0.0
-        notes.append(f"Red crossed {limit} and never culminated")
+    culm = _culmination(m, refs, cfg, notes)
 
     subs = {
         "objective_control": clip01(obj_ctl),
@@ -312,6 +465,9 @@ def _human(m: RunMetrics, refs: dict[str, float], cfg: dict[str, Any]) -> Criter
         "uncrewed_loss_share": clip01(share),
         "combat_power_retained": clip01(m.blue_combat_power_final_frac),
     }
+    if "personnel_exposure" in cfg["criteria"]["human_risk_survivability"]["submetrics"]:
+        ref = refs.get("exposure_ref_frac", 1.0) * refs.get("personnel_cap", 1500.0)
+        subs["personnel_exposure"] = ramp(max(0, m.blue_personnel_exposed), 0.0, ref)
     return _crit("human_risk_survivability", subs, cfg, notes)
 
 
@@ -410,11 +566,15 @@ def score_metrics(
     *,
     config: dict[str, Any] | None = None,
     catalog: dict[str, Any] | None = None,
+    profile: str | None = None,
 ) -> ScoreBreakdown:
-    """Score a :class:`RunMetrics` (see module docstring for every formula)."""
-    cfg = config or load_config()
+    """Score a :class:`RunMetrics` (see module docstring for every formula).
+
+    Profile resolution: explicit ``profile`` > a profile already applied to ``config`` >
+    ``scenario.scoring_profile`` > default."""
     if scenario is None:
         scenario = _default_scenario()
+    cfg = resolve_profile_config(config, scenario, profile)
     refs = resolve_refs(cfg, scenario)
     res_notes: list[str] = []
     cost = _force_cost(metrics, design, catalog, res_notes)
@@ -432,6 +592,17 @@ def score_metrics(
     return ScoreBreakdown(total=total_from_criteria(crit), criteria=crit, win=is_win(metrics, scenario, cfg))
 
 
+def resolve_profile_config(config: dict[str, Any] | None, scenario: Any | None,
+                           profile: str | None = None) -> dict[str, Any]:
+    """The config to score with (see :func:`score_metrics` for the precedence rule)."""
+    cfg = config or load_config()
+    if profile is None:
+        if cfg.get("active_profile") not in (None, DEFAULT_PROFILE):
+            return cfg
+        profile = getattr(scenario, "scoring_profile", None)
+    return apply_profile(cfg, profile)
+
+
 def score_run(
     result: RunResult,
     design: Any | None = None,
@@ -439,12 +610,13 @@ def score_run(
     *,
     config: dict[str, Any] | None = None,
     catalog: dict[str, Any] | None = None,
+    profile: str | None = None,
 ) -> ScoreBreakdown:
     """Score one :class:`RunResult`. ``design`` refines C2-node counts / cost fallback; ``scenario``
     supplies objective weights and reference overrides (default: the RunSpec's scenario)."""
     if scenario is None:
         scenario = _default_scenario(getattr(result.spec, "scenario_id", "oland_notional"))
-    return score_metrics(result.metrics, design, scenario, config=config, catalog=catalog)
+    return score_metrics(result.metrics, design, scenario, config=config, catalog=catalog, profile=profile)
 
 
 # --------------------------------------------------------------------------------------

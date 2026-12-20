@@ -1,0 +1,571 @@
+                 VANDERBILT INSTITUTE OF NATIONAL SECURITY
+
+
+
+            FUTURE FORCE
+Competitor Guide & Challenge Rules | The Autonomous Warfare
+                         Challenge
+
+
+
+
+ FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY
+Table of Contents
+1. Challenge Overview and Problem Statement ...................................................................................4
+    Challenge Overview .........................................................................................................................4
+    Problem Statement ..........................................................................................................................4
+    Competition Objective ......................................................................................................................4
+2. Scenario Overview and Mission .......................................................................................................4
+    Scenario Overview ...........................................................................................................................4
+    Mission .............................................................................................................................................5
+    Official Scenario Package ................................................................................................................5
+3. Eligibility and Team Requirements ...................................................................................................5
+    Institutional Eligibility ........................................................................................................................5
+    Team Requirements ........................................................................................................................5
+    Multiple Teams from One Institution ................................................................................................6
+    Fall 2026 Graduates ........................................................................................................................6
+    Team Composition Changes ...........................................................................................................6
+4. Finalist Participation and Travel Support ..........................................................................................6
+    Finalist Attendance ..........................................................................................................................6
+    Travel Support .................................................................................................................................6
+5. Prize Awards and Tax Responsibilities.............................................................................................6
+    Award Distribution ............................................................................................................................7
+    Prize Eligibility and Tax Responsibilities ..........................................................................................7
+6. Competition Timeline ........................................................................................................................7
+7. Registration and Submission ............................................................................................................8
+    Team Registration............................................................................................................................8
+    Submission Deadline and Method ...................................................................................................8
+8. Required Submission Components and Formatting .........................................................................8
+    Abstract - Maximum 500 Words.......................................................................................................8
+    Thesis - 5-10 Pages, Double-Spaced ..............................................................................................8
+    Concept of Operations (CONOPS) - Required Shell .......................................................................8
+    Video Briefing - Maximum 3 Minutes ...............................................................................................9
+    Formatting Requirements ................................................................................................................9
+    Confidential Information and Privacy ...............................................................................................9
+
+
+           FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY                                       2
+9. Sources, AI Use, and Intellectual Property .......................................................................................9
+    Sources and Academic Integrity ......................................................................................................9
+    Use of Artificial Intelligence ..............................................................................................................9
+    Intellectual Property .......................................................................................................................10
+10. Explanation of Judging Cycles......................................................................................................10
+    Cycle 0 - Qualification Review .......................................................................................................10
+    Cycle 1 - Qualitative Assessment ..................................................................................................10
+    Cycle 2 - Simulation Evaluation .....................................................................................................10
+    Cycle 3 - Final Expert Panel ..........................................................................................................11
+11. Published Judging Criteria and Weights .......................................................................................11
+    Cycle 0 - Qualification Review .......................................................................................................11
+    Cycle 1 - Qualitative Assessment ..................................................................................................11
+    Cycle 2 - Simulation Evaluation .....................................................................................................11
+    Cycle 3 - Final Expert Panel ..........................................................................................................12
+12. Judging Decisions and Competition Administration......................................................................12
+    Non-Discrimination.........................................................................................................................12
+13. Frequently Asked Questions.........................................................................................................13
+
+
+
+
+          FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY                                 3
+1. Challenge Overview and Problem Statement
+Challenge Overview
+Future Force: The Autonomous Warfare Challenge is a national undergraduate research competition
+hosted by the Vanderbilt Institute of National Security.
+The Challenge invites interdisciplinary student teams to rethink how military forces should be
+designed, organized, and employed in an era of rapidly advancing autonomy.
+Participating teams will develop innovative joint force designs that integrate autonomous, uncrewed,
+crewed, and human-directed capabilities. Through research, operational analysis, and a multi-stage
+evaluation process, teams will demonstrate why their proposed force design is expected to
+accomplish the assigned mission.
+Teams must register by February 1, 2027, and submit all required materials by February 17, 2027,
+both at 11:59 p.m. Central Time. See Section 6 (Competition Timeline) and Section 7 (Registration
+and Submission) for details.
+
+Problem Statement
+Design the force that wins the established scenario by integrating autonomous, uncrewed, crewed,
+and human-directed capabilities across relevant domains.
+Optimize the force for mission success, minimal human risk, affordability, speed, resilience, and
+scalability.
+Do not merely describe the force. Prove, through defensible evidence and analysis, why it wins.
+
+Competition Objective
+The objective is not simply to propose new technologies or assemble a collection of military
+capabilities. Teams must demonstrate how their proposed force functions as an integrated system
+and explain how its composition, organization, command relationships, and operational employment
+create advantages under the conditions established in the official scenario.
+Future Force: The Autonomous Warfare Challenge encourages innovative approaches while
+requiring teams to substantiate their design decisions through credible research and analytical
+reasoning. It builds upon the dialogue initiated at the Autonomy at Scale Summit by engaging
+students in the development of operational concepts for the future force.
+
+
+2. Scenario Overview and Mission
+Scenario Overview
+The Challenge scenario takes place in northern Europe and centers on the defense of the City and
+Port of Oland. Torrike has invaded neighboring Arnland and is advancing toward Oland, where U.S.
+forces operating as Joint Force Next are positioned to protect Camp Oland, the Port of Oland, and
+associated critical infrastructure.
+
+
+
+
+       FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   4
+Torrike's 1133 Mechanized Infantry Battalion, supported by additional capabilities and enablers, is
+preparing an offensive to seize key terrain in and around Oland.
+
+Mission
+Starting on November 18, 2026, Joint Force Next conducts an area defense centered on Camp
+Oland to deny enemy advance and ensure friendly access to key terrain. Teams must design the
+Joint Force Next force structure and concept of employment required to accomplish this mission.
+
+Official Scenario Package
+The Future Force Challenge Scenario Package establishes the authoritative operational conditions
+for the competition. It includes:
+    •   Scenario narrative and operational context
+    •   Mission, intent, key tasks, and desired end state
+    •   Rules of engagement and scenario assumptions
+    •   Enemy force composition, capabilities, and enablers
+    •   Enemy main and supporting efforts
+    •   Regional and operational maps
+    •   Threat Matrix
+Teams are responsible for reviewing the complete Scenario Package and designing their proposed
+force in accordance with its conditions and constraints. If information necessary to a team's analysis
+is not specified, teams may make reasonable assumptions, provided significant assumptions are
+clearly identified and explained.
+
+
+3. Eligibility and Team Requirements
+Institutional Eligibility
+The Challenge is open to undergraduate students enrolled at accredited universities and service
+academies within the United States.
+Institutions located outside the United States are not eligible to participate.
+
+Team Requirements
+Teams must consist of 3-8 undergraduate students over the age of eighteen from the same
+institution and be supported by one faculty adviser from that institution. Cross-university teams are
+not permitted.
+Faculty advisers serve in an advisory capacity and may provide guidance, feedback, and oversight
+but may not directly produce competition submissions. All submitted work must reflect the student
+team's intellectual contributions and design decisions.
+Students from all academic disciplines are welcome, and interdisciplinary teams are strongly
+encouraged.
+
+
+
+        FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   5
+Multiple Teams from One Institution
+Eligible institutions may enter multiple teams. Each team must independently satisfy all competition
+requirements and have its own designated faculty adviser.
+
+Fall 2026 Graduates
+Students who graduate at the conclusion of the Fall 2026 academic term remain eligible to
+participate, provided they were enrolled as undergraduates at their team's institution during that
+term.
+
+Team Composition Changes
+Teams may add, remove, or replace members before the registration deadline, provided the team
+continues to satisfy all eligibility requirements. After the registration deadline, changes to team
+membership require approval from the Vanderbilt Institute of National Security. A change in team
+composition does not extend any competition deadline or permit revision after an applicable
+submission deadline.
+
+
+4. Finalist Participation and Travel Support
+The five finalist teams will be invited to participate in the 2027 Asness Summit on Modern Conflict
+and Emerging Threats in Nashville, Tennessee. On April 14, 2027, finalist teams will present and
+defend their proposed force designs before a live panel of expert judges. Competition winners will be
+announced on April 16, 2027.
+
+Finalist Attendance
+Each finalist team must designate at least two student team members to attend the Asness Summit
+in person and represent the team during the final evaluation. All student team members and the
+faculty adviser are welcome to attend.
+
+Travel Support
+Vanderbilt will provide up to $2,500 per finalist team to help offset eligible travel and lodging
+expenses for student team members and the faculty adviser. Teams may determine how to allocate
+this support among attending representatives, subject to applicable Vanderbilt reimbursement
+requirements and policies. Teams are responsible for securing any additional funding needed.
+
+
+5. Prize Awards and Tax Responsibilities
+Future Force: The Autonomous Warfare Challenge will award $20,000 in prize awards to
+winning teams. Following the final evaluation by a five-member panel of national security ex-
+perts headed by General Paul M. Nakasone (Ret.), winners will be announced at the 2027
+Asness Summit on April 16, 2027.
+
+
+
+
+       FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   6
+Award Distribution
+Winning teams will share the applicable prize amongst their members. Details regarding payment
+and distribution of prize funds will be provided in the official award terms.
+
+Prize Eligibility and Tax Responsibilities
+If requested, winners must submit a valid and complete IRS Form W-9, providing the recipient's
+name, address, and tax identification number (or Social Security Number), before the prize or award
+will be issued. Recipients are solely responsible for all taxes associated with prizes or awards.
+
+
+6. Competition Timeline
+Date                     Milestone                            What Happens
+
+Nov. 18, 2026            Challenge Launch                     Registration opens and official Challenge
+                                                              materials are released.
+
+Dec. 9, 2026             Competitor Webinar #1                Virtual information session to review
+                                                              requirements and answer competitor
+10 a.m. Central Time
+                                                              questions.
+
+Dec. 15, 2026            Submission Window Opens              Teams may begin submitting required
+                                                              challenge materials through their team’s
+                                                              submission portal link.
+
+Jan. 26, 2027            Competitor Webinar #2                Webinar for all registered teams.
+2:00 p.m. Central
+Time
+
+Feb. 1, 2027             Registration Deadline                Registration due by 11:59 p.m. Central Time.
+
+Feb. 17, 2027            Submission Deadline                  All required materials due by 11:59 p.m.
+                                                              Central Time.
+
+Feb. 18-23               Cycle 0: Qualification Review        Eligibility and required components verified.
+
+Feb. 24-Mar. 5           Cycle 1: Qualitative Assessment      Top 10 teams advance.
+
+Mar. 6-25                Cycle 2: Simulation Evaluation       Top 5 teams advance.
+
+Mar. 31                  Finalists Announced                  Five finalist teams invited to Asness.
+
+Apr. 14                  Cycle 3: Final Expert Panel          Finalists present and defend their designs.
+
+Apr. 16                  Awards Announced                     Grand Prize and Superlative Award winners
+                                                              announced.
+
+
+
+
+          FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   7
+7. Registration and Submission
+Team Registration
+Teams must complete the Future Force Challenge registration form, available on the Future Force
+challenge page at vanderbilt.edu/national-security/research-challenge, by February 1, 2027, at 11:59
+p.m. Central Time. Registration confirms a team's intent to compete but does not guarantee eligibility
+or advancement.
+After registering, your team will receive a confirmation email with your Team ID and your team’s
+unique submission portal link. Please keep both. You will need your Team ID on all submitted
+materials and your portal link to submit.
+
+Submission Deadline and Method
+Registered teams must submit all required competition materials through the unique submission
+portal link provided in their registration confirmation email. The submission window opens
+December 15, 2026, and all materials are due by February 17, 2027, at 11:59 p.m. Central Time.
+A complete submission must include:
+   1. Abstract
+   2. Thesis
+   3. Concept of Operations (CONOPS), using the Future Force CONOPS Shell
+   4. Video Briefing
+Only complete and eligible submissions will advance to Cycle 1.
+
+
+8. Required Submission Components and Formatting
+Abstract - Maximum 500 Words
+Provide a standalone summary of the proposed force design, its principal capabilities, basic concept
+of employment, and central rationale for mission success.
+
+Thesis - 5-10 Pages, Double-Spaced
+Defend the proposed force design through research and analysis. Explain the force-design logic,
+supporting evidence and assumptions, major risks and vulnerabilities, feasibility, and significant
+tradeoffs. Demonstrate why the proposed force is expected to accomplish the assigned mission
+under the conditions established in the official scenario. References are excluded from the page
+limit.
+
+Concept of Operations (CONOPS) - Required Shell
+Explain how the proposed force is organized, commanded, and employed to accomplish the
+assigned mission. The CONOPS must use the Future Force CONOPS Shell and include, at
+minimum:
+
+
+
+
+       FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   8
+    •   Force Design: force composition, organization, quantities, roles, and command
+        relationships.
+    •   Concept of Operations: how the force operates on the scenario terrain to accomplish the
+        mission.
+    •   Decision Support: major decision points, triggers, force responses, decision authorities,
+        and contingencies. Teams may use either a decision matrix or decision tree.
+Teams may add slides where necessary to clearly communicate their concept but should prioritize
+clarity and concision.
+
+Video Briefing - Maximum 3 Minutes
+
+Present the proposed force design through a concise operational pitch or commander’s brief-
+ing. The video should communicate the force’s central concept, decisive logic, and why the
+team expects it to accomplish the assigned mission. Teams are encouraged to bring their
+own style and voice to the briefing, as it is also an opportunity for the judges to get to know
+them. Production quality will not be independently evaluated; teams should prioritize clarity
+and substance over elaborate production.
+
+Formatting Requirements
+    •   Abstract and Thesis: English; 8.5 x 11-inch pages; 12-point font; 1-inch margins; Thesis
+        double-spaced; figures/tables/charts may use 8-10-point font.
+    •   CONOPS: 16:9 format using the required shell; essential evaluative content must appear on
+        the slides; do not rely on animations or embedded media.
+    •   Video: MP4, landscape 16:9, minimum 1280 x 720 (720p), English narration clearly audible.
+
+Confidential Information and Privacy
+Submission materials shall not include any confidential, restricted, classified, or trade secret
+information. When submitting materials, you have no expectation of privacy regarding those
+submissions.
+
+
+9. Sources, AI Use, and Intellectual Property
+Sources and Academic Integrity
+Teams must appropriately cite external research, data, images, and other materials. Any recognized
+citation style may be used if applied consistently. Sources must be traceable. Fabricated citations,
+misrepresented evidence, plagiarism, and deliberate misrepresentation of authorship are prohibited.
+
+Use of Artificial Intelligence
+Teams may use generative AI and other computational tools to support research, coding, data
+analysis, writing, visualization, and presentation development. The Challenge evaluates student-
+developed ideas and force designs enabled by available tools, not the uncritical output of those
+tools.
+
+
+        FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   9
+   •      Student Ownership: submissions must reflect the team's intellectual contributions and
+          design decisions.
+   •      Verification: teams must verify AI-generated factual claims, citations, technical information,
+          and analytical outputs.
+   •      Transparency: teams must disclose substantive uses of generative AI, including the tools
+          used and how they contributed.
+   •      Defense of Work: teams must understand and be prepared to explain and defend all
+          aspects of their submission.
+
+Intellectual Property
+Teams retain ownership of all intellectual property rights in their submissions (except to the extent
+those submissions contain third party intellectual property). As a condition for participation, Teams
+grant Vanderbilt University a perpetual, irrevocable, worldwide, transferable, royalty-free, and non-
+exclusive license to use, reproduce, adapt, modify, publish, distribute, publicly perform, create a
+derivative work from, and publicly display all submission materials for any purpose, including display
+on the Vanderbilt website, with attribution to the Team and without compensation. Vanderbilt retains
+all rights to Vanderbilt intellectual property and trademarks. You additionally give Vanderbilt
+University the right to make use of your name, image, and likeness in connection with advertising the
+event or Vanderbilt University's mission. This may include social media and other marketing
+distribution channels highlighting your participation in the event.
+
+
+10. Explanation of Judging Cycles
+The Challenge uses three independent evaluation cycles. Each cycle serves as an advancement
+gate; scores from earlier cycles do not mathematically carry forward into later cycles.
+
+Cycle                  Evaluation                           Outcome
+
+Cycle 0                Qualification Review                 Classify all eligible submissions (Pass/Fail)
+
+Cycle 1                Qualitative Assessment               All eligible submissions >> Top 10
+
+Cycle 2                Simulation Evaluation                Top 10 >> Top 5
+
+Cycle 3                Final Expert Panel                   Top 5 >> Competition winners
+
+
+Cycle 0 - Qualification Review
+Submissions will be reviewed to confirm that they meet the Challenge's eligibility, submission, and
+administrative requirements. This is a pass/fail review and is not scored.
+
+Cycle 1 - Qualitative Assessment
+Submissions are scored out of 100 points using the published Cycle 1 criteria. The ten highest-
+scoring teams advance to Cycle 2.
+
+
+
+
+          FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   10
+Cycle 2 - Simulation Evaluation
+The ten advancing force designs are translated into the Future Force simulation environment and
+evaluated against the standardized Red force and operational conditions. Each team will be
+simulated three times, and the results will be averaged for scoring.
+
+Cycle 3 - Final Expert Panel
+Each finalist team will deliver a 4-minute presentation followed by 15 minutes of questions from the
+judging panel. Finalists may not redesign or replace their submitted force after Cycle 2, but may
+identify lessons and potential adaptations when interpreting their simulation performance.
+
+
+11. Published Judging Criteria and Weights
+Cycle 0 - Qualification Review
+Submissions will be reviewed for:
+    •   Team and faculty adviser eligibility
+    •   Completion of all required submission components
+    •   Compliance with required formats, page/time limits, and submission procedures
+    •   Compliance with Challenge rules and stated constraints
+    •   Submission by the published deadline
+All qualified submissions will advance to Cycle 1: Qualitative Assessment.
+
+Cycle 1 - Qualitative Assessment
+Criterion                                                             Weight
+
+Understanding of the Mission & Problem                                15%
+
+Force Design & Integration                                            25%
+
+Concept of Operations                                                 25%
+
+Evidence, Assumptions & Analysis                                      20%
+
+Feasibility, Risk & Tradeoffs                                         15%
+
+
+Cycle 2 - Simulation Evaluation
+Criterion                                                             Weight
+
+Mission Accomplishment                                                50%
+
+Human Risk & Force Survivability                                      15%
+
+
+
+
+        FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   11
+Criterion                                                             Weight
+
+Resource Efficiency                                                   10%
+
+Speed & Responsiveness                                                10%
+
+Resilience                                                            10%
+
+Force Efficiency & Scalability                                        5%
+
+
+Cycle 3 - Final Expert Panel
+Criterion                                                             Weight
+
+Defense of Force Design & CONOPS                                      30%
+
+Interpretation of Simulation Performance                              30%
+
+Integration, C2 & Decision-Making                                     20%
+
+Expert Q&A & Command of the Concept                                   20%
+
+
+
+12. Judging Decisions and Competition Administration
+Evaluation of competition submissions necessarily involves the professional judgment of evaluators
+and judges applying the published criteria. Scores, advancement decisions, finalist selections, award
+determinations, and other substantive judging decisions are final and are not subject to appeal, re-
+scoring, or re-judging at the request of a participant or team.
+Participants may report a suspected administrative error, violation of the competition rules, conflict of
+interest, or other procedural concern to the Vanderbilt Institute of National Security. A disagreement
+with a judge's evaluation, score, interpretation, or professional judgment does not, by itself,
+constitute grounds for review.
+Participants may not contact judges directly to contest, influence, or seek reconsideration of an
+evaluation or competition result.
+The Vanderbilt Institute of National Security reserves the right to interpret and apply the competition
+rules; verify eligibility and compliance; address unforeseen circumstances; correct administrative or
+technical errors; and take reasonable actions necessary to protect the fairness, integrity, safety, and
+orderly administration of the Challenge. Failure to comply with competition rules may result in
+corrective action, including disqualification, when appropriate.
+
+Non-Discrimination
+Vanderbilt University does not discriminate against individuals on the basis of their race, color,
+national or ethnic origin, religion, sex, sexual orientation, gender identity, gender expression,
+pregnancy and related conditions, parental status, age, disability, military service, veteran status,
+genetic information, or any other classification protected by law in its programs and activities. Future
+
+        FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   12
+Force: The Autonomous Warfare Challenge, including eligibility, evaluation, and awards, is
+administered in accordance with Vanderbilt University's Non-Discrimination Policy. Questions or
+concerns may be directed to the Vanderbilt Institute of National Security at
+nationalsecurityinnovation@vanderbilt.edu or to the Equal Opportunity and Access Office at
+eoa@vanderbilt.edu or (615) 343-9336.
+
+
+13. Frequently Asked Questions
+Do team members need a military, engineering, or national security background?
+No. Students from all academic disciplines are welcome. The Challenge is designed as a research
+and learning opportunity, and interdisciplinary teams are strongly encouraged.
+
+Can students from different universities form a team?
+No. All student members must attend the same eligible institution, and the team must have a faculty
+adviser from that institution.
+
+What may the faculty adviser contribute?
+Faculty advisers may provide administrative oversight, feedback, research direction, and general
+guidance, but may not produce submission materials or compete on the team's behalf.
+
+May teams consult outside experts or other faculty?
+Yes, on a limited advisory basis. All substantive ideas, analysis, design decisions, and submission
+materials must remain the student team's work.
+
+Can we revise or replace our submission before the deadline?
+Teams may replace submitted materials until the February 17 deadline; the most recent complete
+submission received before the deadline is final. No revisions are permitted after the deadline except
+to address an organizer-authorized administrative or technical issue.
+
+How should we disclose AI use?
+Identify any generative AI tools used substantively and briefly describe how they contributed.
+Complete prompt histories are not required, nor is disclosure of routine spelling or grammar
+assistance.
+
+What should we do when the scenario does not specify information we need?
+Teams may make reasonable assumptions and should clearly identify significant assumptions.
+Material ambiguities that could affect all teams should be sent to
+nationalsecurityinnovation@vanderbilt.edu or raised during an official competitor webinar. Vanderbilt
+may publish clarifications for all competitors.
+
+Can teams propose capabilities that do not currently exist?
+Yes. Teams may propose existing or notional capabilities, provided significant performance
+assumptions are clearly identified and supported by a reasonable technical or analytical basis and
+documented in their Thesis.
+
+
+
+
+       FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   13
+Will every capability be represented exactly in the simulation?
+Not necessarily. Vanderbilt and ICONS may use standardized or representative simulation
+parameters to approximate an intended operational effect while preserving comparable evaluation
+across teams.
+
+Will teams have access to the official simulation before submitting?
+No. Teams may use their own analytical, modeling, simulation, or computational tools to develop
+and test their concepts.
+
+Are teams required to use every operational domain?
+No. Teams should design the force they believe best accomplishes the mission. Capabilities need
+not be included in every domain solely for representation.
+
+Do earlier-round scores count toward final awards?
+No. Each cycle is an independent gate. Cycle 1 selects the Top 10, Cycle 2 selects the Top 5, and
+Cycle 3 determines the winners.
+
+May finalists revise their designs after simulation?
+No. Finalists may not redesign or replace their submitted force. They may use simulation results to
+identify strengths, limitations, lessons, and potential adaptations during Cycle 3.
+
+What results will teams receive?
+All teams will be notified of advancement status. Finalists will receive a standardized summary of
+Cycle 2 simulation performance before the final panel. Detailed judge notes, model internals, and full
+replays are not guaranteed.
+
+Is remote participation available for finalists?
+At least two student representatives must attend the Asness Summit in person. Remote participation
+for additional team members may be considered but is not guaranteed.
+
+Will Vanderbilt offer opportunities to ask questions?
+Yes. Vanderbilt plans to host virtual competitor information session(s). Dates and access information
+will be announced separately. Questions may also be sent to
+nationalsecurityinnovation@vanderbilt.edu.
+
+
+
+
+       FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY   14
+

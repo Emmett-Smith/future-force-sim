@@ -72,3 +72,14 @@ reserve share, and add-on packages from a catalog menu (~2% of the budget cap pe
 the budget and personnel caps by trimming the largest contributor by 10%. Every candidate runs on the same
 (variant, COA, seed) cells. The objectives are to maximise the robust score `mean - lam x std`, minimise cost, and minimise mean Blue
 casualties. The top designs are saved as YAML, with evidence JSON and an optional confirmation MC.
+
+## Scoring profiles and re-scoring (2026-12-20)
+* `scoring.yaml: profiles.eval_framework_2026` gives the four official Mission Accomplishment conditions (SRC_FF_EVAL_FRAMEWORK
+  pp. 3-4) at 0.25 each, and adds `personnel_exposure` to Human Risk. The formulas are in the scoring.yaml comments and in
+  MODEL_REFERENCE §10. `ScenarioSpec.scoring_profile` selects the profile (None = default, unchanged).
+  Precedence: explicit `profile=` argument, then a profile already applied to `config`, then the scenario field.
+* `python -m sim.analytics.rescore --study S` re-scores stored runs from their metric columns. It writes
+  `results/summary/rescore_<S>.csv/json`.
+* Five-year fieldability: `data/fielding.yaml` is checked in `sim/core/design_tools.validate_design`, and
+  `optimizer.build_menu` filters on it. The optimizer also skips seed designs that use `beyond_5yr` platforms.
+  `apply_genome` now resets lost-link `autonomous_engage_within_roe` to `hold` whenever it lowers an element below AUTONOMOUS.

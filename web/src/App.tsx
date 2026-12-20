@@ -12,6 +12,7 @@ import type { BottomTab, LeftTab, RightTab } from "./store/types";
 const MapView = lazy(() => import("./components/map/MapView"));
 const ForceBuilder = lazy(() => import("./components/builder/ForceBuilder"));
 const RedCoaPanel = lazy(() => import("./components/RedCoaPanel"));
+const GeorefPanel = lazy(() => import("./components/GeorefPanel"));
 const MonteCarloPanel = lazy(() => import("./components/analysis/MonteCarloPanel"));
 const SensitivityPanel = lazy(() => import("./components/analysis/SensitivityPanel"));
 const OptimizerPanel = lazy(() => import("./components/analysis/OptimizerPanel"));
@@ -101,6 +102,7 @@ export function App() {
             >
               <Tab id="builder" title="Force Builder" panel={<Suspense fallback={fallback}><ForceBuilder /></Suspense>} />
               <Tab id="redcoa" title="Red COA & Run" panel={<Suspense fallback={fallback}><RedCoaPanel /></Suspense>} />
+              <Tab id="georef" title="Georeference" panel={<Suspense fallback={fallback}><GeorefPanel /></Suspense>} />
             </Tabs>
           </Panel>
           <PanelResizeHandle className="ffs-resize-h" />

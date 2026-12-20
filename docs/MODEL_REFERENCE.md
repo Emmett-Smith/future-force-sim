@@ -75,8 +75,9 @@ Effective range of one sensor against one target:
 * `M = moving_detect_mult` for a moving target [A-DET-06]; a GMTI radar cannot see a stationary land target.
 
 Chance of detection on one look, at slant range r: `p = pd × max(0, 1 − (r/R_eff)²) × F_sensor × F_target × pd_mult` [A-DET-01].
-`F_sensor` / `F_target` are named modifiers (uncrewed observers get `autonomy_pd_mult` [A-AUT-01];
-jamming, smoke, etc. come from domain packages). Air radars ignore aircraft below `min_alt_target_m`.
+`F_sensor` / `F_target` are named modifiers (Blue uncrewed observers get `autonomy_pd_mult` [A-AUT-01],
+Red uncrewed observers `red_autonomy_pd_mult` [A-AUT-04] -- split by side so "better Blue autonomy" or the
+`conservative_autonomy` variant never changes Red's drones; jamming, smoke, etc. come from domain packages). Air radars ignore aircraft below `min_alt_target_m`.
 
 Chance a unit is detected during one tick: `P = 1 − (1 − p)^(√n_obs × looks × √n_tgt)`, with
 `looks = dt / scan_interval_s` (≥ 1). The square roots mean more observers / bigger formations help,
@@ -93,7 +94,8 @@ A track not re-detected for `track_timeout_s` is dropped [A-DET-07]; a track old
 * **Rate.** Aggregate: expected shots `shots_per_hour × dt/3600 × count` (whole part + random
   remainder). Entity: one shot interval at a time. Capped by ammunition.
 * **Kill probability per shot:** `Pk_eff = pk[target class] × pk_mult × F_shooter × F_target × S` [A-ATT-01] where
-  `F_shooter` includes `1 − 0.5 × suppression`, `autonomy_pk_mult` for uncrewed HOTL/autonomous shooters [A-AUT-02],
+  `F_shooter` includes `1 − 0.5 × suppression`, `autonomy_pk_mult` for Blue uncrewed HOTL/autonomous shooters [A-AUT-02]
+  (Red: `red_autonomy_pk_mult` [A-AUT-05]),
   `red_fires_mult` / `red_ad_mult` for Red artillery / air defence [A-RED-05, A-RED-04];
   `F_target` includes prepared defence `1 − (1 − prepared_defense_mult) × posture` [A-ATT-03] and the
   land-cover `cover_pk_mult`; `S = unobserved_fire_mult` on a stale track [A-ATT-06].
@@ -114,7 +116,8 @@ Suppression halves combat power and Pk at full value and slows movement (`× (1 
 
 ### 6. Movement
 Speed = (road speed on road cells, otherwise cross-country speed) × land-cover factor × SPEED modifiers
-(`red_speed_mult × coa.speed_mult` for Red [A-RED-06]) × (1 − 0.5 × suppression). Aircraft fly at cruise
+(`red_speed_mult × coa.speed_mult` for Red [A-RED-06]; `logistics.fuel` = 0 for a vehicle with an empty
+tank, see §9) × (1 − 0.5 × suppression). Aircraft fly at cruise
 speed ignoring terrain; boats stay on water. Units follow A* paths over the terrain.
 
 ### 7. Default behaviour (only if no domain behaviour is installed)
@@ -134,12 +137,46 @@ culminates when manoeuvre + armour combat power falls below `red_force_breakpoin
 * Kill chain: attempts = Red entities ever detected by Blue; completions = of those, engaged by Blue.
   Sensor-to-shooter time = first engagement time − first detection time, per track.
 * Costs: force = Σ initial platforms × unit cost (incl. C2 nodes); losses = Σ lost × unit cost; munitions = Σ shots × cost per shot.
+* Not losses: expended single-use effectors (counted as munitions, D-016) and uncrewed reliability
+  failures (§9; mission aborts, platform assumed recovered after the battle). Both still count as
+  surviving combat power in the final combat-power fraction.
+
+### 9. Logistics (`sim/domains/logistics/`, Phase.LOGISTICS, bookkeeping every 5 min [LOG-00])
+**Uncrewed reliability (`reliability.py`).** Uncrewed, non-expendable platforms (not loitering munitions /
+one-way attack craft / space services) fail at random with a constant rate: during an interval each one
+fails with probability `1 − exp(−Δt_op / MTBF_eff)`, `MTBF_eff = MTBF × m`, where MTBF is the catalog
+`reliability_mtbf_h` (operating hours) or `uxs_default_mtbf_h` [A-AUT-06] and `m = uxs_reliability_mult`
+[A-AUT-03] for Blue, 1.0 for Red. `Δt_op` counts operating time: aircraft operate for their airborne fraction
+`E/(E+T)` and not while grounded; all other platforms operate continuously from scenario start. Implemented
+as an exponential "next failure" clock per entity (same distribution as a per-interval binomial draw, much
+cheaper), own RNG stream per entity. A failure permanently removes the platform for the rest of the scenario
+(`PlatformFailure` event); it is not a combat loss, casualty or loss cost. Crewed platforms' reliability is
+folded into the design quantities / availability assumptions and is not simulated.
+
+**Fuel (`supply.py`).** Wheeled and tracked vehicles and surface vessels burn `distance_km / range_km` of a
+tank; notional ranges [LOG-01]: tracked 400 km, wheeled 600 km, surface vessel 800 km. Empty tank → speed 0
+until refuelled. Foot infantry, aircraft (sortie model), UUVs and the resupply vehicles themselves are not
+fuel-limited.
+
+**Resupply (`supply.py`).** Units with a finite ammunition basic load or fuel below full are restored at
+`resupply_rate_mult` [A-LOG-01] × (Σ over resupply vehicle units in reach of `r × count_v / Σ count_served`
++ supply-point rate) basic loads per hour per platform, capped at the full load (each vehicle delivers `r`
+platform basic loads per hour, shared over the platforms it serves; same totals in both fidelities). Resupply vehicles: catalog tags `resupply_rate_per_h:r`,
+`resupply_radius_m:R` (blue truck 0.25 /h within 2.5 km, resupply UGV 0.15 /h within 2 km; notional). Supply points: Blue's Camp and Port objectives while Blue
+holds them, radius 5 km [LOG-02], 0.10 basic loads/h [LOG-03], not split (depot stock assumed sufficient for 36 h).
+Red has no supply points and its catalog logistics truck carries no `resupply` tag, so Red fights on its basic
+load. Aircraft rearm through their sortie turnaround (air.sortie) and single-use effectors are never restored.
+Metrics: `logistics.<side>_rounds_resupplied`, `_fuel_resupplied`, `_units_out_of_ammo`, `_units_out_of_fuel`,
+`_uxs_failures`; events `SupplyExhausted`, `Resupplied`, `PlatformFailure`.
 
 Non-ModelParams structural constants (for ASSUMPTIONS.md): sensor eye height 2 m AGL; signature
 exponents 1/4 and 1/2; detection curve `1 − u²`; √-count diminishing returns; minimum concealment
 factor 0.05; arrival tolerance 150 m; LOC buffer 1.5 km; time-to-defence 80 % / 300 m; metric
 sampling 60 s; impassable-cell escape speed 25 % of cross-country; built-in C2 node (6 crew,
-USD 1 M, signature 1.5) when a design's C2 node has no catalog platform.
+USD 1 M, signature 1.5) when a design's C2 node has no catalog platform. Logistics (all notional):
+bookkeeping interval 300 s [LOG-00]; fuel ranges tracked 400 / wheeled 600 / surface vessel 800 km
+[LOG-01]; supply-point radius 5 km [LOG-02] and rate 0.10 basic loads/h [LOG-03]; one rate restores
+both ammunition and fuel; supply-point throughput not split among units.
 
 ## 2. Terrain, line of sight, movement and daylight
 
@@ -766,13 +803,13 @@ returns the tree for the CONOPS slides. **Succession:** command is held by the h
 main CPs in design order (primary, then alternate), then TAC CP, ship, fires cell. A decision point can
 also transfer command explicitly (`relocate_c2` to another node, after a 10 min handover).
 
-### 2. Communications network (`c2.comms`, every 60 s)
+### 2. Communications network (`c2.comms`, every 120 s + on topology events)
 * Nodes: Blue entities with comms + CPs/relays + one virtual SATCOM node. CPs and `mesh_relay` platforms
   form the backbone and relay traffic; other entities are leaves (they talk, but do not relay).
 * Radio link between two nodes if distance <= min(ranges) (relays get x(1 + min(0.5, height/400 m))).
 * Link quality = (1 - 0.4 (d/R)^2) x (1 - jam_comms_effect x worst jamming at either end) x other COMMS
   modifiers x 0.5 per end under cyber "degrade". Usable if quality >= `jam_link_loss_threshold` and the
-  link passes this minute's availability draw (`comms_base_reliability`). Jamming therefore *shrinks
+  link passes this refresh's availability draw (`comms_base_reliability`). Jamming therefore *shrinks
   effective range*: long links fail first.
 * SATCOM: terminals link via the SATCOM node when space reports it available, with probability
   `satcom_availability x (1 - outage)`, quality 0.85, half as sensitive to ground jamming, +1 s latency.
@@ -782,6 +819,19 @@ also transfer command explicitly (`relocate_c2` to another node, after a 10 min 
   (2 updates). Cyber "deny" removes a CP (a CP with `redundancy >= 2` is only degraded).
 * Outputs: `world.c2` (root, node status, graph + articulation points = single points of failure),
   `blackboard["c2.links"]` for the replay map. The engine's comms-uptime metric reads `connected`.
+* **Update cadence (A-C2-10, notional).** The network is rebuilt every `COMMS_UPDATE_S` = 120 s of
+  simulated time (`sim/c2/runtime.py`), and *immediately* on the tick when something discrete changes
+  the network: a command post or relay is destroyed, displaces or is grounded; a jamming, cyber-C2 or
+  SATCOM-outage zone starts or ends; SATCOM service drops; command is handed over; EMCON is ordered;
+  the Red HQ is lost. Between refreshes every entity keeps its last link, quality and latency
+  (positions are effectively sampled every 2 min: a ground unit moves 1-2 km in that time, small
+  against 10-30 km radio ranges; a moving jammer's footprint is likewise re-sampled at the refresh).
+  The random link-availability draw is made once per refresh and holds until the next one. 120 s
+  equals the lost-link timeout, so lost-link behaviour starts on the same schedule as before; if a
+  forced refresh shifts the timer, the authority/lost-link check still runs on the tick the timer
+  expires. Why: the graph rebuild was ~30 % of aggregate run time when done every 60 s tick; halving
+  the cadence keeps Monte Carlo throughput within the performance budget while keeping every
+  discrete C2 event (node loss, EW on/off, succession) on the tick it happens.
 
 ### 3. Kill chain: sensor -> C2 -> shooter
 1. Sensor detects at t0 (if it is cut off, the report leaves when it reconnects).
@@ -910,3 +960,38 @@ reserve share, and add-on packages from a catalog menu (~2% of the budget cap pe
 the budget and personnel caps by trimming the largest contributor by 10%. Every candidate runs on the same
 (variant, COA, seed) cells. The objectives are to maximise the robust score `mean - lam x std`, minimise cost, and minimise mean Blue
 casualties. The top designs are saved as YAML, with evidence JSON and an optional confirmation MC.
+
+### Scoring profile `eval_framework_2026` and five-year fieldability (analytics, 2026-12-20)
+**Why.** The official Submission & Evaluation Framework (SRC_FF_EVAL_FRAMEWORK pp. 3-4) defines Cycle 2 Mission
+Accomplishment (50%) as "the degree to which the four victory conditions are achieved". A scenario selects this profile with
+`scoring_profile: eval_framework_2026`. If the field is left empty, the original profile is used and its numbers do not change.
+The six criterion weights (50/15/10/10/10/5) are the same in both profiles.
+
+**Mission Accomplishment = 25% for each condition.** The framework does not rank the conditions, so equal weights add nothing it does not say.
+Each condition is a 0-1 score built only from measures the engine already records. `ramp` is a linear ramp between two anchors.
+* *Retain key terrain* = 0.4 x time-averaged Blue control of Camp Oland and the Port (half weight each) + 0.6 x whether each is
+  Blue-held at the end (half each).
+* *Defeat the Red offensive* = 0.30 x (1 - Red penetration fraction) ["no breakthrough"] + 0.20 x (1 - weighted share of
+  objectives Red holds at the end) ["objectives not seized"] + 0.25 x Red culmination (1 if Red culminated before PL DELTA,
+  partial credit otherwise) + 0.25 x ramp(Red combat power left: 50% or less -> 1, 100% -> 0) ["unable to continue"].
+* *Preserve sufficient Blue combat power* = ramp(Blue combat power left: 40% or less -> 0, 75% or more -> 1).
+* *Preserve mission-critical infrastructure* = 0.35 x port throughput fraction + 0.25 x fraction of time the Camp-Port line
+  of communication is open + 0.40 x time-averaged Blue control of the other designated infrastructure objectives (power,
+  airfield, bridge, comms). This is multiplied by (1 - 0.5 x civilian-harm index) when a run records one. No current
+  domain records a civilian-harm index, so no penalty is applied and the score notes say so.
+
+**Other criteria.** The published working measure for Human Risk names personnel "casualties/exposure". This profile adds
+`personnel_exposure` = ramp(personnel deployed forward of the Port: 0 -> 1, personnel cap -> 0) at 10% inside Human Risk. The
+casualty weight drops from 50% to 40% to make room. The default sub-metrics already cover the working measures for Resources,
+Speed, Resilience and Force efficiency, so those are unchanged. Every component weight and anchor is notional and lives in
+`sim/analytics/scoring.yaml: profiles`.
+
+**Re-scoring stored studies.** Run `python -m sim.analytics.rescore --study <study>`. It rebuilds each run's measures from the
+stored row, re-scores them under every profile, and summarises with the normal Monte Carlo statistics. Under the default profile it
+reproduces the stored totals exactly.
+
+**Five-year fieldability (hard constraint).** The Scenario Package (SRC_FF_SCENARIO_PACKAGE p. 3) asks for existing systems and
+technologies "that could reasonably be fielded within the next five years". `data/fielding.yaml` gives every Blue platform one of
+three statuses: `fielded`, `near_term` (fieldable by end-2031) or `beyond_5yr`. Each entry has a rationale and either a verified source or
+`assumption: true`. The design validator reports an error for any `beyond_5yr` platform. It reports a warning for a Blue platform
+missing from the register, or for a `contested` entry. The optimizer's add-on menu only offers `fielded` and `near_term` platforms.

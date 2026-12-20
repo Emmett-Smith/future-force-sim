@@ -61,14 +61,17 @@ def clear_cache() -> None:
 
 
 # ---- scenario ---------------------------------------------------------------------------
-def scenario_path(scenario_id: str = "oland_notional") -> Path:
+def scenario_path(scenario_id: str | None = None) -> Path:
+    from sim.core.scenario_select import default_scenario_id
+
+    scenario_id = scenario_id or default_scenario_id()
     p = Path(scenario_id)
     if p.suffix in (".yaml", ".yml") and p.exists():
         return p
     return SCENARIO_DIR / f"{scenario_id}.yaml"
 
 
-def get_scenario(scenario_id: str = "oland_notional") -> ScenarioSpec:
+def get_scenario(scenario_id: str | None = None) -> ScenarioSpec:
     p = scenario_path(scenario_id)
 
     def build() -> ScenarioSpec:

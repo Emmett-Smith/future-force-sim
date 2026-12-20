@@ -787,6 +787,12 @@ may register modifiers / effect zones during that call."""
 # --------------------------------------------------------------------------------------
 
 
+def _default_scenario_id() -> str:
+    from sim.core.scenario_select import default_scenario_id
+
+    return default_scenario_id()
+
+
 @dataclass(slots=True)
 class RunSpec:
     design_id: str
@@ -794,7 +800,7 @@ class RunSpec:
     variant: str = "baseline"
     seed: int = 0
     fidelity: Fidelity = Fidelity.AGGREGATE
-    scenario_id: str = "oland_notional"
+    scenario_id: str = field(default_factory=lambda: _default_scenario_id())
     duration_h: float | None = None  # None => scenario default
     dt_s: float | None = None  # None => fidelity default (aggregate 60 s, entity 10 s)
     param_overrides: dict[str, Any] = field(default_factory=dict)  # ModelParams field -> value

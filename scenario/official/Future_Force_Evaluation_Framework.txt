@@ -1,0 +1,189 @@
+                      VANDERBILT INSTITUTE OF NATIONAL SECURITY
+
+
+
+                 FUTURE FORCE
+Submission & Evaluation Framework | The Autonomous Warfare Challenge
+
+
+
+
+      FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY
+1. Competition Architecture
+Future Force: The Autonomous Warfare Challenge evaluates team force designs through three
+independent evaluation cycles. Each cycle serves as an advancement gate; scores do not
+mathematically carry forward from one cycle to the next.
+
+ Cycle                 Evaluation                            Outcome
+
+ Cycle 0               Qualification Review                  Classify all eligible submissions (Pass/Fail)
+
+ Cycle 1               Qualitative Assessment                All eligible submissions -> Top 10 advance
+
+ Cycle 2               Simulation Evaluation                 Top 10 -> Top 5 advance
+
+ Cycle 3               Final Expert Panel                    Top 5 -> winners selected
+
+
+
+Cycle 0 asks: Is the submission complete and eligible to advance?
+Cycle 1 asks: Is this a well-designed, well-supported force concept?
+Cycle 2 asks: Does this force accomplish the mission, and how well does it perform?
+Cycle 3 asks: Does the team understand, interpret, and credibly defend its force design and
+performance?
+
+
+2. Submission Components
+ Component               Purpose              Requirement                    Core Question
+
+ Abstract                Summarize            No longer than 500 words       What are you proposing?
+
+ Thesis                  Argue & prove        5-10 pages, double-spaced      Why should this force design
+                                                                             succeed?
+
+ CONOPS                  Operationalize       Required shell; cover +        How does this force actually
+                                              minimum 3 content slides       fight?
+
+ Video                   Brief & defend       No longer than 3 minutes       Can you clearly communicate the
+                                                                             concept and decisive logic?
+
+
+
+Together, the submission components must provide sufficient information to evaluate the force
+qualitatively and, for advancing teams, translate the proposed force and its intended behavior into
+the Cycle 2 simulation environment.
+
+
+
+
+          FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY 2
+3. Cycle 1 - Qualitative Assessment
+All complete and eligible submissions are evaluated using the published rubric below. The ten
+highest-scoring teams advance to Cycle 2.
+
+ Criterion                         Points     Evaluation Focus
+
+ Understanding of the Mission &    15         Mission, operating environment, Red force, constraints, and
+ Problem                                      conditions for mission success.
+
+ Force Design & Integration        25         Coherence and integration of autonomous, uncrewed, crewed,
+                                              and human-directed capabilities.
+
+ Concept of Operations             25         Organization, command, employment, sequencing, decision
+                                              points, and adaptation to significant scenario events.
+
+ Evidence, Assumptions &           20         Credibility of research and assumptions, analytical reasoning,
+ Analysis                                     traceability, and treatment of uncertainty.
+
+ Feasibility, Risk & Tradeoffs     15         Requirements, dependencies, vulnerabilities, risks, and
+                                              significant design tradeoffs.
+
+
+
+4. Cycle 2 - Simulation Evaluation
+The ten advancing force designs will be tested in a purpose-built computational wargaming
+environment developed for the Future Force Challenge by ICONS. The environment will represent
+the Challenge scenario, including the Red force and relevant operational conditions.
+Vanderbilt and ICONS will translate each advancing team's force design into this common
+environment based on its submitted capabilities, assumptions, CONOPS, and intended employment.
+Teams will not control their forces during simulation execution.
+Each force design will be simulated three times, and the results will be averaged for scoring. Cycle 2
+evaluates whether the proposed force accomplishes the assigned mission and how effectively it
+performs as an integrated force.
+
+Mission Accomplishment
+The Simulation will assess mission accomplishment against four conditions derived from the mission
+and desired end state established in the official Challenge scenario. These conditions provide the
+common operational objectives against which all advancing force designs will be evaluated.
+    1. Retain Key Terrain: Joint Force Next retains effective control of Camp Oland and the Port of
+       Oland.
+    2. Defeat the Red Offensive: Torrike fails to achieve a sustainable breakthrough or seize its
+       assigned objectives and is unable to continue the offensive effectively.
+    3. Preserve Sufficient Blue Combat Power: Joint Force Next retains sufficient combat
+       capability to continue defending Camp Oland and the Port of Oland and support follow-on
+       operations.
+
+
+        FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY 3
+    4. Preserve Mission-Critical Infrastructure: Camp Oland, the Port of Oland, and other
+       designated mission-critical infrastructure remain sufficiently functional to support continued
+       operations.
+Teams are expected to accomplish the mission while limiting civilian harm and unnecessary damage
+to civilian infrastructure. Where represented in the simulation, civilian harm and infrastructure effects
+may affect Mission Accomplishment and/or other applicable criteria.
+
+Simulation Performance
+ Criterion                         Weight     Working Measure
+
+ Mission Accomplishment            50%        Degree to which the four victory conditions are achieved.
+
+ Human Risk & Force                15%        Personnel casualties/exposure, crewed losses, and
+ Survivability                                preservation of combat capability.
+
+ Resource Efficiency               10%        Resources committed, consumed, or lost relative to
+                                              operational effects.
+
+ Speed & Responsiveness            10%        Detection-to-response timelines and timely defeat of
+                                              significant threats.
+
+ Resilience                        10%        Performance after attrition, jamming, C2 degradation, or loss
+                                              of key capabilities.
+
+ Force Efficiency & Scalability    5%         Operational effect relative to force size and resource
+                                              requirements.
+
+
+
+
+Translation into the Simulation Environment
+Teams are responsible for clearly defining their proposed force through the required submission
+materials. Vanderbilt and ICONS will translate advancing force designs using a consistent
+methodology intended to provide comparable treatment across teams.
+Translation will draw from the CONOPS, Decision Support matrix or tree, and other required
+submission information. Teams should provide sufficient detail to establish what their force can do
+and how it is intended to operate, respond, and make decisions under the conditions of the scenario.
+Where a proposed capability cannot be represented directly, Vanderbilt and ICONS may use
+standardized or representative simulation parameters, capabilities, or effects to approximate its
+intended operational function. Blue force behavior during simulation execution will be derived from
+the team's submitted force design and CONOPS.
+Cycle 2 evaluates the force design and operational concept as submitted. Teams will not configure,
+code, or control the simulation during execution.
+
+
+
+
+        FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY 4
+5. Cycle 3 - Final Expert Panel
+The five finalists will participate in the final expert-panel evaluation at the 2027 Asness Summit on
+April 14, 2027. Each team will deliver a 4-minute presentation followed by 15 minutes of questions.
+Finalists may not redesign or replace their submitted force after Cycle 2. They will receive a
+standardized summary of Cycle 2 simulation performance in advance and may identify strengths,
+limitations, lessons, and potential adaptations when defending their concept.
+
+ Criterion                         Weight     Evaluation Focus
+
+ Defense of Force Design &         30%        Explain and substantiate major force-design and employment
+ CONOPS                                       choices.
+
+ Interpretation of Simulation      30%        Explain why the force performed as it did; identify strengths,
+ Performance                                  limitations, failures, and lessons.
+
+ Integration, C2 & Decision-       20%        Defend integration, command relationships,
+ Making                                       human/autonomous roles, decision authorities, and
+                                              responses.
+
+ Expert Q&A & Command of the       20%        Respond directly and credibly regarding evidence,
+ Concept                                      assumptions, risks, vulnerabilities, tradeoffs, and implications.
+
+
+Cycle 3 Expert Panel
+
+Cycle 3 submissions will be evaluated by a five-member panel of national security experts.
+The panel will be headed by General Paul M. Nakasone (Ret.) and joined by four
+distinguished colleagues from across the national security community.
+
+
+
+
+        FUTURE FORCE: THE AUTONOMOUS WARFARE CHALLENGE | VANDERBILT INSTITUTE OF NATIONAL SECURITY 5
+

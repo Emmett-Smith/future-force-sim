@@ -195,3 +195,20 @@ body { font-size: 12px; }
 .ffs-tornado-labels div { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; font-size: 10px !important; }
 .ffs-tornado-axis { display: flex; justify-content: space-between; font-size: 10px !important; margin-top: -16px; }
 .recharts-legend-item-text { color: var(--ink2) !important; }
+
+/* --- Georeference tool */
+.ffs-georef-row { border: 1px solid var(--line); background: var(--bg2); border-radius: 3px; padding: 4px 6px; margin-bottom: 6px; font-size: 11px; }
+.ffs-georef-row .bp5-slider { min-width: 0; height: 18px; }
+.ffs-georef-callout.bp5-callout { padding-top: 6px; padding-bottom: 6px; font-size: 11px; margin: 6px 0; }
+.ffs-georef-table td { vertical-align: middle !important; }
+.ffs-georef-num { width: 78px; }
+.ffs-georef-help { padding-left: 16px; margin: 8px 0 0; line-height: 1.5; }
+.ffs-georef-dialog.bp5-dialog { width: min(1400px, 94vw); padding-bottom: 0; }
+.ffs-georef-dialog-body.bp5-dialog-body { margin: 8px; }
+.ffs-georef-imgwrap { max-height: 72vh; overflow: auto; background: #0e1318; border: 1px solid var(--line); text-align: center; }
+.ffs-georef-imgbox { position: relative; display: inline-block; line-height: 0; }
+.ffs-georef-imgbox img { cursor: crosshair; display: block; user-select: none; }
+.ffs-georef-mark { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; line-height: 16px; border-radius: 50%; background: rgba(255, 120, 40, 0.9); border: 1px solid #0a0d10; color: #0a0d10; font: 700 10px var(--mono); text-align: center; pointer-events: none; }
+.ffs-georef-mark.active { background: rgba(255, 200, 60, 0.95); }
+.ffs-map-picking, .ffs-map-picking canvas { cursor: crosshair !important; }
+.ffs-map-pick-hint { border-color: #f0b726; color: #fbd065; }

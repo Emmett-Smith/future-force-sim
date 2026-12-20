@@ -82,3 +82,87 @@ design_level:
   run_proxy_weight: 0.5
   scaling_down_weight: 0.6        # scaling score = 0.6 * retained-at-0.75 + 0.4 * headroom-closed-at-1.25
   scaling_up_weight: 0.4
+
+# ======================================================================================
+# Scoring profiles
+# ======================================================================================
+# The block above is the DEFAULT profile (Competitor-Guide-era sub-metrics; unchanged so stored
+# studies and golden tests keep their numbers). A scenario selects another profile with the
+# ScenarioSpec field `scoring_profile` (None = default). A profile overlays the default: it
+# REPLACES the sub-metric weights of the criteria it lists, ADDS/overrides refs, and may carry
+# `components` (weights inside a composite sub-metric). Top-level criterion weights stay
+# CYCLE2_WEIGHTS in every profile. scenario.scoring_refs still overrides refs last.
+#
+# eval_framework_2026 -- the official Submission & Evaluation Framework (Source:
+# SRC_FF_EVAL_FRAMEWORK pp. 3-4). Mission Accomplishment (50%) = "degree to which the four victory
+# conditions are achieved"; the framework gives no relative weights, so each condition gets 0.25
+# (equal weighting is the only choice that adds no information the document does not contain).
+# Every condition is a transparent weighted mean of metrics the engine already records (all 0..1,
+# 1 = condition fully achieved):
+#
+#   retain_key_terrain     = 0.4 * time-avg Blue control of Camp & Port (0.5/0.5)
+#                          + 0.6 * end-state hold of Camp & Port       (0.5/0.5)
+#   defeat_red_offensive   = 0.30 * (1 - Red penetration fraction)            ["no breakthrough"]
+#                          + 0.20 * (1 - weighted share of objectives Red holds at end) ["not seized"]
+#                          + 0.25 * Red culmination (same rule as default red_culmination)
+#                          + 0.25 * ramp(Red combat power left, red_cp_ineffective_frac -> 1, 1.0 -> 0)
+#                                                                              ["unable to continue"]
+#   preserve_combat_power  = ramp(Blue combat power left, cp_insufficient_frac -> 0,
+#                                 cp_sufficient_frac -> 1)    ["sufficient to keep defending"]
+#   preserve_infrastructure= (0.35 * port throughput frac + 0.25 * LOC open frac
+#                          + 0.40 * weighted time-avg Blue control of the other designated
+#                                   infrastructure objectives: kinds infrastructure/crossing/city)
+#                          * (1 - civ_harm_weight * civilian harm index)   [only if recorded]
+#
+# Civilian harm: the framework says it "may affect Mission Accomplishment and/or other criteria".
+# The engine records no civilian-harm metric yet, so the multiplier is 1 and a note is emitted.
+# When a domain records one of `civilian_harm_keys` in RunMetrics.extra (0..1), it applies.
+#
+# Other criteria vs the published working measures (p. 4): Human risk names "personnel
+# casualties/EXPOSURE"; exposure was not scored, so this profile adds `personnel_exposure`
+# (personnel deployed forward / personnel cap). Resources, Speed, Resilience and Force efficiency
+# measures are covered by the default sub-metrics, so they are unchanged.
+profiles:
+  eval_framework_2026:
+    description: "Official Evaluation Framework (SRC_FF_EVAL_FRAMEWORK pp. 3-4): four Mission Accomplishment conditions"
+    mission_model: four_conditions
+    provenance:
+      source: SRC_FF_EVAL_FRAMEWORK
+      note: "Condition names/definitions pp. 3-4; equal condition weights, component weights and anchors are notional: true (team model)"
+    criteria:
+      mission_accomplishment:
+        submetrics:
+          retain_key_terrain: 0.25
+          defeat_red_offensive: 0.25
+          preserve_combat_power: 0.25
+          preserve_infrastructure: 0.25
+      human_risk_survivability:
+        submetrics:
+          personnel_casualties: 0.40
+          personnel_exposure: 0.10   # working measure "casualties/exposure" (p. 4)
+          crewed_platform_losses: 0.20
+          uncrewed_loss_share: 0.15
+          combat_power_retained: 0.15
+    components:                    # weights inside each composite condition (each sums to 1)
+      retain_key_terrain:
+        control_time_avg: 0.4      # "retains effective control" throughout ...
+        end_state: 0.6             # ... and at the end (end state weighted higher: retention is judged at the end)
+      defeat_red_offensive:
+        breakthrough_denied: 0.30
+        objectives_not_seized: 0.20
+        red_culmination: 0.25
+        red_combat_ineffective: 0.25
+      preserve_infrastructure:
+        port_throughput: 0.35
+        loc_open: 0.25
+        other_infrastructure_control: 0.40
+    civilian_harm_keys: ["civil.harm_index", "civil.infrastructure_damage_frac"]
+    refs:                          # notional anchors (rationale in comments)
+      kt_camp_weight: 0.5          # framework names Camp and Port together, no ranking -> equal
+      kt_port_weight: 0.5
+      red_cp_ineffective_frac: 0.5 # Red left with <= 50% combat power scores 1.0 ("unable to continue")
+      cp_sufficient_frac: 0.75     # Blue keeps >= 75% combat power -> condition fully met
+      cp_insufficient_frac: 0.40   # Blue keeps <= 40% -> condition not met (linear between)
+      civ_harm_weight: 0.5         # full civilian harm (index 1) halves the infrastructure condition
+      exposure_ref_frac: 1.0       # personnel forward = 100% of personnel_cap scores 0
+      personnel_cap: 1500          # fallback when scenario.blue_constraints has no personnel_cap

@@ -8,6 +8,7 @@ import type {
   DesignSummary,
   EventRecord,
   FigureOut,
+  GeorefOverlay,
   ForceDesign,
   Frame,
   Health,
@@ -155,6 +156,14 @@ export const api = {
     if (hasExt) return `/api/export/figures/${enc(f.name)}`;
     return `/api/export/figures/${enc(f.name)}.${enc(fmt)}`;
   },
+  georefOverlays: () => request<GeorefOverlay[]>("/api/georef/overlays"),
+  createGeorefOverlay: (file: Blob, filename: string, meta: Record<string, unknown>) => {
+    const fd = new FormData();
+    fd.append("file", file, filename);
+    fd.append("meta", JSON.stringify(meta));
+    return request<GeorefOverlay>("/api/georef/overlays", { method: "POST", body: fd });
+  },
+  deleteGeorefOverlay: (id: string) => request<{ deleted: string }>(`/api/georef/overlays/${enc(id)}`, { method: "DELETE" }),
   terrainUrl: (s: ScenarioOut) => absoluteUrl(s.terrain_image_url || "/api/scenario/terrain.png"),
 };
 
