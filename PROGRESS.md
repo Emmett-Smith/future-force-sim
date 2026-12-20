@@ -3,19 +3,19 @@
 **Current phase:** Wave 3 (docs/NEXT_STEPS.md) — P0 Scenario Package ingestion, started 2026-12-20 13:25
 **Last updated:** 2026-12-20 14:45
 
-## Wave 3 status (resume here)
-- DONE (uncommitted->WIP commit): official package rendered (scenario/official/maps/p-NN.png); sources
-  SRC_FF_SCENARIO_PACKAGE + SRC_FF_EVAL_FRAMEWORK; engine generalised to any Red attack bearing
-  (ScenarioSpec.red_advance_bearing_deg/red_start_line/penetration_roles; notional path byte-identical);
-  COA `assignments` (explicit task org) + reserve rule `follow_and_assume`; scenario/oland_official.yaml,
-  red_oob_official.yaml, red_coas_official.yaml (8 COAs); data/platforms/red_official.yaml (20 platforms
-  from threat matrix); FF_SCENARIO=official one-flag switch (sim/core/scenario_select.py);
-  scoring profile eval_framework_2026 (sim/analytics/scoring.yaml, rescore.py); data/fielding.yaml +
-  validator error for beyond_5yr platforms; Georeference UI panel + /api/georef.
-- Official smoke run works (baseline_balanced, ~5 s/run aggregate). Sweep of 5 designs x 8 COAs running.
-- NEXT: full fast test suite; DECISIONS D-029..D-034; ASSUMPTIONS official section; scripts/ingest_scenario.py +
-  docs/SCENARIO_INGEST_CHECKLIST.md + provenance-coverage test; production on official
-  (FF_SCENARIO=official, study production_official); MORNING_REPORT before/after; then P1.
+## Wave 3 status (resume here) — updated 2026-12-20 16:10
+- DONE + committed: P0 official scenario ingestion (D-029..D-035), ingest tool/checklist/tests, ASSUMPTIONS §10,
+  eval-framework scoring profile, 5-year fieldability rule, georef UI, design template/TEAM_GUIDE/AI disclosure,
+  per-run MC result files + /api/mc/runs, design Save/Save As with comment-preserving round trip, DS/GS fires
+  behaviour (D-037), repositioned official-axis designs (D-036, scripts/reposition_for_official.py).
+- Official production v1 (study production_official, pre-DS/GS): legacy_heavy 63.4 (P(win) .88) > hybrid 62.1 >
+  baseline 59.8 > autonomy_max 56.3 (.30) > sensor_strike 55.8. Adaptive Red in results/adaptive_official/.
+- RUNNING: scripts/production_official_v2.sh (log results/production_official_v2.log; resumable: just re-run it)
+  = MC 8 designs (incl. *_official) -> summary official_v2 -> adaptive Red -> optimizer "official" -> MC top.
+- RUNNING: frontend finish agent (UX shell, analyst views, globe/profile/Space-EW, run picker, Save As, Playwright
+  on ports 8010/5180; ports 8000/5173 = Emmett's demo worktree, never touch).
+- NEXT: MORNING_REPORT Wave 3 section (notional v2 vs official v1 vs official v2 + repositioned + optimizer);
+  translation-loss variant (P1 judge-translation); P1 realism items; notional production_v2 is stale after D-037.
 
 ## Done
 - Phases 1–6: contracts/schemas/scenario; deterministic engine (aggregate + entity); terrain/LOS/pathing/daylight;
