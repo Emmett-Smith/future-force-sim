@@ -127,7 +127,7 @@ export function ResultsBody({ mc, designId }: { mc: MCResults; designId: string 
           <Kpi label="Mean score" value={fmtNum(d.mean_total)} sub={`95% CI ${fmtNum(d.ci95?.[0], 0)}–${fmtNum(d.ci95?.[1], 0)}`} help="mean_score" />
           <Kpi label="Judges' 3-run avg" value={fmtNum(d.three_run_avg_mean)} sub={`unlucky (P10) ${fmtNum(d.three_run_avg_p10)}`} help="three_run_avg" />
           <Kpi label="Red plans held" value={sum.nCoa ? `${sum.held}/${sum.nCoa}` : "—"} sub={sum.weakest ? `weakest: ${sum.weakest.name}` : undefined} help="coa" />
-          <Kpi label="Force cost" value={fmtUsd(d.cost_usd)} sub={d.robust ? "robust across variants" : undefined} help="cost" />
+          <Kpi label="Force cost" value={fmtUsd(d.cost_usd)} sub={d.robust && mc.variants.length > 1 ? "robust across variants" : undefined} help="cost" />
         </div>
       </FigureCard>
       <FigureCard title="Mission Accomplishment conditions" subtitle="Model proxies for the four conditions in the Evaluation Framework (share of runs / normalised 0–100%)" help="mission_accomplishment" testId="fig-conditions">

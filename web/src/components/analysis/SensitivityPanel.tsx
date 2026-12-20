@@ -6,6 +6,7 @@ import { INK, SERIES } from "../../lib/colors";
 import { fmtNum } from "../../lib/format";
 import { useStore } from "../../store";
 import { Empty, NeedsBackend, Section, Stat } from "../common";
+import { FigureCard } from "../help/ExportPng";
 import { JobProgress } from "./JobProgress";
 
 const LOW = SERIES[1]; // param at low bound
@@ -129,19 +130,21 @@ export default function SensitivityPanel() {
         </Section>
         <JobProgress kind="sensitivity" />
         {!r ? (
-          <Empty title="No sensitivity results yet" icon="horizontal-bar-chart" />
+          <Empty title="No sensitivity results yet" icon="horizontal-bar-chart">
+            Pick a design above and press Launch: it varies each uncertain assumption between its bounds to show which ones move the score.
+          </Empty>
         ) : (
           <>
             <div className="ffs-stats">
               <Stat label="Baseline score" value={fmtNum(r.baseline_score)} sub={`${r.design_id} · ${r.method}`} />
               <Stat label="Parameters" value={r.params.length} sub={`top swing ${fmtNum(r.params[0]?.swing)}`} />
             </div>
-            <Section title="Tornado (score at parameter low / high)">
+            <FigureCard title="Tornado: score at each assumption's low / high value" subtitle="Widest bars = the assumptions the result depends on most" help="oat" testId="fig-tornado">
               <Tornado r={r} />
-            </Section>
-            <Section title="Sobol indices (S1 first-order, ST total)">
+            </FigureCard>
+            <FigureCard title="Sobol indices" subtitle="S1 = share of score variance from this assumption alone; ST = including interactions" help="sobol" testId="fig-sobol">
               <SobolBars ps={r.params} />
-            </Section>
+            </FigureCard>
             <Section title="Assumptions ranked by impact">
               <div className="ffs-table-wrap">
                 <HTMLTable compact striped className="ffs-table">

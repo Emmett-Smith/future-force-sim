@@ -1,4 +1,5 @@
-import { Button, FormGroup, HTMLTable, NumericInput } from "@blueprintjs/core";
+import { Button, Callout, FormGroup, HTMLTable, NumericInput } from "@blueprintjs/core";
+import { FigureCard } from "../help/ExportPng";
 import { useState } from "react";
 import { CartesianGrid, Cell, Line, ComposedChart, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
 import type { ParetoPoint } from "../../api/types";
@@ -8,7 +9,7 @@ import { useStore } from "../../store";
 import { Empty, NeedsBackend, Section } from "../common";
 import { JobProgress } from "./JobProgress";
 
-function Pareto({ pts }: { pts: ParetoPoint[] }) {
+function Pareto({ pts, onPick, picked }: { pts: ParetoPoint[]; onPick?: (id: string) => void; picked?: string | null }) {
   const risks = pts.map((p) => p.human_risk);
   const rLo = Math.min(...risks);
   const rHi = Math.max(...risks);
@@ -39,9 +40,19 @@ function Pareto({ pts }: { pts: ParetoPoint[] }) {
             }}
           />
           <Line data={front} dataKey="robust_score" stroke={INK.secondary} strokeWidth={1} dot={false} isAnimationActive={false} type="stepAfter" />
-          <Scatter data={data} isAnimationActive={false}>
+          <Scatter
+            data={data}
+            isAnimationActive={false}
+            cursor="pointer"
+            onClick={(p: { payload?: ParetoPoint }) => p?.payload?.design_id && onPick?.(p.payload.design_id)}
+          >
             {data.map((p) => (
-              <Cell key={p.design_id} fill={seqColor(norm(p.human_risk))} stroke={p.on_front ? "#f0efec" : "#1c2127"} strokeWidth={p.on_front ? 1.5 : 1} />
+              <Cell
+                key={p.design_id}
+                fill={seqColor(norm(p.human_risk))}
+                stroke={p.design_id === picked ? "#4ca6ff" : p.on_front ? "#f0efec" : "#1c2127"}
+                strokeWidth={p.design_id === picked ? 3 : p.on_front ? 1.5 : 1}
+              />
             ))}
           </Scatter>
         </ComposedChart>
@@ -61,7 +72,14 @@ export default function OptimizerPanel() {
   const scenario = useStore((s) => s.scenario);
   const launch = useStore((s) => s.launchOptimize);
   const load = useStore((s) => s.loadDesignIntoBuilder);
-  const setLeftTab = useStore((s) => s.setLeftTab);
+  const goStep = useStore((s) => s.goStep);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const pick = async (id: string) => {
+    setPicked(id);
+    setLoaded(null);
+    if (await load(id)) setLoaded(id);
+  };
   const [gens, setGens] = useState(20);
   const [pop, setPop] = useState(24);
   const [rpe, setRpe] = useState(6);
@@ -102,12 +120,34 @@ export default function OptimizerPanel() {
         </Section>
         <JobProgress kind="optimize" />
         {!r || !r.points.length ? (
-          <Empty title="No optimizer results yet" icon="scatter-plot" />
+          <Empty title="No optimizer results yet" icon="scatter-plot">
+            Press Launch above to search for force designs that score well for their cost (takes tens of minutes).
+          </Empty>
         ) : (
           <>
-            <Section title="Pareto front: robust score vs cost (colour = human risk)">
-              <Pareto pts={r.points} />
-            </Section>
+            <FigureCard
+              title="Pareto front: robust score vs cost"
+              subtitle="Each dot is a design the optimizer tried; colour = expected casualties; white ring = on the front. Click a dot to load that design."
+              help="pareto"
+              testId="fig-pareto"
+            >
+              <Pareto pts={r.points} onPick={(id) => void pick(id)} picked={picked} />
+              {picked && (
+                <Callout intent={loaded ? "success" : "none"} icon={loaded ? "tick-circle" : "info-sign"} className="ffs-callout-sm" data-testid="pareto-picked" data-no-export="1">
+                  {loaded ? (
+                    <>
+                      <b>{loaded}</b> is now in the Force Builder.{" "}
+                      <Button small minimal intent="primary" text="Open builder" rightIcon="arrow-right" onClick={() => goStep("builder")} />{" "}
+                      <Button small minimal icon="play" text="Run it" onClick={() => goStep("run")} />
+                    </>
+                  ) : (
+                    <>
+                      <b>{picked}</b>: only designs saved as files (the top designs below) can be loaded; this one was an intermediate candidate.
+                    </>
+                  )}
+                </Callout>
+              )}
+            </FigureCard>
             <Section title="Top designs">
               <HTMLTable compact striped className="ffs-table">
                 <thead>
@@ -137,7 +177,7 @@ export default function OptimizerPanel() {
                             icon="import"
                             text="Load into builder"
                             onClick={async () => {
-                              if (await load(id)) setLeftTab("builder");
+                              if (await load(id)) goStep("builder");
                             }}
                           />
                         </td>

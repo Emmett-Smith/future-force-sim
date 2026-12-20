@@ -307,6 +307,8 @@ export interface WorkstationSlice {
   setCompare: (ids: string[], source?: string) => void;
   loadAdaptive: () => Promise<void>;
   runAnalysis: (opts?: RunAnalysisOpts) => Promise<string | null>;
+  /** after a reload: keep following the analysis job started before it (sessionStorage) */
+  followAnalysis: (goToResults?: boolean) => void;
 }
 
 export type AppState = ScenarioSlice &

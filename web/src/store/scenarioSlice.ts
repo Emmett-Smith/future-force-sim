@@ -72,6 +72,7 @@ export const createScenarioSlice: StateCreator<AppState, [], [], ScenarioSlice> 
         get().loadScenarios(),
         get().loadStudies(),
       ]);
+      get().followAnalysis();
       // a new user always has a design ready: load the sample into the builder
       if (!get().builder && get().designs.length) {
         const ds = get().designs;

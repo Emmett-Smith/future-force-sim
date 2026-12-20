@@ -6,6 +6,8 @@ import { expect, test } from "@playwright/test";
  */
 test("Quick Start runs a 100-run Monte Carlo and shows results", async ({ page }) => {
   let clicks = 0;
+  // the guided tour is covered by first_time_user.spec.ts; mark it done so it does not overlay
+  await page.addInitScript(() => localStorage.setItem("ffs.tour.done", "1"));
   await page.goto("/");
   await expect(page.getByTestId("backend-status")).toHaveAttribute("data-status", "online", { timeout: 60_000 });
 
@@ -30,12 +32,14 @@ test("Quick Start runs a 100-run Monte Carlo and shows results", async ({ page }
   await page.getByTestId("quickstart-close").click();
   clicks++;
 
-  // 4. results visible
+  // 4. results visible: plain-English verdict (Results step) + Monte Carlo detail
+  await expect(page.getByTestId("results-summary")).toBeVisible();
   await expect(page.getByTestId("mc-results")).toBeVisible();
   await expect(page.getByTestId("mc-pwin")).toContainText("%");
   await expect(page.getByTestId("mc-compare")).toBeVisible();
-  // the sample design is in the builder and the map rendered
+  expect(clicks).toBeLessThanOrEqual(5);
+  // the sample design is in the builder and the map rendered (step 2)
+  await page.getByTestId("step-builder").click();
   await expect(page.getByTestId("force-builder")).toBeVisible();
   await expect(page.getByTestId("map")).toBeVisible();
-  expect(clicks).toBeLessThanOrEqual(5);
 });

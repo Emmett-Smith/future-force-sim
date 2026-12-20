@@ -71,6 +71,7 @@ export default function GlobeView() {
   const [altX, setAltX] = useState(5);
   const [showSatcom, setShowSatcom] = useState(true);
   const [showGnss, setShowGnss] = useState(false);
+  const [sun, setSun] = useState(false);
 
   useEffect(() => {
     if (backend === "online" && constStatus === "idle") void loadConstellations();
@@ -109,7 +110,7 @@ export default function GlobeView() {
       setErr(e instanceof Error ? e.message : String(e));
       return;
     }
-    viewer.scene.globe.enableLighting = true;
+    viewer.scene.globe.enableLighting = false;
     viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#0b1620");
     viewer.clock.shouldAnimate = false;
     (viewer.cesiumWidget.creditContainer as HTMLElement).style.display = "none";
@@ -157,6 +158,13 @@ export default function GlobeView() {
       if (!viewer.isDestroyed()) viewer.destroy();
     };
   }, [scenario]);
+
+  useEffect(() => {
+    const sc = sceneRef.current;
+    if (!sc || !ready) return;
+    sc.viewer.scene.globe.enableLighting = sun;
+    sc.viewer.scene.requestRender();
+  }, [sun, ready]);
 
   // ---- camera presets
   useEffect(() => {
@@ -264,6 +272,7 @@ export default function GlobeView() {
         <HTMLSelect minimal value={imagery} onChange={(e) => setImagery(e.target.value as Imagery)} options={[{ value: "ne2", label: "Natural Earth (offline)" }, { value: "osm", label: "OpenStreetMap (online)" }]} />
         <Button small minimal active={showSatcom} text="SATCOM" onClick={() => setShowSatcom(!showSatcom)} />
         <Button small minimal active={showGnss} text="GNSS" onClick={() => setShowGnss(!showGnss)} />
+        <Button small minimal active={sun} text="Day/night" onClick={() => setSun(!sun)} title="Sun lighting at the shared clock time (18 Nov: long Baltic night)" />
       </div>
       <div className="ffv-globe-legend">
         <span className="ffv-notional">NOTIONAL ORBITS</span>

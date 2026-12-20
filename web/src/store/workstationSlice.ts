@@ -66,7 +66,13 @@ export const createWorkstationSlice: StateCreator<AppState, [], [], WorkstationS
   compareSource: "latest",
   adaptive: [],
   adaptiveStatus: "idle",
-  analysis: null,
+  analysis: (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("ffs.analysis") || "null");
+    } catch {
+      return null;
+    }
+  })(),
 
   goStep: (id: StepId) => {
     const s = stepById(id);
@@ -253,17 +259,34 @@ export const createWorkstationSlice: StateCreator<AppState, [], [], WorkstationS
       include_resilience: false,
     });
     if (!jobId) return null;
-    set({ analysis: { jobId, designId, startedAt: Date.now() }, mcFocus: designId });
+    const analysis = { jobId, designId, startedAt: Date.now() };
+    set({ analysis, mcFocus: designId });
+    try {
+      sessionStorage.setItem("ffs.analysis", JSON.stringify(analysis));
+    } catch {
+      /* ignore */
+    }
+    get().followAnalysis(opts.goToResults !== false);
+    return jobId;
+  },
+
+  followAnalysis: (goToResults = true) => {
+    const a = get().analysis;
+    if (!a || !get().trackedJobs[a.jobId]) return;
     void get()
-      .waitForJob(jobId)
+      .waitForJob(a.jobId)
       .then((j) => {
-        if (get().analysis?.jobId !== jobId) return;
+        if (get().analysis?.jobId !== a.jobId) return;
+        try {
+          sessionStorage.removeItem("ffs.analysis");
+        } catch {
+          /* ignore */
+        }
         if (j.status === "done") {
-          set({ mcFocus: designId });
-          if (opts.goToResults !== false) get().goStep("results");
+          set({ mcFocus: a.designId });
+          if (goToResults) get().goStep("results");
         }
       });
-    return jobId;
   },
 });
 
