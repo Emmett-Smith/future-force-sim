@@ -31,3 +31,9 @@ variants:
     rationale: "Guards against over-claiming autonomy; a design that only wins with optimistic autonomy is fragile."
     overrides: {autonomy_pd_mult: 0.7, autonomy_pk_mult: 0.6, uxs_reliability_mult: 0.5, latency_hotl_s: 45,
                 latency_autonomous_s: 15, battery_turnaround_mult: 1.5}
+  - id: translation_loss
+    name: "Translation loss (judges' generic parameters)"
+    description: "Our design as a judge's representative-parameter engine might translate it: autonomy decision speed collapses toward a generic supervised value, uncrewed sensing/strike to generic class values, and doctrinal fire-support nuances (DS/GS) are not modelled."
+    rationale: "Evaluation Framework p.4: capabilities that cannot be represented directly may be approximated with standardized or representative parameters. The score drop vs baseline measures how much a design depends on things the judges might not model (NEXT_STEPS P1 judge-translation)."
+    overrides: {latency_hotl_s: 45, latency_autonomous_s: 30, autonomy_pd_mult: 0.9, autonomy_pk_mult: 0.85,
+                ds_latency_mult: 1.0, gs_coord_latency_s: 0.0}
