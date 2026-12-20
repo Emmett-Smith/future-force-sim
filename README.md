@@ -7,8 +7,10 @@ against the Torrike 1133 Mechanized Infantry Battalion (+ enablers), 18 Nov 2026
 Unclassified, public-data, **representative-abstraction** model: probability-of-detection /
 probability-of-kill tables, stochastic Lanchester attrition, effect modifiers. Every parameter is
 either cited to a verified public source (`data/sources.yaml`) or flagged notional with a rationale
-(`ASSUMPTIONS.md`). The official Scenario Package was not available; the scenario is a synthetic
-Baltic-littoral analogue in `scenario/oland_notional.yaml` (swap in real data there, no code changes).
+(`ASSUMPTIONS.md`). Two scenarios: the official Vanderbilt Scenario Package, ingested as
+`scenario/oland_official.yaml` (Red attacks south from the FLET; see docs/SCENARIO_INGEST_CHECKLIST.md),
+and the original synthetic Baltic-littoral analogue `scenario/oland_notional.yaml`. Select with
+`FF_SCENARIO=official|notional` (default notional).
 
 ## Quick start
 ```bash
@@ -17,6 +19,20 @@ make dev            # API on :8000 + web UI on :5173  → open http://127.0.0.1:
 ```
 In the UI press **Quick Start**: loads the Oland scenario → sample design `baseline_balanced` → runs a
 100-run Monte Carlo (5 model variants × standard Red COA) → shows the Cycle 2 score breakdown.
+
+## Scenarios
+Set `FF_SCENARIO` to choose which scenario the app and every CLI tool use:
+
+```bash
+FF_SCENARIO=official make dev   # official Vanderbilt Scenario Package (scenario/oland_official.yaml): use for the submission
+make dev                        # default = notional (scenario/oland_notional.yaml), the earlier synthetic map
+```
+
+Both maps share the same position, sector and route ids, so every design runs on both (DECISIONS.md
+D-029..D-035). How the official package was ingested, and how to redo it for a revised package:
+[`docs/SCENARIO_INGEST_CHECKLIST.md`](docs/SCENARIO_INGEST_CHECKLIST.md). To build and test your own
+design, see [`docs/TEAM_GUIDE.md`](docs/TEAM_GUIDE.md) and the commented template
+`data/designs/_TEMPLATE.yaml`.
 
 ## Command line
 | Command | What it does |

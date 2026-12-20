@@ -37,7 +37,10 @@ def main() -> None:
     from sim.red.adaptive import search_worst_coa
     scen = load_scenario()
     coas = load_coas(scen)
-    out_dir = ROOT / "results" / "adaptive"
+    from sim.core.scenario_select import default_scenario_id
+
+    sid = default_scenario_id()
+    out_dir = ROOT / "results" / ("adaptive" if sid == "oland_notional" else f"adaptive_{sid.removeprefix('oland_')}")
     out_dir.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=os.cpu_count()) as ex:
         for d in a.designs.split(","):

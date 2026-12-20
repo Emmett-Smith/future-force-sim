@@ -986,7 +986,7 @@ def load_design(path: str | Path) -> ForceDesign:
 
 
 def list_designs() -> list[str]:
-    return sorted(f.stem for f in DESIGN_DIR.glob("*.yaml"))
+    return sorted(f.stem for f in DESIGN_DIR.glob("*.yaml") if not f.stem.startswith("_"))  # _TEMPLATE etc.
 
 
 def load_red_oob(scenario: ScenarioSpec) -> RedOOB:

@@ -1,0 +1,371 @@
+# =====================================================================================================
+#  FORCE DESIGN TEMPLATE  -  copy this file to make your own Blue force design
+# =====================================================================================================
+#
+#  HOW TO USE (no coding needed; full walkthrough in docs/TEAM_GUIDE.md)
+#   1. Copy this file:   cp data/designs/_TEMPLATE.yaml data/designs/my_design.yaml
+#   2. Change `id:` below to EXACTLY the new file name without ".yaml" (here: my_design).
+#      The tools find a design by its file name, so the two must match.
+#      Use only letters, digits, "_" or "-" (no spaces). Do not start your id with "_" or "user_".
+#   3. Edit names, platforms, quantities, positions and decision points. Delete what you do not need.
+#   4. Check it: open the app (make dev), Force Builder tab -> pick your design from the list. Errors
+#      (red) and warnings (yellow) appear in plain English under the live summary. Or from a terminal:
+#        .venv/bin/python -c "from sim.core.schemas import load_design; load_design('my_design')"
+#      (that only checks the shape of the file; the Force Builder also checks ids, positions, ROE and
+#      five-year fieldability against the current scenario).
+#
+#  YAML BASICS
+#   * Indentation is meaningful: use spaces, never tabs. Everything under `design:` is indented 2 spaces.
+#   * "#" starts a comment; the sim ignores comments. Text with ":" or "#" in it needs "quotes".
+#   * A list item starts with "- ". A short item can be written on one line in {braces}, like the
+#     sample designs do: {id: A, platform: blue_ifv, quantity: 6, ...}
+#   * Unknown field names are an ERROR (spelling matters): the sim refuses fields it does not know.
+#
+#  THIS FILE IS A TEMPLATE, NOT A RECOMMENDED DESIGN. It is a small but complete, valid design so you
+#  can see every field in use. It is valid on BOTH scenarios (FF_SCENARIO=notional and =official),
+#  because it only uses position/sector/phase-line ids that exist in both.
+#
+#  WHAT DOES NOT EXIST (yet): there is no `phases:` field. Express phasing with decision points that
+#  use a `time_elapsed` trigger (example DP4 below) or a phase-line trigger, and describe the phases in
+#  `concept:`. Do not add a `phases:` key - it will be rejected as an unknown field.
+# =====================================================================================================
+
+design:
+  # ---------------------------------------------------------------------------------------------------
+  # IDENTITY
+  # ---------------------------------------------------------------------------------------------------
+  id: _TEMPLATE                     # MUST equal the file name (without .yaml). Change this when you copy!
+  name: "TEMPLATE - copy me (example only, not a real design)"   # shown in the app's design lists
+  description: >                    # 1-3 sentences: what this design is. ">" lets text span lines.
+    Small, fully commented example design that exercises every field of the design file format.
+    Copy it, rename it, and replace the contents with your own force.
+  author: "team member name"        # who wrote it (free text)
+  version: "0.1"                    # free text; bump it when you change the design meaningfully
+  concept: >                        # one-paragraph concept of employment (goes into exports / thesis)
+    Phase 1 (H-hour to H+8): uncrewed ISR screens forward of PL ALPHA while crewed companies occupy
+    battle positions. Phase 2 (Red crosses PL BRAVO): fires and loitering munitions attrit Red in the
+    engagement area; the tank reserve commits to the identified Red main axis. Phase 3: hold the
+    river crossings and protect Camp Oland and the Port.
+  tags: [template]                  # free labels, e.g. [hybrid, uncrewed_depth]
+
+  # ---------------------------------------------------------------------------------------------------
+  # COMMAND POSTS (C2 NODES)  -  optional list; elements report to these via `parent:`
+  # ---------------------------------------------------------------------------------------------------
+  #   id          unique id (unique across c2_nodes AND elements)
+  #   name        free text
+  #   kind        main_cp | tac_cp | relay | fires_cell | ship | aerostat
+  #   position    where it sits (same position format as elements, see POSITIONS below)
+  #   platform    optional platform id from data/platforms/c2.yaml (blue_cp_main, blue_cp_tac,
+  #               blue_relay_node, blue_relay_aerostat). Without one, the node's cost and staff are
+  #               NOT counted (you get a warning).
+  #   parent      optional: the C2 node above this one (must be a c2 node id in this file)
+  #   redundancy  1 = no spare; 2+ = number of hot-standby alternates (more resilient, same position)
+  #
+  #   Command succession when a CP is lost goes by kind, then by the order listed here:
+  #   main_cp (first listed = primary, next main_cp = alternate) -> tac_cp -> ship -> fires_cell.
+  c2_nodes:
+    - {id: C2_MAIN, name: "JFN Main CP (Camp Oland)", kind: main_cp, platform: blue_cp_main, position: {named: CP_MAIN}}
+    - {id: C2_TAC, name: "TF Tactical CP", kind: tac_cp, platform: blue_cp_tac, position: {named: CP_TAC}, parent: C2_MAIN}
+    - {id: C2_ALT, name: "Alternate CP", kind: main_cp, platform: blue_cp_tac, position: {named: CP_ALT}, parent: C2_MAIN}
+    - id: C2_RELAY
+      name: "Forward mesh relay"
+      kind: relay
+      platform: blue_relay_node
+      position: {named: RELAY_HOGBERG}
+      parent: C2_TAC
+      redundancy: 2                 # one spare relay at the same site
+
+  # ---------------------------------------------------------------------------------------------------
+  # ELEMENTS (UNITS)  -  required list; one entry per unit/package of identical platforms
+  # ---------------------------------------------------------------------------------------------------
+  # FIELDS
+  #   id          unique id, letters/digits/_ (decision points refer to elements by this id)
+  #   name        optional display name, e.g. "A Co (Mech) - North bridge"
+  #   platform    a Blue platform id from data/platforms/*.yaml (NOT red.yaml / red_official.yaml):
+  #                 air.yaml       blue_uas_g1_quad, blue_uas_g2_isr, blue_uas_g3_isr, blue_uas_g4_male,
+  #                                blue_lm_small, blue_lm_large, blue_uas_swarm, blue_attack_helo,
+  #                                blue_shorad, blue_mrad, blue_cuas_kinetic, blue_cuas_rf
+  #                 land.yaml      blue_ifv, blue_inf_squad, blue_mbt, blue_atgm_team, blue_spg_155,
+  #                                blue_rocket_launcher, blue_mortar_120, blue_engineer_squad,
+  #                                blue_obstacle_system, blue_ugv_isr_small, blue_ugv_armed_medium,
+  #                                blue_ugv_obstacle
+  #                 maritime.yaml  blue_usv_patrol, blue_usv_attack, blue_uuv_mcm, blue_patrol_boat,
+  #                                blue_coastal_asm, blue_harbor_sensor
+  #                 cyber_ew.yaml  blue_ew_team, blue_ew_uas_pod, blue_cyber_team,
+  #                                blue_cyber_effects_team, blue_esm_sensor
+  #                 space.yaml     blue_space_isr_service, blue_pleo_satcom, blue_alt_pnt
+  #                 logistics.yaml blue_supply_truck, blue_ugv_resupply, blue_charging_station
+  #                 c2.yaml        blue_cp_main, blue_cp_tac, blue_relay_node, blue_relay_aerostat
+  #               (list as of 20 Dec 2026; the Force Builder's catalog panel always shows the current list
+  #               with cost, crew and the autonomy levels each platform supports.)
+  #               FIVE-YEAR RULE: every Blue platform has a status in data/fielding.yaml:
+  #                 fielded / near_term  -> allowed;  near_term + contested: true -> allowed with a
+  #                 WARNING (justify it in the thesis; today: blue_uas_swarm);
+  #                 beyond_5yr -> ERROR, the design is rejected (scenario package p.3 requires systems
+  #                 fieldable within five years).
+  #   quantity    number of platforms (vehicles, squads, aircraft, munitions, terminals...). 0 = no effect.
+  #               Cost and personnel are quantity x the platform's catalog values.
+  #   autonomy    optional; leave out to use the platform's default. Must be one the platform supports:
+  #                 human_directed                 crewed or teleoperated; a human does/approves everything
+  #                 human_in_the_loop              moves/searches by itself; a human authorises EACH engagement
+  #                 human_on_the_loop              may engage within ROE; a human supervises and can veto
+  #                 autonomous_within_constraints  pre-delegated authority inside geographic/time/target
+  #                                                limits; keeps working (and engaging) without a link
+  #               Armed elements may not exceed the scenario ROE ceiling (both scenarios:
+  #               autonomous_within_constraints, and autonomous lethal engagement only in sector EA_EAST).
+  #   lost_link   optional; what it does when it loses its comms link (leave out = default for its level):
+  #                 continue_last_order            keep executing; no new engagements that need a human
+  #                 return_to_base                 fly/drive home
+  #                 hold                           stop in place, sensors on, weapons tight
+  #                 autonomous_engage_within_roe   keep engaging within ROE; ONLY with autonomy
+  #                                                autonomous_within_constraints (otherwise an ERROR)
+  #   mission     defend | screen | strike | reserve | counterattack | patrol | air_defense | ew_support |
+  #               c2 | sustain | obstacle | move | withdraw   ("attack" exists but is meant for Red)
+  #   position    where it operates/defends (see POSITIONS below). Required.
+  #   start       optional; where it starts. Leave out = starts at Camp Oland (maritime: the Port).
+  #               Use it e.g. for aviation starting at the airport: start: {named: LS_AIRFIELD}
+  #   area        optional; a SECTOR id or NAMED POSITION id the element screens / strikes / patrols
+  #               (e.g. artillery at a firing point with area: EA_EAST)
+  #   parent      optional; the C2 node (or another element) it reports to
+  #   relationship  command/support relationship to the parent (default OPCON):
+  #                 OPCON | TACON | ADCON | DS (direct support) | GS (general support) | SUPPORT | ORGANIC
+  #               NOTE: in the current model `parent` and `relationship` are recorded for the
+  #               command-relationship diagram and the CONOPS exports; they do not change combat
+  #               behaviour (DS vs GS does not change who fires for whom). Connectivity comes from
+  #               radio range, relays and SATCOM; command succession from the C2 node kinds (below).
+  #   reserve     true = held back (does nothing) until a decision point commits it with commit_reserve.
+  #               You get a warning if no decision point ever commits it.
+  #   notes       free text
+  #
+  # POSITIONS (used by position, start, c2_nodes[].position, and destinations in decision points)
+  #   Give EXACTLY ONE of named / xy / sector, plus optional spread_m:
+  #     {named: BP_C1}                  a named position (list below) or an objective id
+  #     {xy: [21000, 9000]}             local metres from the map's south-west corner (x east, y north).
+  #                                     WARNING: xy is scenario-specific. The notional map is 48 x 36 km,
+  #                                     the official map is 73 x 63 km, and the same xy is a different
+  #                                     place on each. Prefer named positions if you switch scenarios.
+  #     {sector: DEEP}                  automatic placement inside a sector
+  #     spread_m: 400                   how far individual platforms spread around the point (default 400 m)
+  #
+  # NAMED POSITIONS that exist in BOTH scenarios (id: meaning on the OFFICIAL map; [notional meaning]).
+  # The official map reuses the notional ids so designs run on both. Official axis: Red attacks SOUTH
+  # from the FLET. On the official map NORTH = west of the Gota river (E6 to Oland Airport K1),
+  # CENTRAL = Gota valley (Rte 45) and the city, SOUTH = the eastern E20 avenue (Red MAIN EFFORT).
+  # Positions read from the official map are good to about 1 km (digitised, see oland_official.yaml).
+  #   Battle positions
+  #     BP_N1    E6 south of Kungalv, west bank            [N bridge west bank]
+  #     BP_N2    north side of Oland Airport (K1)           [Hogberg]
+  #     BP_C1    Rte 45 in the Gota valley                  [Highway bridge west bank]
+  #     BP_C2    Angered heights                            [Camp Heights]
+  #     BP_C3    city river crossings                       [Camp perimeter]
+  #     BP_S1    E20 at Lerum                               [S bridge west bank]
+  #     BP_S2    E20 eastern suburbs                        [Airfield east]
+  #     BP_CITY  Oland City, south bank                     [Oland City]
+  #   Observation posts:   OP_N (E6)  OP_C (Rte 45)  OP_S (E20)
+  #   Firing points:       FP_1 (island south)  FP_2 (south bank)  FP_3 (island north)
+  #   Launch sites:        LS_CAMP (UAS launch site at the Camp)  LS_AIRFIELD (Oland Airport K1 aviation site)
+  #   Air defense sites:   AD_CAMP  AD_PORT  AD_HOGBERG (official: Ramberget hill)
+  #   Maritime:            BERTH_PORT (Port berths)  PB_HARBOR (harbor patrol box)
+  #                        PB_LITTORAL (official: north-west littoral box; notional: southern littoral)
+  #   Command posts:       CP_MAIN (Main CP at the Camp)  CP_TAC (TF tactical CP)  CP_ALT (official: island south)
+  #   Relays:              RELAY_HOGBERG (official: island-north heights)  RELAY_HEIGHTS (official: Ramberget)
+  #   Supply points:       SP_CAMP  SP_PORT
+  #   Obstacle sites:      OBS_N (E6)  OBS_C (Rte 45)  OBS_S (E20)   (also the `site` of activate_obstacle)
+  #   Red areas (Red use; avoid for Blue): AA_RED_FIRES, AA_RED_SEA, AA_RED_REAR
+  #   Objectives usable as named positions in both: OBJ_CAMP, OBJ_PORT, OBJ_POWER
+  #   (Only in one scenario - avoid in shared designs: notional OBJ_AIRFIELD, OBJ_BRIDGE_C, OBJ_COMMS;
+  #    official OBJ_AIRPORT, OBJ_CROSSINGS, and the AA_RED_* Red unit start areas.)
+  #
+  # SECTORS (both scenarios; use for `area`, {sector: ...} positions, ISR triggers):
+  #   NORTH, CENTRAL, SOUTH, LITTORAL, EA_EAST (the engagement area; the ONLY place autonomous lethal
+  #   engagement is allowed by the ROE), DEEP (beyond the FLET / Red side).
+  # PHASE LINES (for phase_line_crossed triggers): PL_ALPHA (official: the FLET), PL_BRAVO,
+  #   PL_CHARLIE (official: airport / northern suburbs), PL_DELTA (official: city river crossings).
+  # RED AVENUES (route ids for `red_axis` rules): AA_NORTH, AA_CENTRAL, AA_SOUTH, AA_LITTORAL in both
+  #   (official AA_SOUTH = eastern E20 avenue = Red main effort); official only: AA_SOUTHBANK.
+  elements:
+    # --- Crewed maneuver (one line per element, "flow" style like the sample designs)
+    - {id: MECH_A, name: "A Co (Mech) - Rte 45 / central", platform: blue_ifv, quantity: 10, mission: defend, position: {named: BP_C1, spread_m: 500}, parent: C2_TAC, relationship: OPCON}
+    - {id: INF_CITY, name: "Infantry platoon - city", platform: blue_inf_squad, quantity: 6, mission: defend, position: {named: BP_CITY}, parent: C2_MAIN}
+
+    # --- A reserve, written in "block" style (same thing, one field per line; easier to comment)
+    - id: TANK_RES
+      name: "D Co (Tank) - reserve"
+      platform: blue_mbt
+      quantity: 8
+      mission: reserve
+      reserve: true                 # waits until decision point DP1 commits it
+      position: {named: BP_C2}      # where it waits
+      start: {named: BP_C2}         # starts there instead of at Camp Oland
+      parent: C2_MAIN
+      notes: "Committed by DP1 to the identified Red main axis."
+
+    # --- Fires: general support vs direct support
+    - {id: ARTY, name: "155 mm battery", platform: blue_spg_155, quantity: 6, mission: strike, position: {named: FP_1}, area: EA_EAST, parent: C2_MAIN, relationship: GS}
+    - {id: MORTAR, name: "Heavy mortar platoon", platform: blue_mortar_120, quantity: 4, mission: strike, position: {named: BP_C2}, area: CENTRAL, parent: C2_TAC, relationship: DS}
+
+    # --- Uncrewed systems: autonomy level + lost-link behaviour
+    - {id: UAS_ISR, name: "G2 ISR UAS", platform: blue_uas_g2_isr, quantity: 6, autonomy: human_on_the_loop, lost_link: return_to_base, mission: screen, position: {named: OP_C, spread_m: 1500}, area: CENTRAL, parent: C2_TAC}
+    - {id: LM_SMALL, name: "Small loitering munitions", platform: blue_lm_small, quantity: 60, autonomy: autonomous_within_constraints, lost_link: autonomous_engage_within_roe, mission: strike, position: {named: BP_C1}, area: EA_EAST, parent: C2_TAC}
+    - {id: UGV_ARMED, name: "Armed UGV platoon", platform: blue_ugv_armed_medium, quantity: 6, autonomy: human_on_the_loop, lost_link: hold, mission: defend, position: {named: OBS_C}, parent: C2_TAC}
+    # Sector position + different start point (aviation from the airport into the deep area):
+    - {id: MALE, name: "G4 MALE armed UAS", platform: blue_uas_g4_male, quantity: 2, autonomy: human_in_the_loop, lost_link: return_to_base, mission: screen, position: {sector: DEEP}, area: DEEP, start: {named: LS_AIRFIELD}, parent: C2_MAIN}
+    # xy example (commented out because xy means different places on the two maps):
+    # - {id: AEROSTAT_X, platform: blue_relay_aerostat, quantity: 1, mission: c2, position: {xy: [21000, 9000]}, parent: C2_MAIN}
+
+    # --- Engineers and obstacles (activated by DP2)
+    - {id: ENG, name: "Engineer platoon", platform: blue_engineer_squad, quantity: 2, mission: obstacle, position: {named: OBS_C}, parent: C2_TAC}
+    - {id: OBST, name: "Scatterable obstacle systems", platform: blue_obstacle_system, quantity: 2, mission: obstacle, position: {named: OBS_C}, parent: C2_TAC}
+
+    # --- Air defense, maritime, sustainment
+    - {id: SHORAD, name: "SHORAD platoon", platform: blue_shorad, quantity: 4, mission: air_defense, position: {named: AD_CAMP}, parent: C2_MAIN}
+    - {id: USV, name: "Patrol USVs", platform: blue_usv_patrol, quantity: 2, autonomy: human_on_the_loop, lost_link: continue_last_order, mission: patrol, position: {named: PB_HARBOR}, parent: C2_ALT}
+    - {id: LOG, name: "Supply trucks", platform: blue_supply_truck, quantity: 8, mission: sustain, position: {named: SP_CAMP}, parent: C2_MAIN}
+
+  # ---------------------------------------------------------------------------------------------------
+  # DECISION POINTS  -  optional list; pre-planned decisions the simulated Blue commander takes
+  # ---------------------------------------------------------------------------------------------------
+  # FIELDS
+  #   id, name, description   free text (id must be unique)
+  #   trigger         {kind: ..., params: {...}}  - WHEN the decision is needed (table below)
+  #   authority       who decides, free text. The words matter:
+  #                     contains "pre-delegated" or "autonom"  -> decided at machine speed, executes
+  #                                                               directly on the platforms
+  #                     contains "TAC"/"tactical"/"TF Commander" -> decided at the TAC CP
+  #                     contains "fires" -> fires cell; "alternate"/"deputy" -> alternate main CP
+  #                     anything else -> the Main CP (e.g. "JFN Commander (Main CP)")
+  #   decision_time_s staff/commander decision time in seconds (default 300)
+  #   options         list of choices; each: id, name, description, `when` (rule, optional), actions
+  #   default_option  id of the option used when no `when` rule matches (must be one of the options)
+  #   contingency     free text: what happens if the deciding CP is lost/cut off. (The sim then has
+  #                   subordinates execute the default option after 2 x decision_time_s.)
+  #   once            true (default) = fires only once; false = can fire again after it clears (>= 30 min)
+  #
+  # TRIGGER KINDS (from sim/c2/validate.py; required params first, then optional ones)
+  #   phase_line_crossed    phase_line            | side, min_strength_frac, min_combat_power, axis, hold_s
+  #   enemy_in_sector       sector                | min_combat_power, min_strength_frac, west_of_x, hold_s
+  #   objective_threatened  objective             | radius_m, hold_s
+  #   objective_lost        objective             | hold_s
+  #   isr_coverage_below    threshold (0..1)      | sector, hold_s
+  #   blue_strength_below   threshold (0..1)      | unit, units (list of element ids), hold_s
+  #   red_strength_below    threshold (0..1)      | hold_s
+  #   comms_degraded        threshold (fraction of the network still connected) | hold_s
+  #   c2_node_lost          node (a c2_nodes id)  | include_cyber, hold_s
+  #   time_elapsed          t_h (hours after scenario start)   <- use this for timed PHASES
+  #   hold_s = the condition must hold this many seconds before it fires (default 120 s for comms/ISR
+  #   triggers, otherwise 0). Blue only "sees" Red through its own sensor tracks, never ground truth.
+  #   min_strength_frac = fraction of Red's initial maneuver combat power that must be seen past the line.
+  #
+  # ACTION KINDS (required params | optional)
+  #   commit_reserve     elements, to                | mission (e.g. counterattack, defend)
+  #   retask_isr         elements, area
+  #   set_autonomy       elements, level             | lost_link
+  #   shift_fires        elements, area
+  #   reposition         elements, to
+  #   withdraw           elements, to
+  #   activate_obstacle  site (an OBS_* named position) | elements
+  #   relocate_c2        node, to (another c2 node = hand over command, or a position = move the CP)
+  #   emcon              elements (elements or c2 nodes) | enabled  (go quiet: lower signature and comms)
+  #   none               (no params; an explicit "do nothing" option)
+  #   `to` / `area` accept a named position id, a sector id, or a position like {named: BP_C1}.
+  #
+  # `when` RULES (option chosen = the FIRST option, in order, whose rule holds; else default_option).
+  #   All keys in one rule must hold:
+  #   red_axis: AA_SOUTH          Red's main effort (most tracked Red power) is on this avenue
+  #   red_axis_in: [AA_NORTH, AA_CENTRAL]
+  #   blue_strength_below / blue_strength_above: 0.5   (+ units: [ids] to restrict)
+  #   comms_connected_below / comms_connected_above: 0.6
+  #   red_strength_below: 0.5
+  #   isr_coverage_below: 0.3     (+ sector: EA_EAST)
+  #   c2_node_lost: C2_MAIN
+  #   time_after_h: 8 / time_before_h: 12
+  #   any: [ {rule}, {rule} ]  (OR)        not: {rule}
+  decision_points:
+    - id: DP1
+      name: "Commit the tank reserve"
+      description: "Commit D Co to the avenue Blue sensors identify as Red's main effort once Red crosses PL BRAVO."
+      trigger: {kind: phase_line_crossed, params: {phase_line: PL_BRAVO, min_strength_frac: 0.25}}
+      authority: "JFN Commander (Main CP)"
+      decision_time_s: 600
+      default_option: COMMIT_C
+      contingency: "If the Main CP is lost or cut off, D Co commits to BP Central 1 on its own (pre-briefed default)."
+      once: true
+      options:
+        - id: COMMIT_N
+          name: "Commit north"
+          when: {red_axis: AA_NORTH}
+          actions: [{kind: commit_reserve, params: {elements: [TANK_RES], to: BP_N2, mission: counterattack}}]
+        - id: COMMIT_S
+          name: "Commit south (official map: eastern E20 avenue)"
+          when: {red_axis: AA_SOUTH}
+          actions: [{kind: commit_reserve, params: {elements: [TANK_RES], to: BP_S2, mission: counterattack}}]
+        - id: COMMIT_C
+          name: "Commit central"
+          actions: [{kind: commit_reserve, params: {elements: [TANK_RES], to: {named: BP_C1, spread_m: 600}, mission: counterattack}}]
+
+    - id: DP2
+      name: "Activate the obstacle belt"
+      description: "Close the crossing on the axis Red is using once its lead elements cross the FLET / PL ALPHA."
+      trigger: {kind: phase_line_crossed, params: {phase_line: PL_ALPHA, min_strength_frac: 0.2}}
+      authority: "TF Commander (TAC CP)"
+      default_option: OBS_CENTRAL
+      contingency: "Engineers emplace the central belt by default."
+      options:
+        - id: OBS_SOUTH
+          name: "Obstacle belt on E20 / south"
+          when: {red_axis: AA_SOUTH}
+          actions: [{kind: activate_obstacle, params: {site: OBS_S, elements: [ENG, OBST]}}]
+        - id: OBS_CENTRAL
+          name: "Obstacle belt central"
+          actions: [{kind: activate_obstacle, params: {site: OBS_C, elements: [ENG, OBST]}}]
+
+    - id: DP3
+      name: "Release autonomous engagement under heavy jamming"
+      description: "If Red EW cuts the network, pre-delegated authority lets armed UGVs engage autonomously (EA EAST only, per ROE)."
+      trigger: {kind: comms_degraded, params: {threshold: 0.7, hold_s: 300}}
+      authority: "JFN Commander (pre-delegated)"
+      decision_time_s: 60
+      default_option: RELEASE
+      contingency: "Pre-delegated: executes on the platforms even if the CP is unreachable."
+      options:
+        - id: STAY_HOTL
+          name: "Keep a human on the loop"
+          when: {comms_connected_above: 0.6}
+          actions: [{kind: none}]
+        - id: RELEASE
+          name: "Release autonomous engagement"
+          actions: [{kind: set_autonomy, params: {elements: [UGV_ARMED], level: autonomous_within_constraints, lost_link: autonomous_engage_within_roe}}]
+
+    - id: DP4
+      name: "Phase 2 at H+8: push ISR deep"
+      description: "Timed phase change: at 8 h after scenario start the ISR UAS move from the central sector to the engagement area."
+      trigger: {kind: time_elapsed, params: {t_h: 8}}
+      authority: "TF Intelligence Officer (TAC CP)"
+      default_option: PUSH
+      options:
+        - id: PUSH
+          name: "Retask ISR to EA EAST"
+          actions: [{kind: retask_isr, params: {elements: [UAS_ISR], area: EA_EAST}}]
+
+    - id: DP5
+      name: "Main CP lost: alternate takes command"
+      trigger: {kind: c2_node_lost, params: {node: C2_MAIN}}
+      authority: "JFN Deputy Commander (Alternate CP)"
+      default_option: ALT_TAKES
+      contingency: "Automatic succession Main > Alternate > TAC."
+      options:
+        - id: ALT_TAKES
+          name: "Alternate CP assumes command; TAC goes quiet"
+          actions:
+            - {kind: relocate_c2, params: {node: C2_MAIN, to: C2_ALT}}
+            - {kind: emcon, params: {elements: [C2_TAC], enabled: true}}
+
+    - id: DP6
+      name: "Withdraw the ISR screen when it is half gone"
+      trigger: {kind: blue_strength_below, params: {units: [UAS_ISR], threshold: 0.5}}
+      authority: "TF Commander (TAC CP)"
+      default_option: PULL_BACK
+      options:
+        - id: PULL_BACK
+          name: "Pull the screen back to the city"
+          actions: [{kind: withdraw, params: {elements: [UAS_ISR], to: BP_C3}}]
