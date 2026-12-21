@@ -401,6 +401,23 @@ export const HELP: Record<string, HelpEntry> = {
     what: "Runs the current design against every Red COA in the scenario, several random seeds each, then shows Results. Takes about a minute.",
     why: "One click gives you the evidence the Results page summarises.",
   },
+  run_picker: {
+    term: "Result picker",
+    what: "Every Monte Carlo anyone on the team runs is kept on the server. Pick the newest (default), any earlier run (who ran it, when, on which scenario) or a production study.",
+    why: "Makes sure you are reading, comparing and exporting the result you think you are, not a teammate's later run.",
+    glossary: true,
+    group: "Workstation",
+  },
+  design_save: {
+    term: "Save design",
+    what: "Stores the design on the server under its ID so it can be run, compared and exported. If that ID already exists you are asked before it is overwritten; comments in the file are kept.",
+    why: "Only saved designs can be analysed by the Monte Carlo and shared with the team.",
+  },
+  design_save_as: {
+    term: "Save As",
+    what: "Saves a copy under a new ID (letters, digits, _ or -). The original design file is left untouched.",
+    why: "Use it to try a variation without losing the design you started from.",
+  },
   watch_replay: {
     term: "Watch one battle",
     what: "Streams a single detailed simulation onto the map so you can see what happens (entity fidelity).",

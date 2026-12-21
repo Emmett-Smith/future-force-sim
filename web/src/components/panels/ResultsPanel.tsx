@@ -10,7 +10,8 @@ import { NeedsBackend } from "../common";
 import { FigureCard } from "../help/ExportPng";
 import { HelpTip } from "../help/HelpTip";
 import { CoaBars, CriteriaBars, ScoreHistogram } from "./charts";
-import { studyLabel, useMcSource } from "./useMcSource";
+import { McSourcePicker, RunMetaLine } from "./McSourcePicker";
+import { useMcSource } from "./useMcSource";
 
 const VERDICT: Record<Summary["verdict"], { label: string; icon: "shield" | "warning-sign" | "error"; cls: string }> = {
   strong: { label: "Strong", icon: "shield", cls: "good" },
@@ -155,7 +156,6 @@ export function ResultsBody({ mc, designId }: { mc: MCResults; designId: string 
 }
 
 export default function ResultsPanel() {
-  const studies = useStore((s) => s.studies);
   const mcFocus = useStore((s) => s.mcFocus);
   const setFocus = useStore((s) => s.setMcFocus);
   const goStep = useStore((s) => s.goStep);
@@ -175,17 +175,7 @@ export default function ResultsPanel() {
             <div className="ffs-step-title">Results</div>
           </div>
           <span className="ffs-spacer" />
-          <label className="ffs-inline-label">
-            Data
-            <HTMLSelect value={source} onChange={(e) => setSource(e.target.value)} data-testid="results-source">
-              <option value="latest">Latest run</option>
-              {studies.map((s) => (
-                <option key={s.study} value={s.study}>
-                  {studyLabel(s.study)} · {s.designs.length} designs · {s.n_runs_total} runs
-                </option>
-              ))}
-            </HTMLSelect>
-          </label>
+          <McSourcePicker value={source} onChange={setSource} testId="results-source" />
           {mc && mc.designs.length > 1 && (
             <label className="ffs-inline-label">
               Design
@@ -199,6 +189,7 @@ export default function ResultsPanel() {
             </label>
           )}
         </div>
+        <RunMetaLine source={source} mc={mc} />
         {running && analysis && (
           <div className="ffs-results-running">
             <Spinner size={16} /> Analysis of <b>{analysis.designId}</b> is running; the results below update when it finishes.

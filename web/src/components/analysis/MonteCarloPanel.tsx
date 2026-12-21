@@ -22,6 +22,7 @@ import { heatColor, heatInk, INK, SERIES } from "../../lib/colors";
 import { csvEscape, downloadText, fmtDateTime, fmtNum, fmtPct, fmtUsd } from "../../lib/format";
 import { useStore } from "../../store";
 import { Empty, NeedsBackend, Section, Stat } from "../common";
+import { FigureCard } from "../help/ExportPng";
 import { JobProgress } from "./JobProgress";
 
 const axisProps = { stroke: INK.axis, tick: { fill: INK.muted, fontSize: 10 }, tickLine: false };
@@ -184,7 +185,7 @@ function HeatTable({ title, mc, axis }: { title: string; mc: MCResults; axis: "b
   const hi = Math.max(...vals);
   const norm = (v: number) => (hi > lo ? (v - lo) / (hi - lo) : 0.5);
   return (
-    <Section title={title} right={<span className="ffs-muted ffs-small num">mean score · {lo.toFixed(0)}–{hi.toFixed(0)}</span>}>
+    <FigureCard title={title} subtitle={`mean score per cell · colour scale ${lo.toFixed(0)}–${hi.toFixed(0)}`}>
       <div className="ffs-table-wrap">
         <HTMLTable compact className="ffs-table ffs-heat">
           <thead>
@@ -217,7 +218,7 @@ function HeatTable({ title, mc, axis }: { title: string; mc: MCResults; axis: "b
           </tbody>
         </HTMLTable>
       </div>
-    </Section>
+    </FigureCard>
   );
 }
 
@@ -271,10 +272,10 @@ function Results({ mc }: { mc: MCResults }) {
         <Tag minimal intent={d.converged ? "success" : "none"}>{d.converged ? "converged" : "not converged"}</Tag>
         <Tag minimal className="num">cost {fmtUsd(d.cost_usd)}</Tag>
       </div>
-      <Section title="Score distribution">
+      <FigureCard title={`Score distribution · ${d.design_id}`} subtitle="Cycle 2 total score of every simulated battle" help="mc" testId="fig-mc-hist">
         <Histogram d={d} />
-      </Section>
-      <Section title="Criteria vs Cycle 2 weights" right={<span className="ffs-muted ffs-small">0–100 per criterion</span>}>
+      </FigureCard>
+      <FigureCard title="Criteria vs Cycle 2 weights" subtitle="0–100 per criterion; radar overlays the other designs in this result" help="mission_accomplishment" testId="fig-mc-radar">
         <CriteriaRadar designs={[d, ...sorted.filter((x) => x.design_id !== d.design_id)]} />
         <HTMLTable compact className="ffs-table">
           <thead>
@@ -296,7 +297,7 @@ function Results({ mc }: { mc: MCResults }) {
             ))}
           </tbody>
         </HTMLTable>
-      </Section>
+      </FigureCard>
       <Section title="Design comparison">
         <div className="ffs-table-wrap">
           <HTMLTable compact interactive className="ffs-table" data-testid="mc-compare">

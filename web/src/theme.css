@@ -244,3 +244,12 @@ body { font-family: var(--font); font-size: var(--fs-md); -webkit-font-smoothing
 .ffs-params-table td { vertical-align: middle !important; }
 .ffs-ztabs > .bp5-popover-target, .ffs-ztabs > span > .bp5-popover-target { display: flex; align-items: stretch; }
 .ffs-ztabs .bp5-popover-target > .ffs-ztab, .ffs-ztab { height: 31px; }
+
+/* ---- result picker (who / when / scenario of the shown Monte Carlo result) */
+.ffs-runmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: -4px 0 var(--s3); font-size: 12px; color: var(--ink2); }
+.ffs-runmeta > .bp5-icon { color: var(--accent); }
+.ffs-source-select { max-width: 460px; }
+.ffs-save-dialog { width: 520px; }
+.ffs-export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s2); }
+.ffs-export-grid .bp5-button { justify-content: flex-start; }
+.ffs-compare-table td:first-child { min-width: 190px; }

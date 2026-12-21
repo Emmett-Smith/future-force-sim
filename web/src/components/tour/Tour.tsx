@@ -65,6 +65,17 @@ const STEPS: TourStep[] = [
     ),
   },
   {
+    title: "3 · See it on the map",
+    target: '[data-testid="map-toolbar"]',
+    goto: "map",
+    body: (
+      <p>
+        Your units, the Red avenues of approach and the objectives are drawn with military symbols. Switch <b>Tactical / Operational /
+        Theater</b> to zoom out, <b>Truth / Blue COP</b> to see only what Blue knows, and <b>Profile line</b> to check line of sight.
+      </p>
+    ),
+  },
+  {
     title: "4 · Run it",
     target: '[data-tour="run-analysis"]',
     goto: "run",
@@ -82,6 +93,16 @@ const STEPS: TourStep[] = [
       <p>
         When the run finishes you land on <b>Results</b>: a plain-English verdict first, then score distributions and the per-criterion
         breakdown. <b>Compare</b> and <b>Export</b> come next.
+      </p>
+    ),
+  },
+  {
+    title: "Layouts for every job",
+    target: '[data-tour="presets"]',
+    body: (
+      <p>
+        <b>Planner</b> (map + builder), <b>Analyst</b> (results, sensitivity, Pareto), <b>Space / EW</b> (3D globe with satellites and
+        jamming) and <b>Briefing</b> (a clean map for slides). Every chart has a <b>PNG</b> button for 2x / 3x exports.
       </p>
     ),
   },

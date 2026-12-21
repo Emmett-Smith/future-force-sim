@@ -85,6 +85,8 @@ function HelpPage() {
       <ul>
         <li>Hover any control or number for a plain-English explanation, or open the Glossary.</li>
         <li>Every chart has a PNG button (2x / 3x) for slides and the CONOPS.</li>
+        <li>Every Monte Carlo anyone runs is kept. The <b>Result</b> picker on Results and Compare shows who ran it, when and on which scenario; the newest is shown by default.</li>
+        <li>In the Force Builder, <b>Save</b> keeps the design&apos;s ID and asks before overwriting an existing one; <b>Save As…</b> stores a copy under a new ID.</li>
         <li>Layout presets (top right) rearrange the panels; right-click any tab to move it to another dock.</li>
         <li>Expert mode shows every model parameter with its assumption ID, bounds and source, and lets you override them for a replay.</li>
         <li>Numbers marked notional are reasonable placeholders, not sourced facts. The official scenario tags each value with its package page.</li>

@@ -9,7 +9,7 @@ import { toastError, toastSuccess } from "../../lib/toast";
 import { useStore } from "../../store";
 import { Empty, NeedsBackend, Section } from "../common";
 import { ElementEditor } from "./ElementEditor";
-import { HelpTip } from "../help/HelpTip";
+import { HelpContent, HelpTip } from "../help/HelpTip";
 import { SAMPLE_DESIGN_ID } from "../../store/designsSlice";
 
 const DEFAULT_MISSION: Record<string, MissionKind> = {
@@ -149,7 +149,7 @@ export default function ForceBuilder() {
   const newDesign = useStore((s) => s.newDesign);
   const setBuilder = useStore((s) => s.setBuilder);
   const patch = useStore((s) => s.patchBuilder);
-  const save = useStore((s) => s.saveBuilder);
+  const saveInteractive = useStore((s) => s.saveDesignInteractive);
   const upsert = useStore((s) => s.upsertElement);
   const select = useStore((s) => s.selectElement);
   const goStep = useStore((s) => s.goStep);
@@ -255,8 +255,11 @@ export default function ForceBuilder() {
             <Tooltip content="New: start an empty design from scratch" compact>
               <Button small icon="document" onClick={newDesign} />
             </Tooltip>
-            <Tooltip content="Save: store this design on the server (data/designs) so it can be run and compared" compact>
-              <Button small icon="floppy-disk" intent={dirty ? "primary" : "none"} disabled={!builder} onClick={() => void save()} data-testid="design-save" />
+            <Tooltip content={<HelpContent k="design_save" />} compact>
+              <Button small icon="floppy-disk" text="Save" intent={dirty ? "primary" : "none"} disabled={!builder} onClick={() => void saveInteractive("save")} data-testid="design-save" />
+            </Tooltip>
+            <Tooltip content={<HelpContent k="design_save_as" />} compact>
+              <Button small icon="duplicate" text="Save As…" disabled={!builder} onClick={() => void saveInteractive("saveAs")} data-testid="design-save-as" />
             </Tooltip>
             <Tooltip content="Export: download this design as a YAML file to share with the team" compact>
               <Button small icon="export" disabled={!builder} onClick={() => builder && downloadText(`${builder.id}.yaml`, designToYaml(builder), "text/yaml")} />

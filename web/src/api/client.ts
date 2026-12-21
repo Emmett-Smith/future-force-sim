@@ -22,6 +22,7 @@ import type {
   JobOut,
   MCRequest,
   MCResults,
+  McRunMeta,
   OptimizeRequest,
   OptimizerResults,
   PlatformOut,
@@ -33,6 +34,7 @@ import type {
   ScenarioOut,
   SensitivityRequest,
   SensitivityResults,
+  SensitivitySaved,
   ValidationOut,
   Variant,
 } from "./types";
@@ -124,7 +126,17 @@ export const api = {
   designs: () => request<DesignSummary[]>("/api/designs"),
   design: (id: string) => request<DesignOut>(`/api/designs/${enc(id)}`),
   designYaml: (id: string) => request<string>(`/api/designs/${enc(id)}/yaml`, { text: true }),
-  saveDesign: (d: ForceDesign) => request<DesignSummary>("/api/designs", { method: "POST", json: d }),
+  /**
+   * Save under `d.id` (or `opts.saveAs` for a copy). The backend answers 409 when the id exists and
+   * `overwrite` is not set (ask the user first), 403 for reserved ids starting with "_".
+   */
+  saveDesign: (d: ForceDesign, opts: { overwrite?: boolean; saveAs?: string } = {}) => {
+    const q = new URLSearchParams();
+    if (opts.overwrite) q.set("overwrite", "true");
+    if (opts.saveAs) q.set("save_as", opts.saveAs);
+    const qs = q.toString();
+    return request<DesignSummary>(`/api/designs${qs ? `?${qs}` : ""}`, { method: "POST", json: d });
+  },
   validateDesign: (d: ForceDesign) => request<ValidationOut>("/api/designs/validate", { method: "POST", json: d }),
   decisionMatrixUrl: (id: string, fmt: "csv" | "png") => `/api/designs/${enc(id)}/decision-matrix.${fmt}`,
   redOob: () => request<RedOOB>("/api/red/oob"),
@@ -144,9 +156,14 @@ export const api = {
   jobs: () => request<JobOut[]>("/api/jobs"),
   job: (id: string) => request<JobOut>(`/api/jobs/${enc(id)}`),
   mcLatest: () => requestOrNull<MCResults>("/api/mc/latest"),
+  mcRuns: () => request<McRunMeta[]>("/api/mc/runs"),
+  mcRun: (runId: string) => request<MCResults>(`/api/mc/runs/${enc(runId)}`),
   launchSensitivity: (r: SensitivityRequest) =>
     request<JobCreated>("/api/sensitivity", { method: "POST", json: r }),
   sensitivityLatest: () => requestOrNull<SensitivityResults>("/api/sensitivity/latest"),
+  /** every saved sensitivity result (read-only helper route, sim/api/routes_ux.py); [] on older backends */
+  sensitivitySaved: () => requestOrNull<SensitivitySaved[]>("/api/sensitivity/saved").then((r) => r ?? []),
+  sensitivitySavedOne: (name: string) => request<SensitivityResults>(`/api/sensitivity/saved/${enc(name)}`),
   launchOptimize: (r: OptimizeRequest) => request<JobCreated>("/api/optimize", { method: "POST", json: r }),
   optimizeLatest: () => requestOrNull<OptimizerResults>("/api/optimize/latest"),
   evidenceUrl: (designId: string) => `/api/export/${enc(designId)}/evidence.md`,

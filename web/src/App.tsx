@@ -2,6 +2,7 @@ import { OverlayToaster } from "@blueprintjs/core";
 import { useEffect } from "react";
 import { OfflineBanner } from "./components/common";
 import { HelpDrawer } from "./components/help/HelpDrawer";
+import { SaveDialogs } from "./components/builder/SaveDialogs";
 import { QuickStartDialog } from "./components/QuickStart";
 import { JobBanner } from "./components/shell/JobBanner";
 import { StepBar, TopBar } from "./components/TopBar";
@@ -75,6 +76,7 @@ export function App() {
       <QuickStartDialog />
       <HelpDrawer />
       <Tour />
+      <SaveDialogs />
       <Workspace />
     </div>
   );

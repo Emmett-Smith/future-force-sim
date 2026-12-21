@@ -61,6 +61,7 @@ export const createWorkstationSlice: StateCreator<AppState, [], [], WorkstationS
   params: [],
   paramOverrides: {},
   studies: [],
+  mcRuns: [],
   studyCache: {},
   compareIds: [],
   compareSource: "latest",
@@ -199,12 +200,20 @@ export const createWorkstationSlice: StateCreator<AppState, [], [], WorkstationS
       /* optional route */
     }
   },
+  loadMcRuns: async () => {
+    try {
+      // runs with no designs (e.g. an index entry written before the study finished) are not useful
+      set({ mcRuns: (await api.mcRuns()).filter((r) => (r.designs?.length ?? 0) > 0) });
+    } catch {
+      /* optional route (older backends) */
+    }
+  },
   loadStudy: async (id) => {
     if (id === "latest") return get().mc;
     const hit = get().studyCache[id];
     if (hit) return hit;
     try {
-      const r = await api.study(id);
+      const r = id.startsWith("run:") ? await api.mcRun(id.slice(4)) : await api.study(id);
       set({ studyCache: { ...get().studyCache, [id]: r } });
       return r;
     } catch (e) {

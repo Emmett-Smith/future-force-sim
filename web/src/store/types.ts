@@ -13,6 +13,7 @@ import type {
   JobOut,
   MCRequest,
   MCResults,
+  McRunMeta,
   OptimizeRequest,
   OptimizerResults,
   PlatformOut,
@@ -81,8 +82,28 @@ export interface DesignsSlice {
   removeC2Node: (id: string) => void;
   selectElement: (id: string | null) => void;
   validateBuilder: () => Promise<void>;
+  /** Save the builder design under its id (asks before overwriting). Resolves true when saved. */
   saveBuilder: () => Promise<boolean>;
+  /**
+   * Interactive save. "save" keeps the chosen id (409 -> confirm overwrite dialog); "saveAs" asks for
+   * a new id and saves a copy. Resolves with the saved id, or null when cancelled/failed.
+   */
+  saveDesignInteractive: (mode: "save" | "saveAs") => Promise<string | null>;
+  /** dialog state driven by saveDesignInteractive (rendered by components/builder/SaveDialogs.tsx) */
+  saveDialog: SaveDialogState | null;
+  /** dialog buttons: overwrite / switch to Save As / submit a new id / cancel */
+  answerSaveDialog: (a: SaveDialogAnswer) => Promise<void>;
 }
+
+export type SaveDialogState =
+  | { kind: "conflict"; id: string; saveAs: boolean; busy?: boolean; error?: string }
+  | { kind: "saveAs"; suggestedId: string; suggestedName: string; busy?: boolean; error?: string };
+
+export type SaveDialogAnswer =
+  | { action: "overwrite" }
+  | { action: "toSaveAs" }
+  | { action: "submitSaveAs"; id: string; name: string }
+  | { action: "cancel" };
 
 export type CoaMode = "standard" | "specific" | "adaptive";
 export type RunPhase = "idle" | "starting" | "streaming" | "done" | "error";
@@ -276,6 +297,9 @@ export interface WorkstationSlice {
   params: ParamMeta[];
   paramOverrides: Record<string, number | boolean>;
   studies: StudyInfo[];
+  /** every saved Monte Carlo result (GET /api/mc/runs), newest first */
+  mcRuns: McRunMeta[];
+  /** keyed by study id or "run:<run_id>" */
   studyCache: Record<string, MCResults>;
   compareIds: string[];
   /** "latest" or a study id */
@@ -303,6 +327,7 @@ export interface WorkstationSlice {
   setParamOverride: (k: string, v: number | boolean | null) => void;
   clearParamOverrides: () => void;
   loadStudies: () => Promise<void>;
+  loadMcRuns: () => Promise<void>;
   loadStudy: (id: string) => Promise<MCResults | null>;
   setCompare: (ids: string[], source?: string) => void;
   loadAdaptive: () => Promise<void>;

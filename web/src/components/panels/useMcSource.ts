@@ -17,11 +17,14 @@ export function useMcSource(source: string): { data: MCResults | null; loading: 
       alive = false;
     };
   }, [source, cached, loadStudy]);
-  return { data: source === "latest" ? latest : cached, loading };
+  const data = source === "latest" ? latest : cached;
+  // (the effect's cleanup can drop the final setLoading(false) once the cache fills: data wins)
+  return { data, loading: loading && !data };
 }
 
 export function studyLabel(id: string): string {
-  if (id === "latest") return "Latest run";
+  if (id === "latest") return "Newest result";
+  if (id.startsWith("run:")) return `Saved run ${id.slice(4)}`;
   if (id.startsWith("api_")) return `Session run (${id})`;
   return id.replace(/_/g, " ");
 }

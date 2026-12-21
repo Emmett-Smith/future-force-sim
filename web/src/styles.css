@@ -189,10 +189,10 @@ body { font-size: 12px; }
 .ffs-chart-tip { background: #252a31; border: 1px solid var(--line2); padding: 6px 8px; font-size: 11px; }
 .ffs-gradient-legend { display: flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 10px !important; }
 .ffs-gradient-legend i { width: 80px; height: 8px; border-radius: 2px; display: inline-block; }
-.ffs-tornado { position: relative; padding-left: 130px; }
+.ffs-tornado { position: relative; padding-left: 250px; }
 .ffs-tornado svg { display: block; }
-.ffs-tornado-labels { position: absolute; left: 0; top: 0; width: 126px; }
-.ffs-tornado-labels div { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; font-size: 10px !important; }
+.ffs-tornado-labels { position: absolute; left: 0; top: 0; width: 244px; }
+.ffs-tornado-labels div { position: absolute; left: 0; right: 0; display: block; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px !important; }
 .ffs-tornado-axis { display: flex; justify-content: space-between; font-size: 10px !important; margin-top: -16px; }
 .recharts-legend-item-text { color: var(--ink2) !important; }
 

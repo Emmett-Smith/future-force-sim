@@ -376,6 +376,8 @@ export function tooltipFor(layerId: string, o: Record<string, unknown>): string 
         e.autonomy ? `<br/>autonomy: ${esc(e.autonomy)}` : ""
       }${e.connected === false ? "<br/><span style='color:#fab219'>link lost</span>" : ""}`;
     }
+    case "planned-units":
+      return `<b>${esc(o.name)}</b> ×${esc(o.qty)}<br/>${esc((o.platform as { name?: string } | undefined)?.name ?? "")}<br/>planned at ${esc(o.where)}<br/><span style='color:#8abbff'>from the Force Builder (before any replay)</span>`;
     case "objectives":
       return `<b>${esc(o.name)}</b><br/>${esc(o.kind)} · weight ${esc(o.weight)}<br/>${esc(o.description ?? "")}`;
     case "routes":

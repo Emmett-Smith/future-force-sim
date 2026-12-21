@@ -7,9 +7,11 @@ import { Markdown } from "../../lib/markdown";
 import { toastError } from "../../lib/toast";
 import { useStore } from "../../store";
 import { Empty, NeedsBackend, Section } from "../common";
+import { HelpTip } from "../help/HelpTip";
 
 export default function ExportPanel() {
   const designs = useStore((s) => s.designs);
+  const focusPanel = useStore((s) => s.focusPanel);
   const sourceId = useStore((s) => s.builderSourceId);
   const [figs, setFigs] = useState<FigureOut[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -33,7 +35,40 @@ export default function ExportPanel() {
 
   return (
     <NeedsBackend>
-      <div className="ffs-scroll ffs-pad">
+      <div className="ffs-scroll ffs-pad" data-testid="export-panel">
+        <div className="ffs-step-intro">
+          <span className="ffs-step-badge">STEP 7</span>
+          <div>
+            <div className="ffs-step-title">
+              Export for the CONOPS <HelpTip k="step_export" />
+            </div>
+            <div className="ffs-muted">Pick the design, then download what the write-up needs. Every chart elsewhere also has a PNG button (2x / 3x).</div>
+          </div>
+        </div>
+        <Section title="CONOPS bundle for one design">
+          <div className="ffs-row">
+            <HTMLSelect className="ffs-grow" value={d} onChange={(e) => setDesign(e.target.value)} data-testid="export-design">
+              {designs.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </HTMLSelect>
+          </div>
+          <div className="ffs-export-grid">
+            <AnchorButton icon="document" text="Evidence pack (.md)" disabled={!d} href={d ? api.evidenceUrl(d) : undefined} download={`${d}_evidence.md`} data-testid="export-evidence" />
+            <AnchorButton icon="th" text="Decision matrix (.csv)" disabled={!d} href={d ? api.decisionMatrixUrl(d, "csv") : undefined} download={`${d}_decision_matrix.csv`} />
+            <AnchorButton icon="media" text="Decision matrix (.png)" disabled={!d} href={d ? api.decisionMatrixUrl(d, "png") : undefined} download={`${d}_decision_matrix.png`} />
+            <AnchorButton icon="code-block" text="Design file (.yaml)" disabled={!d} href={d ? `/api/designs/${encodeURIComponent(d)}/yaml` : undefined} download={`${d}.yaml`} />
+          </div>
+          <div className="ffs-muted ffs-small" style={{ marginTop: 6 }}>
+            Evidence pack = the design, its scores, assumptions and sources in one Markdown file. Review the decision points first in the{" "}
+            <button type="button" className="ffs-linklike" onClick={() => focusPanel("dsm")}>
+              Decisions
+            </button>{" "}
+            tab.
+          </div>
+        </Section>
         <Section title="Evidence summary (Markdown)">
           <div className="ffs-row">
             <HTMLSelect className="ffs-grow" value={d} onChange={(e) => setDesign(e.target.value)}>

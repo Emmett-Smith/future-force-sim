@@ -1,12 +1,14 @@
 import { Button, FormGroup, HTMLSelect, HTMLTable, NumericInput } from "@blueprintjs/core";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { SensitivityParam, SensitivityResults } from "../../api/types";
+import { api } from "../../api/client";
+import type { SensitivityParam, SensitivityResults, SensitivitySaved } from "../../api/types";
 import { INK, SERIES } from "../../lib/colors";
-import { fmtNum } from "../../lib/format";
+import { fmtNum, fmtWhen } from "../../lib/format";
 import { useStore } from "../../store";
 import { Empty, NeedsBackend, Section, Stat } from "../common";
 import { FigureCard } from "../help/ExportPng";
+import { HelpTip } from "../help/HelpTip";
 import { JobProgress } from "./JobProgress";
 
 const LOW = SERIES[1]; // param at low bound
@@ -47,8 +49,8 @@ function Tornado({ r }: { r: SensitivityResults }) {
       </svg>
       <div className="ffs-tornado-labels" style={{ height: H }}>
         {ps.map((p, i) => (
-          <div key={p.param} style={{ top: i * rowH, height: rowH }} className="num">
-            {p.assumption} <span className="ffs-muted">{p.param}</span>
+          <div key={p.param} style={{ top: i * rowH, height: rowH }} title={`${p.assumption} · ${p.description} (${p.param})`}>
+            <span className="num">{p.assumption}</span> <span className="ffs-muted">{p.description || p.param}</span>
           </div>
         ))}
       </div>
@@ -67,6 +69,29 @@ function Tornado({ r }: { r: SensitivityResults }) {
       </div>
     </div>
   );
+}
+
+function hasSobol(r: SensitivityResults | null | undefined): boolean {
+  return !!r && r.params.some((p) => p.S1 !== null && p.S1 !== undefined);
+}
+
+/** Saved sensitivity results + a loader cache (newest first). */
+function useSavedSensitivity() {
+  const [list, setList] = useState<SensitivitySaved[]>([]);
+  const [cache, setCache] = useState<Record<string, SensitivityResults>>({});
+  useEffect(() => {
+    void api.sensitivitySaved().then(setList).catch(() => setList([]));
+  }, []);
+  const asked = useRef(new Set<string>());
+  const load = useCallback((name: string) => {
+    if (asked.current.has(name)) return;
+    asked.current.add(name);
+    void api
+      .sensitivitySavedOne(name)
+      .then((r) => setCache((c) => ({ ...c, [name]: r })))
+      .catch(() => asked.current.delete(name));
+  }, []);
+  return { list, cache, load };
 }
 
 function SobolBars({ ps }: { ps: SensitivityParam[] }) {
@@ -97,6 +122,19 @@ export default function SensitivityPanel() {
   const [nBase, setNBase] = useState(64);
   const [rpp, setRpp] = useState(2);
   const d = design || sourceId || designs[0]?.id || "";
+  const saved = useSavedSensitivity();
+  const [src, setSrc] = useState("latest");
+  const shown: SensitivityResults | null = src === "latest" ? r : saved.cache[src] ?? null;
+  // Sobol card: the shown result's own indices, else the newest saved Sobol study (same design first)
+  const sobolSrc = hasSobol(shown)
+    ? null
+    : (saved.list.find((x) => x.method === "sobol" && x.design_id === shown?.design_id) ?? saved.list.find((x) => x.method === "sobol")) ?? null;
+  const { load } = saved;
+  useEffect(() => {
+    if (src !== "latest") load(src);
+    if (sobolSrc) load(sobolSrc.name);
+  }, [src, sobolSrc, load]);
+  const sobolData = hasSobol(shown) ? shown : sobolSrc ? saved.cache[sobolSrc.name] ?? null : null;
   return (
     <NeedsBackend>
       <div className="ffs-scroll ffs-pad">
@@ -129,21 +167,42 @@ export default function SensitivityPanel() {
           <Button intent="primary" icon="play" text="Launch" disabled={!d} onClick={() => void launch({ design_id: d, method, n_base: nBase, runs_per_point: rpp, coa_ids: "standard" })} />
         </Section>
         <JobProgress kind="sensitivity" />
-        {!r ? (
+        {(r || saved.list.length > 0) && (
+          <div className="ffs-results-bar" style={{ marginTop: 8 }}>
+            <label className="ffs-inline-label">
+              Result
+              <HTMLSelect value={src} onChange={(e) => setSrc(e.target.value)} data-testid="sens-source">
+                <option value="latest">Newest study{r ? ` (${r.design_id} · ${r.method.toUpperCase()})` : ""}</option>
+                {saved.list.map((x) => (
+                  <option key={x.name} value={x.name}>
+                    {x.design_id} · {x.method.toUpperCase()} · {x.n_params} assumptions · {fmtWhen(x.modified)}
+                  </option>
+                ))}
+              </HTMLSelect>
+            </label>
+            <HelpTip k="sensitivity" />
+          </div>
+        )}
+        {!shown ? (
           <Empty title="No sensitivity results yet" icon="horizontal-bar-chart">
             Pick a design above and press Launch: it varies each uncertain assumption between its bounds to show which ones move the score.
           </Empty>
         ) : (
           <>
             <div className="ffs-stats">
-              <Stat label="Baseline score" value={fmtNum(r.baseline_score)} sub={`${r.design_id} · ${r.method}`} />
-              <Stat label="Parameters" value={r.params.length} sub={`top swing ${fmtNum(r.params[0]?.swing)}`} />
+              <Stat label="Baseline score" value={fmtNum(shown.baseline_score)} sub={`${shown.design_id} · ${shown.method}`} />
+              <Stat label="Parameters" value={shown.params.length} sub={`top swing ${fmtNum(shown.params[0]?.swing)}`} />
             </div>
             <FigureCard title="Tornado: score at each assumption's low / high value" subtitle="Widest bars = the assumptions the result depends on most" help="oat" testId="fig-tornado">
-              <Tornado r={r} />
+              <Tornado r={shown} />
             </FigureCard>
-            <FigureCard title="Sobol indices" subtitle="S1 = share of score variance from this assumption alone; ST = including interactions" help="sobol" testId="fig-sobol">
-              <SobolBars ps={r.params} />
+            <FigureCard
+              title="Sobol indices"
+              subtitle={`S1 = share of score variance from this assumption alone; ST = including interactions${sobolData && sobolData !== shown ? ` · from the ${sobolData.design_id} Sobol study` : ""}`}
+              help="sobol"
+              testId="fig-sobol"
+            >
+              <SobolBars ps={[...(sobolData ?? shown).params].sort((a, b) => (b.ST ?? 0) - (a.ST ?? 0))} />
             </FigureCard>
             <Section title="Assumptions ranked by impact">
               <div className="ffs-table-wrap">
@@ -158,7 +217,7 @@ export default function SensitivityPanel() {
                     </tr>
                   </thead>
                   <tbody>
-                    {r.params.map((p, i) => (
+                    {shown.params.map((p, i) => (
                       <tr key={p.param}>
                         <td className="num">{i + 1}</td>
                         <td className="num">{p.assumption}</td>

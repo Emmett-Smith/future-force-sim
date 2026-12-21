@@ -17,6 +17,8 @@ import { LAYER_KEYS, type LayerKey } from "../../store/types";
 import { Loading, OfflineState } from "../common";
 import { buildDynamicLayers, buildStaticLayers, tooltipFor } from "./layers";
 import { buildGeorefPointLayers, useGeorefImages, useMapPick } from "./georefMap";
+import { buildPlannedLayers } from "./plannedLayers";
+import { plannedUnits } from "./plannedUnits";
 import { MapToolbar, ViewLayerToggles } from "./MapToolbar";
 import {
   bandOf,
@@ -189,6 +191,7 @@ export default function MapView() {
   const profile = useViews((s) => s.profile);
   const events = useStore((s) => s.events);
   const catalogById = useStore((s) => s.catalogById);
+  const builder = useStore((s) => s.builder);
   const band = bandOf(zoom);
 
   const proj = useMemo(() => (scenario ? makeProjector(scenario) : null), [scenario]);
@@ -394,6 +397,13 @@ export default function MapView() {
     [scenario, proj, band, viewLayers, truthEntities, catalogById, selectedId, basemap],
   );
 
+  // "Plan on Map": the builder's units at their planned positions until a replay is streamed
+  const planned = useMemo(
+    () => (scenario && builder && !frames.length && bandLayers.units ? plannedUnits(builder, scenario, catalogById) : []),
+    [scenario, builder, frames.length, bandLayers.units, catalogById],
+  );
+  const plannedL = useMemo(() => (proj ? buildPlannedLayers(proj, planned, bandLayers.labels !== false) : []), [proj, planned, bandLayers.labels]);
+
   useEffect(() => {
     const overlay = overlayRef.current;
     if (!overlay || !proj) return;
@@ -402,8 +412,8 @@ export default function MapView() {
     const copL = cop ? buildCopLayers(proj, copMode, cop.tracks, band) : [];
     const prof = buildProfileLayers(proj, profile.a, profile.b, profile.hover);
     const geo = georefDraft ? buildGeorefPointLayers(georefDraft.points, proj, mapPick) : [];
-    overlay.setProps({ layers: [...staticLayers, ...viewStatic, ...dyn, ...copL, ...prof, ...geo] });
-  }, [staticLayers, viewStatic, entities, frame, frames, frameIdx, trails, selectedId, bandLayers, proj, mapReady, georefDraft, mapPick, cop, copMode, band, profile.a, profile.b, profile.hover]);
+    overlay.setProps({ layers: [...staticLayers, ...viewStatic, ...plannedL, ...dyn, ...copL, ...prof, ...geo] });
+  }, [plannedL, staticLayers, viewStatic, entities, frame, frames, frameIdx, trails, selectedId, bandLayers, proj, mapReady, georefDraft, mapPick, cop, copMode, band, profile.a, profile.b, profile.hover]);
 
   const theatreEffects = (frame?.effects ?? []).filter((e) => e.x === null || e.x === undefined || !(e.radius_m ?? 0));
   const blueAlive = entities.filter((e) => e.side === "blue" && e.count > 0).length;
@@ -455,8 +465,15 @@ export default function MapView() {
         </div>
       )}
       {mapPick === null && !profile.drawing && !frames.length && (
-        <div className="ffs-map-hint">
-          <Icon icon="info-sign" size={12} /> Run a replay (Red COA &amp; Run tab) to stream units onto the map.
+        <div className="ffs-map-hint" data-testid="map-plan-hint">
+          <Icon icon="info-sign" size={12} />{" "}
+          {planned.length ? (
+            <>
+              Showing your planned force: <b>{planned.length}</b> units from the Force Builder at their positions. Press <b>Run replay</b> below to watch a battle.
+            </>
+          ) : (
+            <>Load a design in the Force Builder to see it here, or press Run replay below to watch a battle.</>
+          )}
         </div>
       )}
       {selected && <UnitDrawer entity={selected} onClose={() => selectEntity(null)} />}

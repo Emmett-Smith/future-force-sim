@@ -546,6 +546,24 @@ export interface MCResults {
   coas: string[];
   /** results/mc/<study>/ (analytics) */
   study?: string;
+  /** who/when/which scenario (present on /api/mc/latest and /api/mc/runs/{id}) */
+  run_meta?: McRunMeta;
+  /** results/mc/runs/<run_id>.json (relative to results/mc) */
+  run_file?: string;
+}
+
+/** One saved Monte Carlo result (GET /api/mc/runs, newest first). Every MC result is kept. */
+export interface McRunMeta {
+  run_id: string;
+  study: string;
+  scenario_id: string;
+  created: string;
+  user: string;
+  designs: string[];
+  coas?: string[];
+  variants?: string[];
+  n_runs?: number;
+  job_id?: string | null;
 }
 
 export interface SensitivityRequest {
@@ -576,6 +594,16 @@ export interface SensitivityResults {
   method: string;
   baseline_score: number;
   params: SensitivityParam[];
+}
+
+/** One saved sensitivity result file (GET /api/sensitivity/saved, newest first). */
+export interface SensitivitySaved {
+  name: string;
+  design_id: string;
+  method: string;
+  baseline_score: number;
+  n_params: number;
+  modified: string;
 }
 
 export interface OptimizeRequest {

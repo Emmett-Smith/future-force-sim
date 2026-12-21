@@ -1,0 +1,105 @@
+{
+  "study": "production_official_v2",
+  "profiles": [
+    "default",
+    "eval_framework_2026"
+  ],
+  "designs": [
+    {
+      "design_id": "hybrid_resilient_official",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 65.84,
+      "default__mission": 84.49,
+      "default__p_win": 0.783,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 66.53,
+      "eval_framework_2026__mission": 83.78,
+      "eval_framework_2026__p_win": 0.783,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "baseline_balanced_official",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 65.73,
+      "default__mission": 84.49,
+      "default__p_win": 0.796,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 65.98,
+      "eval_framework_2026__mission": 83.42,
+      "eval_framework_2026__p_win": 0.796,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "legacy_heavy",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 64.01,
+      "default__mission": 83.83,
+      "default__p_win": 0.883,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 63.42,
+      "eval_framework_2026__mission": 81.68,
+      "eval_framework_2026__p_win": 0.883,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "hybrid_resilient",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 62.46,
+      "default__mission": 80.45,
+      "default__p_win": 0.646,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 61.8,
+      "eval_framework_2026__mission": 76.94,
+      "eval_framework_2026__p_win": 0.646,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "autonomy_max_official",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 61.96,
+      "default__mission": 69.01,
+      "default__p_win": 0.325,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 60.76,
+      "eval_framework_2026__mission": 65.11,
+      "eval_framework_2026__p_win": 0.325,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "baseline_balanced",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 60.7,
+      "default__mission": 77.98,
+      "default__p_win": 0.633,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 60.03,
+      "eval_framework_2026__mission": 74.75,
+      "eval_framework_2026__p_win": 0.633,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "sensor_strike_mesh",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 57.56,
+      "default__mission": 69.32,
+      "default__p_win": 0.287,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 56.44,
+      "eval_framework_2026__mission": 65.33,
+      "eval_framework_2026__p_win": 0.287,
+      "eval_framework_2026__n": 240
+    },
+    {
+      "design_id": "autonomy_max",
+      "default_max_abs_dev_vs_stored": 8.2450843237,
+      "default__mean_total": 58.19,
+      "default__mission": 64.25,
+      "default__p_win": 0.3,
+      "default__n": 240,
+      "eval_framework_2026__mean_total": 56.3,
+      "eval_framework_2026__mission": 59.27,
+      "eval_framework_2026__p_win": 0.3,
+      "eval_framework_2026__n": 240
+    }
+  ]
+}

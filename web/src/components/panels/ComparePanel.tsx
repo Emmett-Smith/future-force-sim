@@ -1,4 +1,4 @@
-import { Button, Checkbox, HTMLSelect, HTMLTable, Icon, Spinner, Tag } from "@blueprintjs/core";
+import { Button, Checkbox, HTMLTable, Icon, Spinner, Tag } from "@blueprintjs/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../../api/client";
@@ -12,6 +12,7 @@ import { NeedsBackend } from "../common";
 import { FigureCard } from "../help/ExportPng";
 import { HelpTip } from "../help/HelpTip";
 import { axisProps, tooltipStyle } from "./chartStyle";
+import { McSourcePicker, RunMetaLine } from "./McSourcePicker";
 import { studyLabel, useMcSource } from "./useMcSource";
 
 type Row = { label: string; help?: string; get: (d: DesignMCStats) => number | undefined; fmt: (v: number | undefined) => string; better: "high" | "low" };
@@ -110,11 +111,16 @@ export default function ComparePanel() {
   const setCompare = useStore((s) => s.setCompare);
   const goStep = useStore((s) => s.goStep);
   const loadIntoBuilder = useStore((s) => s.loadDesignIntoBuilder);
-  // default source: the study with the most designs (production results), else latest
+  const officialActive = useStore((s) => !!s.scenario && !s.scenario.notional);
+  // default source: a multi-design study for the active scenario (official studies are named
+  // *official*), the one with the most designs (newest on ties); else the newest result
   const defaultSource = useMemo(() => {
-    const best = [...studies].sort((a, b) => b.designs.length - a.designs.length)[0];
-    return best && best.designs.length > 1 ? best.study : "latest";
-  }, [studies]);
+    const multi = studies.filter((s) => s.designs.length > 1);
+    const forScenario = multi.filter((s) => s.study.includes("official") === officialActive);
+    const pool = forScenario.length ? forScenario : multi;
+    const best = [...pool].sort((a, b) => b.designs.length - a.designs.length)[0];
+    return best ? best.study : "latest";
+  }, [studies, officialActive]);
   const source = compareSource === "latest" && defaultSource !== "latest" && !compareIds.length ? defaultSource : compareSource;
   const { data: mc, loading } = useMcSource(source);
   const avail = mc?.designs ?? [];
@@ -140,18 +146,9 @@ export default function ComparePanel() {
             <div className="ffs-step-title">Compare designs</div>
           </div>
           <span className="ffs-spacer" />
-          <label className="ffs-inline-label">
-            Data
-            <HTMLSelect value={source} onChange={(e) => setCompare([], e.target.value)} data-testid="compare-source">
-              <option value="latest">Latest run</option>
-              {studies.map((s) => (
-                <option key={s.study} value={s.study}>
-                  {studyLabel(s.study)} · {s.designs.length} designs
-                </option>
-              ))}
-            </HTMLSelect>
-          </label>
+          <McSourcePicker value={source} onChange={(v) => setCompare([], v)} testId="compare-source" />
         </div>
+        <RunMetaLine source={source} mc={mc} />
         {loading ? (
           <Spinner size={20} />
         ) : avail.length < 2 ? (

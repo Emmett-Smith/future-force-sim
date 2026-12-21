@@ -1,9 +1,9 @@
 import type { StateCreator } from "zustand";
-import { api, errMsg } from "../api/client";
+import { api, ApiError, errMsg } from "../api/client";
 import type { ForceDesign } from "../api/types";
 import { cleanDesign } from "../lib/designYaml";
 import { toastError, toastSuccess } from "../lib/toast";
-import type { AppState, DesignsSlice } from "./types";
+import type { AppState, DesignsSlice, SaveDialogState } from "./types";
 
 let validateTimer: ReturnType<typeof setTimeout> | null = null;
 let validateSeq = 0;
@@ -15,7 +15,22 @@ function scheduleValidate(get: () => AppState) {
 
 export const SAMPLE_DESIGN_ID = "baseline_balanced";
 
-export const createDesignsSlice: StateCreator<AppState, [], [], DesignsSlice> = (set, get) => ({
+/** Same rule as the backend (sim.core.design_tools._ID_RE); "_" ids are reserved templates. */
+export const DESIGN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+export function designIdProblem(id: string): string | null {
+  if (!id) return "Give the design an ID.";
+  if (id.startsWith("_")) return "IDs starting with “_” are reserved for templates. Choose another name.";
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return "Use only letters, digits, “_” or “-” (no spaces).";
+  return null;
+}
+
+// the pending interactive save (one at a time): resolved by answerSaveDialog
+let pendingSave: ((id: string | null) => void) | null = null;
+
+export const createDesignsSlice: StateCreator<AppState, [], [], DesignsSlice> = (set, get) => {
+  useStoreRef.get = get;
+  useStoreRef.set = set;
+  return {
   designs: [],
   designsStatus: "idle",
   builder: null,
@@ -58,7 +73,8 @@ export const createDesignsSlice: StateCreator<AppState, [], [], DesignsSlice> = 
 
   newDesign: () => {
     const d: ForceDesign = {
-      id: `user_design_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}`,
+      // the id is the file name on the server (data/designs/<id>.yaml); the user can rename it
+      id: `design_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}`,
       name: "New design",
       description: "",
       author: "team",
@@ -154,19 +170,98 @@ export const createDesignsSlice: StateCreator<AppState, [], [], DesignsSlice> = 
     }
   },
 
-  saveBuilder: async () => {
+  saveDialog: null,
+
+  saveBuilder: async () => (await get().saveDesignInteractive("save")) !== null,
+
+  saveDesignInteractive: async (mode) => {
     const b = get().builder;
-    if (!b) return false;
-    try {
-      const summary = await api.saveDesign(cleanDesign(b));
-      toastSuccess(`Saved design “${summary.name}” (${summary.id})`);
-      // the backend may prefix saved ids (data/designs/user_<id>.yaml): keep its handle
-      set({ builderSourceId: summary.id, builderDirty: false });
-      await get().loadDesigns();
-      return true;
-    } catch (e) {
-      toastError(`Save failed: ${errMsg(e)}`);
-      return false;
+    if (!b) return null;
+    if (pendingSave) pendingSave(null); // a stale dialog is superseded
+    const done = new Promise<string | null>((resolve) => (pendingSave = resolve));
+    const openSaveAs = (error?: string) =>
+      set({ saveDialog: { kind: "saveAs", suggestedId: suggestCopyId(b.id, get().designs.map((d) => d.id)), suggestedName: `${b.name} (copy)`, error } });
+    if (mode === "saveAs") openSaveAs();
+    else {
+      const problem = designIdProblem(b.id);
+      if (problem) openSaveAs(problem);
+      else void attemptSave(b.id, false, false);
+    }
+    return done;
+  },
+
+  answerSaveDialog: async (a) => {
+    const dlg = get().saveDialog;
+    if (!dlg) return;
+    if (a.action === "cancel") return finish(null);
+    if (a.action === "toSaveAs") {
+      const b = get().builder;
+      set({ saveDialog: { kind: "saveAs", suggestedId: suggestCopyId(b?.id ?? "design", get().designs.map((d) => d.id)), suggestedName: `${b?.name ?? "Design"} (copy)` } });
+      return;
+    }
+    if (a.action === "overwrite" && dlg.kind === "conflict") {
+      set({ saveDialog: { ...dlg, busy: true, error: undefined } });
+      await attemptSave(dlg.id, dlg.saveAs, true);
+      return;
+    }
+    if (a.action === "submitSaveAs" && dlg.kind === "saveAs") {
+      const problem = designIdProblem(a.id);
+      if (problem) {
+        set({ saveDialog: { ...dlg, error: problem } });
+        return;
+      }
+      const b = get().builder;
+      if (b && a.name.trim() && a.name !== b.name) set({ builder: { ...b, name: a.name.trim() } });
+      set({ saveDialog: { ...dlg, busy: true, error: undefined } });
+      await attemptSave(a.id, true, false);
     }
   },
-});
+  };
+};
+
+function suggestCopyId(id: string, taken: string[]): string {
+  const base = (id.replace(/^_+/, "") || "design").replace(/_copy\d*$/, "");
+  let cand = `${base}_copy`;
+  for (let i = 2; taken.includes(cand); i++) cand = `${base}_copy${i}`;
+  return cand;
+}
+
+function finish(id: string | null) {
+  useStoreRef.set?.({ saveDialog: null });
+  const r = pendingSave;
+  pendingSave = null;
+  r?.(id);
+}
+
+/** POST the builder design; 409 opens the overwrite question, 403/422 explain what to change. */
+async function attemptSave(id: string, asCopy: boolean, overwrite: boolean) {
+  const st = useStoreRef.get?.();
+  const set = useStoreRef.set;
+  if (!st || !set) return;
+  const b = st.builder;
+  if (!b) return finish(null);
+  try {
+    const body = cleanDesign(asCopy ? b : { ...b, id });
+    const summary = await api.saveDesign(body, { overwrite, saveAs: asCopy ? id : undefined });
+    toastSuccess(`Saved design “${summary.name}” as ${summary.id}`);
+    const cur = useStoreRef.get?.().builder ?? b;
+    set({ builder: { ...cur, id: summary.id }, builderSourceId: summary.id, builderDirty: false });
+    await useStoreRef.get?.().loadDesigns();
+    finish(summary.id);
+  } catch (e) {
+    const dlg: SaveDialogState | null = useStoreRef.get?.().saveDialog ?? null;
+    if (e instanceof ApiError && e.status === 409) {
+      set({ saveDialog: { kind: "conflict", id, saveAs: asCopy } });
+    } else if (e instanceof ApiError && (e.status === 403 || e.status === 422) && dlg?.kind === "saveAs") {
+      set({ saveDialog: { ...dlg, busy: false, error: e.detail } });
+    } else if (e instanceof ApiError && e.status === 403) {
+      set({ saveDialog: { kind: "saveAs", suggestedId: suggestCopyId(id, []), suggestedName: b.name, error: e.detail } });
+    } else {
+      toastError(`Save failed: ${errMsg(e)}`);
+      finish(null);
+    }
+  }
+}
+
+/** set/get handles for the module-level helpers above (filled by createDesignsSlice). */
+const useStoreRef: { get?: () => AppState; set?: (p: Partial<AppState>) => void } = {};

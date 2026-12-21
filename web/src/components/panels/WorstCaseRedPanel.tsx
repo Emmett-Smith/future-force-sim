@@ -1,4 +1,4 @@
-import { HTMLTable, Icon, Spinner, Tag } from "@blueprintjs/core";
+import { HTMLTable, Icon, SegmentedControl, Spinner, Tag } from "@blueprintjs/core";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { AdaptiveResult } from "../../api/types";
@@ -44,14 +44,27 @@ function CoaFacts({ r }: { r: AdaptiveResult }) {
   );
 }
 
+/** results/adaptive -> notional scenario; results/adaptive_official -> official package scenario. */
+function adaptiveSetLabel(set: string): string {
+  if (set === "adaptive") return "Notional scenario";
+  if (set === "adaptive_official") return "Official scenario";
+  return set.replace(/^adaptive_/, "").replace(/_/g, " ");
+}
+
 export default function WorstCaseRedPanel() {
-  const rows = useStore((s) => s.adaptive);
+  const allRows = useStore((s) => s.adaptive);
   const status = useStore((s) => s.adaptiveStatus);
   const load = useStore((s) => s.loadAdaptive);
+  const official = useStore((s) => !!s.scenario && !s.scenario.notional);
   const [sel, setSel] = useState<string | null>(null);
+  const [setPick, setSetPick] = useState<string | null>(null);
   useEffect(() => {
     if (status === "idle") void load();
   }, [status, load]);
+  const sets = useMemo(() => [...new Set(allRows.map((r) => r.set))].sort((a, b) => Number(b.includes("official")) - Number(a.includes("official"))), [allRows]);
+  // default: the search for the scenario that is active (official -> adaptive_official)
+  const activeSet = setPick && sets.includes(setPick) ? setPick : sets.find((x) => x.includes("official") === official) ?? sets[0] ?? "";
+  const rows = useMemo(() => allRows.filter((r) => r.set === activeSet), [allRows, activeSet]);
   const data = useMemo(
     () =>
       [...rows]
@@ -68,6 +81,22 @@ export default function WorstCaseRedPanel() {
           <Icon icon="warning-sign" /> An automated search tries many Red plans (axis, timing, EW, drones) to find the one that hurts each
           design most. <HelpTip k="worst_case_red" />
         </div>
+        {sets.length > 1 && (
+          <div className="ffs-results-bar">
+            <span className="ffs-inline-label">Searched on</span>
+            <SegmentedControl
+              small
+              value={activeSet}
+              onValueChange={(v) => {
+                setSetPick(v);
+                setSel(null);
+              }}
+              options={sets.map((x) => ({ value: x, label: adaptiveSetLabel(x) }))}
+              data-testid="worstred-set"
+            />
+            <span className="ffs-muted ffs-small">results/{activeSet}/ · {rows.length} designs</span>
+          </div>
+        )}
         {status === "loading" && <Spinner size={20} />}
         {status !== "loading" && !rows.length && (
           <div className="ffs-empty-cta">
@@ -81,7 +110,7 @@ export default function WorstCaseRedPanel() {
         )}
         {rows.length > 0 && (
           <>
-            <FigureCard title="Standard vs worst-case Red" subtitle="Mean Cycle 2 score against the standard Red plan and against the worst plan the search found" testId="fig-worstred">
+            <FigureCard title={`Standard vs worst-case Red · ${adaptiveSetLabel(activeSet)}`} subtitle="Mean Cycle 2 score against the standard Red plan and against the worst plan the search found" testId="fig-worstred">
               <ResponsiveContainer width="100%" height={Math.max(160, 34 * data.length + 40)}>
                 <BarChart data={data} layout="vertical" margin={{ top: 4, right: 30, bottom: 4, left: 8 }} onClick={(e) => e?.activeLabel && setSel(data.find((d) => d.design === e.activeLabel)?.key ?? null)}>
                   <CartesianGrid horizontal={false} stroke={INK.grid} />

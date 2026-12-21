@@ -17,9 +17,10 @@ async function framesCount(page: Page): Promise<number> {
 }
 
 test("multi-view workspace: extents, COP, profile, globe, Space & EW", async ({ page }) => {
+  // the guided tour is covered by first_time_user.spec.ts; mark it done so it never overlays the views
+  await page.addInitScript(() => localStorage.setItem("ffs.tour.done", "1"));
   await page.goto("/");
   await expect(page.getByTestId("backend-status")).toHaveAttribute("data-status", "online", { timeout: 60_000 });
-  await page.getByTestId("tour-skip").click({ timeout: 10_000 }).catch(() => undefined);
   await expect(page.getByTestId("map-toolbar")).toBeVisible();
 
   // --- stream one replay (needed for COP, air tracks, EW volumes); wait until frames stop growing
@@ -42,7 +43,7 @@ test("multi-view workspace: extents, COP, profile, globe, Space & EW", async ({ 
   await page.waitForTimeout(1000);
 
   // --- tactical with kill boxes + NAIs + AD rings
-  for (const k of ["killBoxes", "nais", "weaponRings"]) await page.getByTestId(`vlayer-${k}`).click();
+  for (const k of ["killBoxes", "nais", "weaponRings"]) await page.getByTestId(`vlayer-${k}`).click({ force: true }); // Blueprint checkbox: the indicator overlays the input
   await page.getByTestId("extent-tactical").click();
   await page.waitForTimeout(2500);
   await expect(page.getByTestId("scale-band")).toHaveAttribute("data-band", "tactical");
@@ -59,7 +60,7 @@ test("multi-view workspace: extents, COP, profile, globe, Space & EW", async ({ 
   await shot(page, "theater");
 
   // --- Truth vs Blue COP vs Red COP
-  for (const k of ["killBoxes", "nais", "weaponRings"]) await page.getByTestId(`vlayer-${k}`).click();
+  for (const k of ["killBoxes", "nais", "weaponRings"]) await page.getByTestId(`vlayer-${k}`).click({ force: true }); // Blueprint checkbox: the indicator overlays the input
   await page.getByTestId("extent-tactical").click();
   await page.waitForTimeout(2000);
   await shot(page, "cop_truth");

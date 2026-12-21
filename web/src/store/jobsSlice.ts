@@ -26,10 +26,12 @@ export const createJobsSlice: StateCreator<AppState, [], [], JobsSlice> = (set, 
     try {
       if (kind === "mc") {
         if (isObj(result) && Array.isArray(result.designs)) set({ mc: result as unknown as MCResults });
-        else {
-          const r = await api.mcLatest();
-          if (r) set({ mc: r });
-        }
+        // /api/mc/latest carries run_meta (who / when / scenario) -> prefer it when it is this job
+        const r = await api.mcLatest().catch(() => null);
+        const cur = get().mc;
+        if (r && (!cur || !isObj(result) || r.job_id === cur.job_id || r.study === cur.study)) set({ mc: r });
+        void get().loadMcRuns();
+        void get().loadStudies();
       } else if (kind === "sensitivity") {
         if (isObj(result) && Array.isArray(result.params)) set({ sens: result as unknown as SensitivityResults });
         else {

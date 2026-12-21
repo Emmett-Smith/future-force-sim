@@ -18,7 +18,7 @@ log = logging.getLogger(__name__)
 
 CORS_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 OPTIONAL_ROUTERS = ("sim.api.routes_jobs", "sim.api.routes_export", "sim.api.routes_georef", "sim.api.routes_workstation",
-                    "sim.api.routes_views")
+                    "sim.api.routes_views", "sim.api.routes_ux")
 
 
 def create_app() -> FastAPI:
