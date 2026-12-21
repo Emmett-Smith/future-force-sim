@@ -81,6 +81,8 @@ test("compare, Pareto click-to-load, worst-case Red and high-res PNG export", as
   expect(p && fs.statSync(p).size).toBeGreaterThan(10_000);
   const head = fs.readFileSync(p!).subarray(0, 8).toString("hex");
   expect(head).toBe("89504e470d0a1a0a"); // PNG signature
+  // dismiss the "saved" toast so it does not sit on the next screenshots
+  await page.locator(".bp5-toast .bp5-button").first().click({ timeout: 5_000 }).catch(() => undefined);
 
   // Pareto front: click a point that is a saved design -> loaded into the builder
   await page.getByTestId("tab-pareto").click();
@@ -113,6 +115,11 @@ test("compare, Pareto click-to-load, worst-case Red and high-res PNG export", as
   await page.screenshot({ path: shot("16_sensitivity.png") });
   await page.getByTestId("tab-translation").click();
   await expect(page.getByTestId("translation-panel")).toBeVisible();
+  // either results (chart + loss table) or a clear "not run yet" state
+  await expect(page.getByTestId("translation-table").or(page.getByTestId("translation-empty"))).toBeVisible({ timeout: 30_000 });
+  await page.mouse.move(1598, 948);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: shot("21_translation_loss.png") });
 
   // Briefing preset: clean full-screen map for slides
   await page.getByTestId("preset-briefing").click();

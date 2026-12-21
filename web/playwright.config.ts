@@ -11,6 +11,8 @@ const EXTERNAL = process.env.PW_BASE_URL;
 export default defineConfig({
   testDir: "./tests",
   testMatch: /.*\.spec\.ts/,
+  // the WebGL-heavy map/globe spec has its own config (software GL flags): tests/views.config.ts
+  testIgnore: /views\.spec\.ts/,
   timeout: 15 * 60_000,
   expect: { timeout: 30_000 },
   fullyParallel: false,

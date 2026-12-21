@@ -33,12 +33,12 @@ function RunStatus() {
   const label = useStore((s) => s.runLabel);
   const nFrames = useStore((s) => s.frames.length);
   if (phase === "idle") return null;
-  if (phase === "starting") return <Tag minimal icon={<Spinner size={12} />}>Starting replay…</Tag>;
-  if (phase === "error") return <Tag minimal intent="danger" icon="error">Replay error</Tag>;
+  if (phase === "starting") return <Tag minimal icon={<Spinner size={12} />} data-testid="run-status" data-phase={phase}>Starting replay…</Tag>;
+  if (phase === "error") return <Tag minimal intent="danger" icon="error" data-testid="run-status" data-phase={phase}>Replay error</Tag>;
   if (phase === "streaming")
     return (
       <Tooltip content={label} placement="bottom">
-        <div className="ffs-runstatus">
+        <div className="ffs-runstatus" data-testid="run-status" data-phase={phase}>
           <Spinner size={12} />
           <span className="num">Replay · {nFrames} frames</span>
           <ProgressBar value={progress || undefined} intent="primary" stripes={false} className="ffs-mini-progress" />
@@ -47,7 +47,7 @@ function RunStatus() {
     );
   return (
     <Tooltip content={label} placement="bottom">
-      <Tag minimal intent={out?.score ? (out.score.win ? "success" : "danger") : "none"} icon="tick" className="num">
+      <Tag minimal intent={out?.score ? (out.score.win ? "success" : "danger") : "none"} icon="tick" className="num" data-testid="run-status" data-phase={phase}>
         Replay {out?.score ? `${out.score.total.toFixed(1)} · ${out.score.win ? "WIN" : "LOSS"}` : "ready"}
       </Tag>
     </Tooltip>

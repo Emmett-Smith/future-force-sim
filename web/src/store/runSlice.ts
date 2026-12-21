@@ -262,7 +262,13 @@ export const createRunSlice: StateCreator<AppState, [], [], RunSlice> = (set, ge
       const clamped = Math.max(0, Math.min(t, Math.max(last, 0)));
       set({ playhead: clamped, followLive: get().runPhase === "streaming" ? clamped >= last : false });
     },
-    setPlaying: (p) => set({ playing: p, followLive: p ? false : get().followLive }),
+    setPlaying: (p) => {
+      // like any media player: pressing play at the end restarts from the beginning
+      const fr = get().frames;
+      // (not while a replay is still streaming: then the end is the live edge)
+      const atEnd = p && get().runPhase !== "streaming" && fr.length > 1 && get().playhead >= fr[fr.length - 1].t - 1e-6;
+      set({ playing: p, followLive: p ? false : get().followLive, ...(atEnd ? { playhead: fr[0].t } : {}) });
+    },
     setSpeed: (s) => set({ speed: s }),
     setFollowLive: (f) => {
       const frames = get().frames;

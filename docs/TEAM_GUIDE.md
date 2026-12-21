@@ -49,7 +49,7 @@ There is no separate "phases" field yet. To model phases, add a decision point w
 `time_elapsed` trigger (for example, "at H+8 push ISR deep") or a `phase_line_crossed` trigger, and
 describe the phases in `concept`.
 
-*[Screenshot: the template open in an editor, with the id line highlighted]*
+![The design template open in an editor, with the id line highlighted](screenshots/guide_template_id.png)
 
 ### The five-year rule (hard constraint)
 
@@ -79,12 +79,15 @@ You can also build or edit a design entirely in the Force Builder:
 - **New** starts an empty design.
 - **Import YAML** loads a file from your computer.
 - **Export YAML** downloads the design.
-- **Save** writes `data/designs/user_<id>.yaml`.
+- **Save** stores the design as `data/designs/<id>.yaml`, under exactly the ID you typed (no prefix
+  is added). If a design with that ID already exists, the app asks before overwriting it.
+- **Save As…** stores a copy under a new ID and leaves the original alone. IDs that start with `_`
+  are reserved for templates, and the dialog tells you if the name is not allowed.
 
-A saved file does not keep your comments, so treat your hand-edited file as the master copy, or
-export after each UI session.
+When the app overwrites an existing file it keeps the comments in it, so you can mix hand edits and
+app edits. Tell the team before you overwrite a shared design such as `baseline_balanced`.
 
-*[Screenshot: Force Builder with the live summary and an error message]*
+![Force Builder with the live summary and an error message; the map shows the planned units](screenshots/guide_builder_error.png)
 
 For a quick check without the app (this checks the file's shape only, not the scenario references):
 
@@ -94,10 +97,12 @@ For a quick check without the app (this checks the file's shape only, not the sc
 
 ## 4. Run a quick Monte Carlo
 
-**From the UI:** open the **Monte Carlo** tab on the right, then **Launch Monte Carlo**. Tick your
-design (add `baseline_balanced` as a yardstick), set Red COAs to `standard`, set Seeds / cell to 6,
-and launch. Untick "Include resilience & scalability runs" for a faster first look. Progress shows in
-the panel.
+**From the UI:** click **4 Run** in the step bar, then **Run analysis**. This runs the design in the
+builder against every Red plan, 5 seeds each (about a minute); a progress banner shows at the top
+and you land on **Results** when it finishes. For more control, switch to the **Analyst** layout,
+open **Monte Carlo detail** on the right, then **Launch Monte Carlo**: tick your design (add
+`baseline_balanced` as a yardstick), set Red COAs to `standard`, set Seeds / cell to 6, and launch.
+Untick "Include resilience & scalability runs" for a faster first look.
 
 **From a terminal:**
 
@@ -123,11 +128,15 @@ already done are skipped.
   the mean of each scoring criterion (0 to 100). The full results go to
   `results/mc/my_test/summary.json`. The run also updates `results/mc/latest.json`, which the app
   shows.
-- In the app, the **Monte Carlo** tab shows the latest study:
-  - score distribution
-  - criteria versus the evaluation weights
-  - design comparison (mean and "robust" score)
-  - breakdowns **By variant** and **By Red COA**
+- In the app, step **5 Results** starts with a plain-English verdict, then P(win), the four Mission
+  Accomplishment conditions, the score by Red plan, the per-criterion breakdown and the score
+  distribution. **Show technical detail** opens the statistics. Every chart has a **PNG** button
+  (2x or 3x).
+- Every Monte Carlo result is kept. The **Result** picker at the top of Results and Compare lists
+  each saved run with who ran it, when, and on which scenario (the newest is shown by default). If
+  a teammate has run something since, pick your own run there. Terminal runs appear too.
+- Step **6 Compare** puts 2 to 4 designs side by side (scores, criteria, cost, composition).
+- The **Monte Carlo detail** tab (Analyst layout) has breakdowns **By variant** and **By Red COA**.
 - The **Decisions** tab shows the decision-support matrix for the CONOPS. The **Export** tab
   produces figures, tables and the evidence pack.
 
@@ -140,14 +149,18 @@ How to read the scores:
 - **Six seeds is a screening run.** Confirm any conclusion you plan to put in the thesis with more
   runs (20 or more).
 
-*[Screenshot: Monte Carlo tab with the design comparison and the By Red COA chart]*
+![Results: plain-English verdict, P(win) and the Mission Accomplishment conditions](screenshots/05_results_summary.png)
+
+![Compare: up to four designs side by side, best value in each row highlighted](screenshots/06_compare.png)
+
+![The Result picker: every saved run with who ran it, when and on which scenario](screenshots/18_result_picker.png)
 
 ## 6. Georeference a map image (optional)
 
 Use this to lay a scenario map, or your own sketch, over the sim map, for example to check positions.
 
-1. Open the **Georeference** tab (left), then **Upload map image (PNG/JPG)**. Package map pages are in
-   `scenario/official/maps/`.
+1. Turn on **Expert** (top right), open the **Georeference** tab (left), then **Upload map image
+   (PNG/JPG)**. Package map pages are in `scenario/official/maps/`.
 2. Click **Add control point**. Click a point on the image, then click the same place on the sim
    map (or type its x/y in metres). Repeat for **at least 3 points** (Affine), or 4 or more for
    Projective. Spread the points out: use corners and far-apart, identifiable features such as
@@ -157,7 +170,7 @@ Use this to lay a scenario map, or your own sketch, over the sim map, for exampl
 4. Click **Save overlay**. Saved overlays can be shown, hidden or deleted from the list in the same
    tab.
 
-*[Screenshot: Georeference tab with 3 control points and the preview]*
+![Georeference tab with 3 control points and the preview on the map](screenshots/guide_georef.png)
 
 ## 7. Write your own Red course of action
 

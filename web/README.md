@@ -12,9 +12,12 @@ make api                 # backend
 cd web && npm run dev    # http://127.0.0.1:5173
 ```
 Scripts: `npm run build` (tsc -b + vite build), `npm run typecheck`, `npm run lint`, `npm run test:unit`
-(vitest: geo formula, time format, SIDC, markdown, replay interpolation), `npm run test:e2e` (Playwright
-Quick Start smoke test; starts/reuses both servers; run `npx playwright install chromium` once; ~6 min because
-it runs a real 100-run Monte Carlo).
+(vitest: geo formula, time format, SIDC, markdown, replay interpolation, results summary, planned units),
+`npm run test:e2e` (Playwright, real backend: quickstart, first_time_user, expert_features, guide_shots; run
+`npx playwright install chromium` once). The browser specs start/reuse their own API on **:8010** and Vite on
+**:5180** (never :8000/:5173, which are kept for demos); `PW_BASE_URL=http://127.0.0.1:5180` targets servers you
+started yourself. Map/globe views: `FFS_WEB_URL=http://127.0.0.1:5180 npx playwright test -c tests/views.config.ts`.
+first_time_user / expert_features / guide_shots / views refresh the images in `docs/screenshots/`.
 
 ## Layout
 Navbar (scenario, replay status, running jobs, **Quick Start**, backend status) · left: Force Builder / Red COA &

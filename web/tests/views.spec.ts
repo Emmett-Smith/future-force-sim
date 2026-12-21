@@ -8,7 +8,11 @@ import { fileURLToPath } from "node:url";
  * docs/screenshots/views_*.png.
  */
 const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs/screenshots");
-const shot = (page: Page, name: string) => page.screenshot({ path: path.join(SHOTS, `views_${name}.png`) });
+async function shot(page: Page, name: string) {
+  await page.mouse.move(1598, 948); // no hover tooltips in the picture
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: path.join(SHOTS, `views_${name}.png`) });
+}
 
 async function framesCount(page: Page): Promise<number> {
   const txt = await page.getByTestId("timeline").innerText();
@@ -27,15 +31,10 @@ test("multi-view workspace: extents, COP, profile, globe, Space & EW", async ({ 
   await page.getByTestId("tab-run").click().catch(() => undefined);
   await page.getByTestId("watch-replay").click();
   await expect.poll(() => framesCount(page), { timeout: 120_000 }).toBeGreaterThan(5);
-  let last = -1;
-  for (let i = 0; i < 90; i++) {
-    const n = await framesCount(page);
-    if (n === last && n > 10) break;
-    last = n;
-    await page.waitForTimeout(4000);
-  }
+  // wait for the whole replay (the top bar shows the final score when streaming is done)
+  await expect(page.getByTestId("run-status")).toHaveAttribute("data-phase", "done", { timeout: 15 * 60_000 });
   // scrub to ~H+8 (Red attack under way)
-  const tl = page.locator(".ffs-timeline svg, .ffs-timeline canvas, [data-testid=timeline] .ffs-spark").first();
+  const tl = page.locator("[data-testid=timeline] .ffs-track").first(); // the scrub track (not the control icons)
   if (await tl.count()) {
     const bb = await tl.boundingBox();
     if (bb) await page.mouse.click(bb.x + bb.width * 0.25, bb.y + bb.height / 2);
