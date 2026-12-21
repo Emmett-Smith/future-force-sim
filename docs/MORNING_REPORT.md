@@ -44,7 +44,7 @@ the hard cases; Red committing everything forward on three axes without a reserv
 the easiest for every design. Per-COA tables: `results/summary/official_v2/by_coa.csv`.
 
 **Criteria (repositioned hybrid):** Mission 83.8, Human risk 24.3, Resource 35.8, Speed 52.8, Resilience 91.6,
-Force efficiency 59.7. Human risk is low for every crewed design (~290 Blue casualties per run against glide
+Force efficiency 59.7. Human risk is low for every crewed design (≈290 Blue casualties per run as designed, ≈214 repositioned, against glide
 bombs and drone swarms); the casualty anchor (150) was carried over from the notional scenario and is flagged
 for review rather than retuned after seeing results.
 
@@ -56,7 +56,7 @@ NSGA-II, 6 generations × 10 designs, seeded with the repositioned designs; then
 | Design | Mean | P(win) | Casualties/run | Cost | Weak spots |
 |---|---|---|---|---|---|
 | `opt_official_01` (autonomy-heavy: 77 crewed, 773 uncrewed) | **79.9** [78.1, 81.8] | 0.69 | **38** | **$672M** | hasty attack P(win) 0.06; conservative-autonomy variant 0.17 |
-| hybrid_resilient_official | 66.5 | 0.78 | ~290 | $1,375M | attrition-heavy variant 59.5 |
+| hybrid_resilient_official | 66.5 | 0.78 | ~214 | $1,375M | attrition-heavy variant 59.5 |
 
 **Answer:** both. Placement costs every design 4–6 points. Beyond that, an autonomy-heavy force *tuned for this
 axis* gets the best average, casualties and cost, but loses to a fast early attack and if our autonomy assumptions
