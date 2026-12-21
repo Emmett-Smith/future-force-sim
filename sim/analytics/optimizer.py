@@ -201,8 +201,12 @@ def apply_genome(base: Any, params: dict[str, Any], *, menu: list[dict[str, Any]
         sector = params.get(f"add{j}_sector", "CENTRAL")
         area = item["area"]
         area = sector if area == "sector" else area
+        taken = {e.id for e in d.elements} | {n.id for n in d.c2_nodes}
+        aid, k = f"opt_add_{j}", 2
+        while aid in taken:  # seed designs that are themselves optimizer output already carry opt_add_<j>
+            aid, k = f"opt_add_{j}_{k}", k + 1
         d.elements.append(DesignElement.model_validate({
-            "id": f"opt_add_{j}", "name": f"Add-on {item['platform']} ({sector.lower()})",
+            "id": aid, "name": f"Add-on {item['platform']} ({sector.lower()})",
             "platform": item["platform"], "quantity": lots * item["lot"], "mission": item["mission"],
             "position": _position_for(scenario, item["kind"], sector), "area": area, "parent": parent,
             "notes": "added by optimizer"}))

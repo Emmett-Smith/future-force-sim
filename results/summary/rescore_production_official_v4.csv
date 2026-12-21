@@ -1,0 +1,7 @@
+design_id,default_max_abs_dev_vs_stored,default__mean_total,default__mission,default__p_win,default__n,eval_framework_2026__mean_total,eval_framework_2026__mission,eval_framework_2026__p_win,eval_framework_2026__n
+opt_official_01,11.403205316530176,92.25,94.89,0.994,336,91.77,96.53,0.994,336
+autonomy_max,11.403205316530176,85.03,91.07,0.905,336,83.75,90.23,0.905,336
+sensor_strike_mesh,11.403205316530176,77.11,86.93,0.946,336,78.53,90.37,0.946,336
+hybrid_resilient,11.403205316530176,74.91,89.71,0.982,336,74.18,88.06,0.982,336
+baseline_balanced,11.403205316530176,68.23,81.41,0.381,336,64.34,74.07,0.381,336
+legacy_heavy,11.403205316530176,64.75,81.93,0.577,336,59.91,71.22,0.577,336

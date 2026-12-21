@@ -1,0 +1,81 @@
+{
+  "study": "production_official_v4",
+  "profiles": [
+    "default",
+    "eval_framework_2026"
+  ],
+  "designs": [
+    {
+      "design_id": "opt_official_01",
+      "default_max_abs_dev_vs_stored": 11.4032053165,
+      "default__mean_total": 92.25,
+      "default__mission": 94.89,
+      "default__p_win": 0.994,
+      "default__n": 336,
+      "eval_framework_2026__mean_total": 91.77,
+      "eval_framework_2026__mission": 96.53,
+      "eval_framework_2026__p_win": 0.994,
+      "eval_framework_2026__n": 336
+    },
+    {
+      "design_id": "autonomy_max",
+      "default_max_abs_dev_vs_stored": 11.4032053165,
+      "default__mean_total": 85.03,
+      "default__mission": 91.07,
+      "default__p_win": 0.905,
+      "default__n": 336,
+      "eval_framework_2026__mean_total": 83.75,
+      "eval_framework_2026__mission": 90.23,
+      "eval_framework_2026__p_win": 0.905,
+      "eval_framework_2026__n": 336
+    },
+    {
+      "design_id": "sensor_strike_mesh",
+      "default_max_abs_dev_vs_stored": 11.4032053165,
+      "default__mean_total": 77.11,
+      "default__mission": 86.93,
+      "default__p_win": 0.946,
+      "default__n": 336,
+      "eval_framework_2026__mean_total": 78.53,
+      "eval_framework_2026__mission": 90.37,
+      "eval_framework_2026__p_win": 0.946,
+      "eval_framework_2026__n": 336
+    },
+    {
+      "design_id": "hybrid_resilient",
+      "default_max_abs_dev_vs_stored": 11.4032053165,
+      "default__mean_total": 74.91,
+      "default__mission": 89.71,
+      "default__p_win": 0.982,
+      "default__n": 336,
+      "eval_framework_2026__mean_total": 74.18,
+      "eval_framework_2026__mission": 88.06,
+      "eval_framework_2026__p_win": 0.982,
+      "eval_framework_2026__n": 336
+    },
+    {
+      "design_id": "baseline_balanced",
+      "default_max_abs_dev_vs_stored": 11.4032053165,
+      "default__mean_total": 68.23,
+      "default__mission": 81.41,
+      "default__p_win": 0.381,
+      "default__n": 336,
+      "eval_framework_2026__mean_total": 64.34,
+      "eval_framework_2026__mission": 74.07,
+      "eval_framework_2026__p_win": 0.381,
+      "eval_framework_2026__n": 336
+    },
+    {
+      "design_id": "legacy_heavy",
+      "default_max_abs_dev_vs_stored": 11.4032053165,
+      "default__mean_total": 64.75,
+      "default__mission": 81.93,
+      "default__p_win": 0.577,
+      "default__n": 336,
+      "eval_framework_2026__mean_total": 59.91,
+      "eval_framework_2026__mission": 71.22,
+      "eval_framework_2026__p_win": 0.577,
+      "eval_framework_2026__n": 336
+    }
+  ]
+}
