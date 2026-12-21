@@ -11,6 +11,9 @@ resolutions agree directionally by construction. Differences:
   ``q = min(Pk_eff', a_lethal / A_cell)`` where ``a_lethal`` is the round's lethal area (as in
   aggregate) and ``A_cell = pi * spread_m^2 / n_unit`` is the platform's share of its unit's
   footprint -- the expected kills per round then match the aggregate model for the same unit.
+* Suppressive fire: as in aggregate, each engagement reports its expected kill fraction
+  (aimed ``1 - exp(-shots x Pk_eff / n_t)``, area ``1 - exp(-rounds x q / n_t)``) to
+  ``world.queue_suppression``; shots blocked by terrain (no line of sight) do not suppress.
 """
 
 from __future__ import annotations
@@ -29,6 +32,7 @@ from sim.fidelity.aggregate import (
     detect_matrix,
     looks_per_tick,
     pk_eff,
+    suppress,
     unit_footprint_m2,
 )
 
@@ -52,6 +56,7 @@ def resolve_fire(world: Any, shooter: Entity, weapon_spec: WeaponSpec, target: E
     pk = pk_eff(world, shooter, weapon_spec, target)
     if pk <= 0.0:
         return 0
+    suppress(world, shooter, target, 1.0 - math.exp(-shots * pk / n_t))
     return min(n_t, int(_fire_rng(world, shooter).binomial(int(shots), pk)))
 
 
@@ -69,6 +74,7 @@ def resolve_area_fire(world: Any, shooter: Entity, weapon_spec: WeaponSpec, targ
     q = min(1.0, pk_cap, a / a_cell)
     if q <= 0.0:
         return 0
+    suppress(world, shooter, target, 1.0 - math.exp(-rounds * q / n_t))
     return min(n_t, int(_fire_rng(world, shooter).binomial(rounds, q)))
 
 

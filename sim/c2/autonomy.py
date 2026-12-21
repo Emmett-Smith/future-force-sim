@@ -25,10 +25,30 @@ tight), RETURN_TO_BASE (route to its start point, status RTB), CONTINUE_LAST_ORD
 mission, no new human-approved engagements), AUTONOMOUS_ENGAGE (legal only at AUTONOMOUS;
 otherwise treated as HOLD). On reconnection the previous mission is restored.
 
-Operator load (``ModChannel.DECISION_LATENCY`` "c2.operator_load"): each CP can supervise a
-limited number of concurrent HITL engagement approvals (8 at a main CP, 4 elsewhere). Demand =
-HITL/human-directed armed uncrewed platforms that are connected and have a Blue track within
-weapon range. HITL latency is multiplied by max(1, demand / capacity) - a saturated queue.
+Operator load (``ModChannel.DECISION_LATENCY`` "c2.operator_load") has two parts:
+
+* Engagement-approval queue (A-C2-21): each CP can handle a limited number of concurrent HITL
+  engagement approvals (8 at a main CP, 4 elsewhere). Demand = HITL/human-directed armed
+  uncrewed platforms that are connected and have a Blue track within weapon range.
+  ``approval_load = max(1, demand / capacity)``.
+* Operator span of control (A-C2-31..33): the operator pool is
+  ``operators = operator_crew_frac x surviving crew of every working CP`` (main/tac CP, fires
+  cell, ship; crew from the platform catalog, so CP casualties shrink the pool). One operator
+  supervises ``uxs_per_operator`` HITL / human-directed uncrewed systems; a HOTL system counts
+  ``hotl_supervision_weight`` of one and an autonomous one 0 (that is what autonomy buys).
+  Supervised = alive, connected Blue uncrewed platforms that are in operation (not in reserve,
+  not grounded/recharging), excluding single-use munitions in the magazine (``consumable``: their
+  human burden is the per-engagement approval above), space/reach-back services and ESM-style
+  static sensor nodes. ``supervision_load = max(1, weighted supervised / (operators x
+  uxs_per_operator))``.
+
+Effect: decision latency of HITL / human-directed uncrewed systems x ``max(approval_load,
+supervision_load)``; of HOTL uncrewed systems x ``supervision_load``; autonomous and crewed
+systems are unaffected. Tracks reported by supervised uncrewed sensors also wait
+``c2_processing_s x supervision_load`` before they are shared (``fusion.py``). The two loads are not multiplied because both describe the same
+saturated operators. A large uncrewed force with thin C2 therefore decides (and engages) more
+slowly. ``RunMetrics.extra`` records ``c2.supervision_load_max``, and one NOTE is emitted the first
+time the operator pool is overloaded.
 """
 
 from __future__ import annotations
@@ -38,10 +58,11 @@ from typing import Any
 
 import numpy as np
 
-from sim.c2._util import XY, point_in_polygon, scenario_spec, sector_polygon
+from sim.c2._util import XY, point_in_polygon, run_metrics, scenario_spec, sector_polygon
 from sim.c2.runtime import C2_CONSTANTS, C2Runtime
 from sim.core.contracts import (
     AutonomyLevel,
+    Domain,
     EntityStatus,
     EventType,
     LostLinkBehavior,
@@ -268,6 +289,53 @@ class AutonomySystem:
         rt.operator_demand = demand
         rt.operator_capacity = cap
         rt.operator_load = max(1.0, demand / cap) if cap > 0 else (1.0 if demand == 0 else 3.0)
+        self._supervision_load(world)
+
+    def _supervision_load(self, world: Any) -> None:
+        """Operator span of control (A-C2-31..33); see module docstring."""
+        rt = self.rt
+        p = world.params
+        per_op = float(getattr(p, "uxs_per_operator", 0.0) or 0.0)
+        if per_op <= 0.0 or not rt.node_status:  # disabled, or no comms picture yet (first tick)
+            rt.supervision_load = 1.0
+            return
+        w_hotl = float(getattr(p, "hotl_supervision_weight", 0.5))
+        frac = float(getattr(p, "operator_crew_frac", 0.25))
+        operators = 0.0
+        for nid in sorted(rt.node_status):
+            st = rt.node_status[nid]
+            if not st.get("alive") or st.get("denied") or st.get("kind") not in ("main_cp", "tac_cp", "ship", "fires_cell"):
+                continue
+            ne = world.entities.get(nid)
+            if ne is not None and ne.alive:
+                operators += frac * float(ne.health.personnel)
+        weights = {AutonomyLevel.HUMAN_IN_THE_LOOP: 1.0, AutonomyLevel.HUMAN_DIRECTED: 1.0,
+                   AutonomyLevel.HUMAN_ON_THE_LOOP: w_hotl}
+        demand = 0.0
+        for eid in sorted(world.entities):
+            e = world.entities[eid]
+            if e.side is not Side.BLUE or not e.alive or e.crewed or e.autonomy is None:
+                continue
+            wgt = weights.get(e.autonomy.level, 0.0)
+            if wgt <= 0.0 or not _supervised(e) or not _connected(e):
+                continue
+            demand += wgt * e.health.count
+        cap = operators * per_op
+        load = max(1.0, demand / cap) if cap > 0 else (1.0 if demand == 0 else 3.0)
+        rt.supervision_demand = demand
+        rt.supervision_capacity = cap
+        rt.supervision_load = load
+        if load > rt.supervision_load_max:
+            rt.supervision_load_max = load
+            m = run_metrics(world)
+            if m is not None:
+                m.extra["c2.supervision_load_max"] = round(load, 4)
+        if load > 1.0 and not rt.counters.get("supervision_overload_noted"):
+            rt.bump("supervision_overload_noted")
+            world.emit(EventType.NOTE, side=Side.BLUE, actor=rt.root_id, kind="operator_overload",
+                       text=f"Operator span of control exceeded: {demand:.0f} supervised uncrewed systems "
+                            f"(HITL-equivalent) for {operators:.1f} operators; uncrewed decision latency x{load:.2f}",
+                       demand=round(demand, 3), operators=round(operators, 3), load=round(load, 4))
 
 
 def route(world: Any, start: XY, goal: XY, mclass: Any) -> list[XY]:
@@ -280,10 +348,28 @@ def route(world: Any, start: XY, goal: XY, mclass: Any) -> list[XY]:
     return [goal]
 
 
+_NOT_SUPERVISED_STATUS = (EntityStatus.RESERVE, EntityStatus.GROUNDED, EntityStatus.DESTROYED)
+_NOT_SUPERVISED_TAGS = ("consumable", "service", "sensor_node")
+
+
+def _supervised(e: Any) -> bool:
+    """Uncrewed platform that needs an operator's attention while it operates (see docstring)."""
+    if e.status in _NOT_SUPERVISED_STATUS:
+        return False
+    if e.platform.domain is Domain.SPACE or e.platform.domain is Domain.CYBER:
+        return False
+    tags = e.platform.tags
+    return not any(t in tags for t in _NOT_SUPERVISED_TAGS)
+
+
 def operator_load_modifier(world: Any, entity: Any, spec: Any = None) -> float:
-    """ModChannel.DECISION_LATENCY 'c2.operator_load' (HITL / human-directed uncrewed only)."""
+    """ModChannel.DECISION_LATENCY 'c2.operator_load': HITL / human-directed uncrewed systems x
+    max(approval load, supervision load); HOTL uncrewed x supervision load (module docstring)."""
     if entity.side is not Side.BLUE or entity.crewed or entity.autonomy is None or getattr(world, "c2", None) is None:
         return 1.0
+    sup = float(getattr(world.c2, "supervision_load", 1.0))
     if entity.autonomy.level in (AutonomyLevel.HUMAN_IN_THE_LOOP, AutonomyLevel.HUMAN_DIRECTED):
-        return float(world.c2.operator_load)
+        return max(float(world.c2.operator_load), sup)
+    if entity.autonomy.level is AutonomyLevel.HUMAN_ON_THE_LOOP:
+        return sup
     return 1.0

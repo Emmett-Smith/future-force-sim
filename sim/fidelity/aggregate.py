@@ -74,6 +74,11 @@ AGGREGATE area fire (indirect)::
 400 m). Expected kills are proportional to the target *density* n_t / A_unit (Lanchester
 linear-law-like): dispersed units suffer less from area fire.
 
+Suppressive fire: every aimed or area engagement also reports the *expected* fraction of the
+target unit it would kill (``1 - exp(-shots x Pk_eff / n_t)`` aimed, ``1 - exp(-rounds x a_lethal /
+A_unit)`` area -- the binomial probabilities above) via ``world.queue_suppression``; ``core.damage``
+turns it into suppression whether or not anything was killed (A-ATT-09).
+
 Randomness: ``world.rng.stream("fire", shooter_id)`` (one persistent stream per shooter).
 """
 
@@ -291,6 +296,13 @@ def _fire_rng(world: Any, shooter: Entity) -> np.random.Generator:
     return world.rng.stream("fire", shooter.id)
 
 
+def suppress(world: Any, shooter: Entity, target: Entity, frac: float) -> None:
+    """Report suppressive fire on ``target`` (expected kill fraction ``frac``), if supported."""
+    fn = getattr(world, "queue_suppression", None)
+    if fn is not None and frac > 0.0:
+        fn(target.id, frac, shooter.id)
+
+
 def resolve_fire(world: Any, shooter: Entity, weapon_spec: WeaponSpec, target: Entity, shots: int) -> int:
     """AGGREGATE aimed fire: kills ~ Binomial(n_t, 1 - exp(-shots * Pk_eff / n_t))."""
     n_t = target.health.count
@@ -300,6 +312,7 @@ def resolve_fire(world: Any, shooter: Entity, weapon_spec: WeaponSpec, target: E
     if pk <= 0.0:
         return 0
     p = 1.0 - math.exp(-shots * pk / n_t)
+    suppress(world, shooter, target, p)
     return int(_fire_rng(world, shooter).binomial(n_t, p))
 
 
@@ -319,4 +332,5 @@ def resolve_area_fire(world: Any, shooter: Entity, weapon_spec: WeaponSpec, targ
     if a <= 0.0:
         return 0
     p = 1.0 - math.exp(-rounds * a / unit_footprint_m2(target))
+    suppress(world, shooter, target, p)
     return int(_fire_rng(world, shooter).binomial(n_t, p))

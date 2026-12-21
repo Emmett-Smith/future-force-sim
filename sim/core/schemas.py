@@ -15,7 +15,6 @@ description, sensitivity bounds, and rationale/source. ``ASSUMPTIONS.md`` is gen
 from __future__ import annotations
 
 import math
-
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -722,6 +721,11 @@ class RedCOA(Strict):
     # which company is the main effort, supporting attack and reserve) instead of the
     # fraction-based fill; unlisted maneuver units go to the reserve.
     assignments: dict[str, str] = Field(default_factory=dict)
+    # In-run adaptation (sim/red/behavior.py): when the main effort stalls or the battalion nears
+    # its break-point, Red re-plans ONCE (shift main effort, commit reserve, raise EW/UAS).
+    # Thresholds are ModelParams A-RED-08..10. Default on: a commander who never re-plans
+    # flatters the defender; set False to reproduce the scripted COA.
+    adapt_on_stall: bool = True
     tags: list[str] = Field(default_factory=list)
 
     @field_validator("force_split")
@@ -805,13 +809,25 @@ class ModelParams(Strict):
                                     "Fire on old locations is much less effective", group="attrition")
     suppression_per_loss: float = P(0.25, "A-ATT-07", "Suppression added per fraction of unit lost in one tick", 0.1, 0.5,
                                     "Losses suppress survivors temporarily", group="attrition")
-    suppression_recovery_per_h: float = P(0.6, "A-ATT-08", "Suppression recovered per hour", 0.3, 1.2,
+    suppression_recovery_per_h: float = P(0.6, "A-ATT-08", "Suppression recovered per hour (linear floor; acts together with the A-ATT-10 half-life decay, whichever removes more)", 0.3, 1.2,
                                           "Units recover from suppression in tens of minutes", group="attrition")
+    suppression_per_fire: float = P(3.0, "A-ATT-09", "Suppression from incoming fire: each tick suppression rises as s <- 1-(1-s)exp(-k x F), F = expected fraction of the unit the incoming fire would kill (misses suppress too; realised losses add A-ATT-07 on top)", 1.0, 6.0,
+                                    "Suppressive effect of fire is several times its lethal effect (fire that would kill ~10% of a unit pins roughly a quarter of it); notional magnitude", group="attrition")
+    suppression_half_life_min: float = P(10.0, "A-ATT-10", "Half-life of suppression once incoming fire stops (minutes)", 5.0, 30.0,
+                                         "Pinned troops resume fire and movement within minutes of the fire lifting; notional", group="attrition")
     # ---- Breakpoints / culmination ----------------------------------------------------
     red_unit_breakpoint: float = P(0.5, "A-RED-01", "Red company halts/goes to ground below this strength fraction", 0.3, 0.7,
                                    "Units commonly become combat-ineffective after heavy losses", group="red")
     red_force_breakpoint: float = P(0.55, "A-RED-02", "Red battalion culminates when maneuver combat power falls below this fraction", 0.35, 0.7,
                                     "Attack culminates when attacker can no longer generate superiority", group="red")
+    red_culm_suppression_weight: float = P(0.3, "A-RED-07", "Weight of suppression in Red break-points: effective strength = surviving strength x (1 - w x mean suppression) for company and battalion culmination (0 = losses only)", 0.0, 0.6,
+                                           "Attacks culminate from shock and suppression as well as losses; kept below the 0.5 Pk/speed effect so losses still dominate", group="red")
+    red_adapt_stall_min: float = P(60.0, "A-RED-08", "Red re-plans once (COA adapt_on_stall) when its main-effort lead has advanced less than 500 m for this many minutes after H-hour (not counting consolidation on an objective)", 30.0, 180.0,
+                                   "A battalion commander re-plans after roughly an hour without progress; notional", group="red")
+    red_adapt_strength_margin: float = P(0.1, "A-RED-09", "... or when battalion effective strength falls within this margin above the force break-point (0 disables the strength trigger)", 0.0, 0.2,
+                                         "Re-plan before the attack culminates rather than after; notional", group="red")
+    red_adapt_intensity_boost: float = P(0.25, "A-RED-10", "EW and UAS intensity added (capped at 1) when Red re-plans", 0.0, 0.5,
+                                         "Escalating EW and drone use is the cheapest way to restart a stalled attack; notional", group="red")
     blue_unit_breakpoint: float = P(0.35, "A-BLU-01", "Blue defending unit withdraws below this strength fraction", 0.2, 0.5,
                                     "Defenders hold longer than attackers but not indefinitely", group="blue")
     # ---- Objectives ------------------------------------------------------------------
@@ -836,8 +852,14 @@ class ModelParams(Strict):
                                "DS units answer their supported unit first and fastest (doctrinal DS); bracket from no benefit to 4x faster", group="c2")
     gs_coord_latency_s: float = P(60.0, "A-C2-09", "General-support fires (and DS fires on targets outside the supported unit's reports): extra coordination time added to the decision latency of shared tracks (fires are cleared through the force fires cell)", 0.0, 300.0,
                                   "GS fires serve the whole force via the higher HQ's fires cell; one coordination step of order a minute", group="c2")
-    ds_close_support_m: float = P(5000.0, "A-C2-10", "Direct-support fires: targets within this distance of the supported unit get the priority multiplier (close support)", 2000.0, 10000.0,
+    ds_close_support_m: float = P(5000.0, "A-C2-34", "Direct-support fires: targets within this distance of the supported unit get the priority multiplier (close support)", 2000.0, 10000.0,
                                   "Roughly the direct-fire and approach depth in front of a company battle position", group="c2")
+    uxs_per_operator: float = P(4.0, "A-C2-31", "Operator span of control: uncrewed systems one operator can supervise at human-in-the-loop or human-directed control (HOTL systems count A-C2-32 each, autonomous ones 0); beyond the operator pool's capacity, decision latency of HITL/HOTL uncrewed systems grows x demand/capacity", 2.0, 12.0,
+                                "Supervisory-control workload limits fan-out to a handful of vehicles per operator unless autonomy carries the load; notional mid value", group="c2")
+    hotl_supervision_weight: float = P(0.5, "A-C2-32", "Supervision workload of one human-on-the-loop uncrewed system relative to one HITL system", 0.25, 1.0,
+                                       "On-the-loop operators only monitor and veto, so each takes less attention than approving every action; notional", group="c2")
+    operator_crew_frac: float = P(0.25, "A-C2-33", "Fraction of a command post's surviving crew (catalog crew) available as uncrewed-system operators", 0.1, 0.5,
+                                  "CP crews also run fires, intelligence, sustainment and the commander's battle rhythm; notional", group="c2")
     comms_base_reliability: float = P(0.98, "A-C2-07", "Per-refresh link availability absent EW: each in-range link is up with this probability at each comms-graph refresh (every 120 s, or sooner on a topology event); the draw holds until the next refresh", 0.9, 1.0,
                                       "Tactical networks are not perfectly reliable", group="c2")
     # ---- Autonomy effectiveness ------------------------------------------------------

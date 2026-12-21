@@ -19,12 +19,37 @@ route (wait for engineers on the main axis / reroute otherwise), going to ground
 ``sync_lead_m`` ahead of the slowest other axis, at most ``sync_max_wait_s`` per phase line),
 and a feint stopping at its limit phase line.
 
-Break-points: an element whose strength (alive / initial platforms) falls below
+Break-points (losses AND suppression): with ``w = params.red_culm_suppression_weight`` [A-RED-07]
+and ``s`` a platform's suppression (0..1, see ``sim.core.damage``), an element whose *effective*
+strength ``(alive / initial platforms) x (1 - w x s_mean)`` falls below
 ``params.red_unit_breakpoint`` is CULMINATED (stops; one UNIT_CULMINATED event). When the
-battalion's maneuver combat power (sum of count x combat_value over all maneuver elements,
-reserve included) falls below ``coa.breakpoint`` (or ``params.red_force_breakpoint``) x initial,
-one UNIT_CULMINATED event with ``actor="RED_FORCE"`` is emitted and every maneuver element
-withdraws ``withdraw_dist_m`` along its axis and then stays CULMINATED.
+battalion's effective maneuver combat power (sum of ``count x combat_value x (1 - w x s)`` over all
+maneuver elements, reserve included) falls below ``coa.breakpoint`` (or
+``params.red_force_breakpoint``) x initial, one UNIT_CULMINATED event with ``actor="RED_FORCE"``
+is emitted and every maneuver element withdraws ``withdraw_dist_m`` along its axis and then
+stays CULMINATED. So a force that is pinned down AND bleeding breaks earlier than one that is
+only bleeding; suppression alone (no losses) cannot break a company while ``w < 0.5``.
+
+In-run adaptation (``coa.adapt_on_stall``, default on): Red re-plans ONCE after H-hour, while not
+culminated, when either (a) the main-effort lead has advanced less than ``adapt_progress_m``
+(RD-37, 500 m) in ``params.red_adapt_stall_min`` minutes [A-RED-08] (time spent consolidating on
+an objective does not count as stalled), or (b) battalion effective strength is below the
+force break-point + ``params.red_adapt_strength_margin`` [A-RED-09]. The re-plan:
+
+1. reinforces success: candidate axes are the land routes on which Red still has live,
+   attacking (not culminated) elements; among those within ``adapt_depth_tie_m`` (RD-39, 2 km)
+   of the deepest penetration it picks the one with the *weakest observed Blue* (sum of
+   count x combat_value of the Blue ground units Red currently tracks within
+   ``adapt_corridor_m`` (RD-38) of the route ahead of Red's lead on it), then the deepest. This
+   may be the current main axis (then the re-plan reinforces it rather than shifting);
+2. if the axis changes, re-designates: old main-effort elements become supporting (they keep
+   fixing on their axis), supporting elements on the new axis become the main effort, and
+   followers, fires, EW and strike aim points shift to the new axis;
+3. commits the reserve to the chosen axis at once (if still uncommitted; same behaviour as a
+   normal commitment, only earlier);
+4. raises EW and UAS intensity by ``params.red_adapt_intensity_boost`` [A-RED-10] (capped at 1);
+
+and emits one NOTE (``kind="red_replan"``) recording the trigger, old and new axis.
 
 Reserve commitment (``coa.commit_reserve_on``): ``main_axis_success`` = when any attacking
 element crosses PL CHARLIE (phase line order 3); ``pl:<id>`` = when any crosses that line;
@@ -350,6 +375,15 @@ class RedBehaviorSystem:
         self.bridged: set[str] = set()
         self.next_task_t = -INF
         self.notes_done: set[str] = set()
+        prm = world.params
+        self.supp_w = float(getattr(prm, "red_culm_suppression_weight", 0.0))
+        self.adapt_on = bool(getattr(self.coa, "adapt_on_stall", False))
+        self.adapted = False
+        self.intensity_boost = 0.0
+        self.adapt_stall_s = float(getattr(prm, "red_adapt_stall_min", 60.0)) * 60.0
+        self.adapt_margin = float(getattr(prm, "red_adapt_strength_margin", 0.0))
+        self._prog_s = -INF
+        self._prog_t = self.h_t
         self._setup_support(world)
         for el in self.elements:
             self._mark(world, el, el.state)
@@ -544,7 +578,8 @@ class RedBehaviorSystem:
             self._note(world, "h", f"Red H-hour: attack begins on {self.main}", coa=self.coa.id)
         tracks = self._blue_ground_tracks(world)
         self._update_elements(world, t)
-        self._check_force_culmination(world, t)
+        frac = self._check_force_culmination(world, t)
+        self._check_adapt(world, t, frac)
         self._check_reserve(world, t)
         for el in self.elements:
             self._tick_element(world, el, t, dt, tracks)
@@ -554,7 +589,7 @@ class RedBehaviorSystem:
             self._task_support(world, t, tracks)
         world.blackboard[f"{NS}.state"] = {
             "force_culminated": self.force_culminated, "reserve_committed": self.reserve_committed,
-            "lead_s": self.lead_s, "lead_xy": self.lead_xy,
+            "lead_s": self.lead_s, "lead_xy": self.lead_xy, "main_axis": self.main, "adapted": self.adapted,
             "elements": {el.id: el.state for el in self.elements},
         }
 
@@ -579,10 +614,16 @@ class RedBehaviorSystem:
             if n < el.last_count:
                 el.hold_until = max(el.hold_until, t + self.doc.ground_time_s)
             el.last_count = n
-            if not el.culminated and el.initial_count > 0 and n / el.initial_count < world.params.red_unit_breakpoint:
+            if el.culminated or el.initial_count <= 0:
+                continue
+            strength = n / el.initial_count
+            supp = sum(e.health.suppression * e.health.count for e in ms) / n
+            eff = strength * (1.0 - self.supp_w * supp)
+            if eff < world.params.red_unit_breakpoint:
                 el.culminated = True
                 emit(world, EventType.UNIT_CULMINATED, side=Side.RED, actor=el.id,
-                     strength=n / el.initial_count, unit=el.unit_id, level="company", element=el.id)
+                     strength=strength, effective=round(eff, 4), suppression=round(supp, 4),
+                     unit=el.unit_id, level="company", element=el.id)
                 if el.state not in ("withdrawing",):
                     el.state = "culminated"
                     for e in ms:
@@ -590,19 +631,26 @@ class RedBehaviorSystem:
                         e.status = EntityStatus.CULMINATED
                     self._mark(world, el, "culminated")
 
-    def _check_force_culmination(self, world: Any, t: float) -> None:
+    def _check_force_culmination(self, world: Any, t: float) -> float:
+        """Battalion effective strength fraction (losses x suppression); culminates below the
+        break-point. Returns the fraction (1.0 if already culminated / nothing to measure)."""
         if self.force_culminated or self.initial_power <= 0:
-            return
+            return 1.0
         power = 0.0
+        eff_power = 0.0
+        w = self.supp_w
         for el in self.elements:
             for e in self._members(world, el):
-                power += e.health.count * e.platform.combat_value
-        frac = power / self.initial_power
+                p = e.health.count * e.platform.combat_value
+                power += p
+                eff_power += p * (1.0 - w * e.health.suppression)
+        frac = eff_power / self.initial_power
         if frac >= self.force_bp:
-            return
+            return frac
         self.force_culminated = True
         world.blackboard[f"{NS}.culminated_t"] = t
         emit(world, EventType.UNIT_CULMINATED, side=Side.RED, actor="RED_FORCE", strength=frac,
+             losses_only=round(power / self.initial_power, 4),
              level="force", breakpoint=self.force_bp, coa=self.coa.id)
         for el in self.elements:
             if el.dead:
@@ -623,6 +671,96 @@ class RedBehaviorSystem:
                 set_mission(e, MissionKind.WITHDRAW, t, route_id=el.route_id,
                             target_xy=self.routes[el.route_id].point_at(s_back), params=self._el_params(el))
             self._mark(world, el, "withdrawing")
+        return frac
+
+    # ------------------------------------------------------------------ in-run adaptation
+    def _check_adapt(self, world: Any, t: float, frac: float) -> None:
+        """One-time re-plan when the main effort stalls or the battalion nears its break-point
+        (see module docstring)."""
+        if not self.adapt_on or self.adapted or self.force_culminated or t < self.h_t:
+            return
+        mains = [el for el in self.elements if el.kind == "main" and not el.dead]
+        if any(el.state == "consolidate" for el in mains) or self._prog_s == -INF:
+            self._prog_s, self._prog_t = self.lead_s, t  # consolidation is progress, not a stall
+        elif self.lead_s >= self._prog_s + self.doc.adapt_progress_m:
+            self._prog_s, self._prog_t = self.lead_s, t
+        trigger = ""
+        if t - self._prog_t >= self.adapt_stall_s - 1e-6:
+            trigger = "stall"
+        elif self.adapt_margin > 0.0 and frac < self.force_bp + self.adapt_margin:
+            trigger = "strength"
+        if trigger:
+            self._replan(world, t, trigger, frac)
+
+    def _observed_blue(self, world: Any, rid: str, s_from: float) -> float:
+        """Combat power of Blue ground units Red tracks near route ``rid`` ahead of ``s_from``."""
+        poly = self.routes[rid]
+        tot = 0.0
+        for tid, x, y in self._blue_ground_tracks(world):
+            s_tr, d = poly.project(x, y)
+            if d > self.doc.adapt_corridor_m or s_tr < s_from - 1000.0:
+                continue
+            tg = world.entities.get(tid)
+            tot += (tg.health.count * tg.platform.combat_value) if tg is not None else 1.0
+        return tot
+
+    def _replan(self, world: Any, t: float, trigger: str, frac: float) -> None:
+        self.adapted = True
+        old = self.main
+        leads = self._axis_leads()
+        depth: dict[str, float] = {}
+        for el in self.elements:
+            if el.route_id and el.attacking and not el.dead and not el.culminated and el.state != "withdrawing":
+                depth[el.route_id] = max(depth.get(el.route_id, -INF), el.adv)
+        depth = {rid: a for rid, a in depth.items() if self.route_axis.get(rid) != "littoral"}
+        new, blue_new = old, 0.0
+        if depth:
+            deepest = max(depth.values())
+            cands = []
+            for rid in sorted(depth):
+                if depth[rid] < deepest - self.doc.adapt_depth_tie_m:
+                    continue
+                blue = self._observed_blue(world, rid, leads.get(rid, 0.0))
+                cands.append((round(blue, 6), -depth[rid], rid, blue))
+            _, _, new, blue_new = min(cands)
+        if new != old:
+            for el in self.elements:
+                if el.kind == "main":
+                    el.kind = "support"
+                elif el.kind == "support" and el.route_id == new:
+                    el.kind = "main"
+            self.main = new
+            poly = self.routes[new]
+            best = [poly.project(*el.xy)[0] for el in self.elements
+                    if el.kind == "main" and not el.dead and not el.culminated]
+            self.lead_s = max(best) if best else 0.0
+            self.lead_xy = poly.point_at(self.lead_s)
+            self._prog_s, self._prog_t = self.lead_s, t
+        committed = False
+        if not self.reserve_committed:
+            self._commit_reserve(world, t, new, "adapt")  # same behaviour as a normal commitment
+            committed = True
+        self.intensity_boost = float(getattr(world.params, "red_adapt_intensity_boost", 0.0))
+        self.next_task_t = t  # re-task supporting assets now
+        for el in self.elements:
+            if el.dead:
+                continue
+            for e in self._members(world, el):
+                e.scratch(NS)["path_key"] = None
+                if e.mission is not None:
+                    e.mission.params["role"] = el.kind
+                    e.mission.params["group"] = el.group
+            if el.state not in ("culminated", "withdrawing", "reserve", "assembly"):
+                self._mark(world, el, el.state)
+        world.blackboard[f"{NS}.replan"] = {"t": t, "trigger": trigger, "from": old, "to": new,
+                                             "reserve_committed": committed, "boost": self.intensity_boost}
+        emit(world, EventType.NOTE, side=Side.RED, actor="RED_FORCE", kind="red_replan",
+             text=f"Red re-plans ({trigger}): "
+                  + (f"main effort {old} -> {new}" if new != old else f"reinforces main effort on {old}")
+                  + (", reserve committed" if committed else "")
+                  + f", EW/UAS intensity +{self.intensity_boost:g}",
+             trigger=trigger, from_axis=old, to_axis=new, strength=round(frac, 4),
+             observed_blue=round(blue_new, 3), reserve_committed=committed, coa=self.coa.id)
 
     def _check_reserve(self, world: Any, t: float) -> None:
         if self.reserve_committed or self.force_culminated or t < self.h_t:
@@ -938,16 +1076,18 @@ class RedBehaviorSystem:
                         params={"role": "air_defense", "axis": main, "protect": "main_effort"})
         # ---- EW and cyber (cyber_ew applies the time profile a(t) itself)
         ew_aim = poly.point_at(self.lead_s + doc.strike_ahead_m)
+        boost = self.intensity_boost
         for e in each("ew"):
             set_mission(e, MissionKind.EW_SUPPORT, t, route_id=main, area_id=main, target_xy=ew_aim,
-                        params={"ew_intensity": float(coa.ew_intensity), "jam_comms": True, "jam_gnss": True,
+                        params={"ew_intensity": min(1.0, float(coa.ew_intensity) + boost), "jam_comms": True, "jam_gnss": True,
                                 "phase": phase, "axis": main})
         for e in each("cyber"):
             set_mission(e, MissionKind.EW_SUPPORT, t, area_id="blue_c2",
                         params={"cyber_intensity": float(coa.cyber_intensity), "target": "blue_c2",
                                 "phase": phase})
         # ---- ISR UAS: screen ahead of each axis' lead
-        uas_i = min(1.0, float(coa.uas_intensity) * float(world.params.red_uas_mult))
+        uas_level = min(1.0, float(coa.uas_intensity) + boost) if boost > 0 else float(coa.uas_intensity)
+        uas_i = min(1.0, uas_level * float(world.params.red_uas_mult))
         isr_on = t >= max(0.0, self.prep_t - doc.isr_lead_h * 3600.0)
         screens = []
         for rid, s_lead in axes.items():
@@ -972,7 +1112,7 @@ class RedBehaviorSystem:
                 else:
                     set_mission(e, MissionKind.RESERVE, t, params={"intensity": uas_i, "n_airborne": 0})
         # ---- loitering munitions
-        rate = doc.lm_max_launch_rate_per_h * float(coa.uas_intensity) * float(world.params.red_uas_mult)
+        rate = doc.lm_max_launch_rate_per_h * uas_level * float(world.params.red_uas_mult)
         for e in each("strike_uas"):
             if prep_on and uas_i > 0:
                 set_mission(e, MissionKind.STRIKE, t, area_id=main, target_xy=aim, radius_m=5000.0,

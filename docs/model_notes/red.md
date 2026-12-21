@@ -60,13 +60,43 @@ priority order:
 5. `sync`: in a deliberate attack, an APPROACH element waits while it is more than 2 km ahead of
    the slowest other attacking axis, for at most 30 min per phase line.
 
-**Break-points.** An element below `params.red_unit_breakpoint` strength becomes CULMINATED and
-emits one `UNIT_CULMINATED` (actor = element id, data `strength`, `unit`, `level="company"`).
-When the battalion's maneuver combat power, Σ count × combat_value with the reserve included,
-falls below `coa.breakpoint` (or `params.red_force_breakpoint`) × initial, Red emits **exactly one**
-`UNIT_CULMINATED` with `actor="RED_FORCE"` (data `strength`, `level="force"`, `breakpoint`) and
-sets `blackboard["red.culminated_t"]`. Every maneuver element then withdraws 4 km along its axis
-(mission WITHDRAW, status WITHDRAWING) and stays CULMINATED.
+**Break-points (losses and suppression).** With `w = params.red_culm_suppression_weight` [A-RED-07,
+0.3] and `s` the suppression of each platform (0..1, `docs/model_notes/core.md` §5), an element whose
+*effective* strength `(alive / initial) × (1 − w × s_mean)` falls below `params.red_unit_breakpoint`
+becomes CULMINATED and emits one `UNIT_CULMINATED` (actor = element id, data `strength`, `effective`,
+`suppression`, `unit`, `level="company"`). When the battalion's effective maneuver combat power,
+Σ count × combat_value × (1 − w × s) with the reserve included, falls below `coa.breakpoint` (or
+`params.red_force_breakpoint`) × initial, Red emits **exactly one** `UNIT_CULMINATED` with
+`actor="RED_FORCE"` (data `strength` = effective fraction, `losses_only`, `level="force"`, `breakpoint`)
+and sets `blackboard["red.culminated_t"]`. Every maneuver element then withdraws 4 km along its axis
+(mission WITHDRAW, status WITHDRAWING) and stays CULMINATED. Plain words: a unit that is pinned down
+*and* bleeding breaks earlier than one that is only bleeding; suppression alone cannot break a
+unit while `w < 0.5` (`w = 0` restores the losses-only rule).
+
+**In-run adaptation** (`coa.adapt_on_stall`, default `true`; NEXT_STEPS P1 realism item 9). Red
+re-plans **once**, after H-hour and before culmination, when either
+* *stall*: the main-effort lead has gained less than 500 m (RD-37) in `red_adapt_stall_min`
+  [A-RED-08, 60 min] (time consolidating on an objective counts as progress), or
+* *strength*: battalion effective strength < force break-point + `red_adapt_strength_margin`
+  [A-RED-09, 0.10].
+
+The re-plan (a) reinforces success: candidate axes are land routes where Red still has live, attacking
+elements; among those within 2 km (RD-39) of the deepest penetration it picks the one with the
+weakest *observed* Blue (Σ count × combat_value of Blue ground units Red tracks within 3 km (RD-38) of
+the route ahead of its lead), then the deepest -- possibly the current main axis; (b) if the axis
+changes, old main-effort elements become supporting and supporting elements on the new axis become
+the main effort (followers, fires, EW and strike aim points follow); (c) commits the reserve to that
+axis at once if still uncommitted; (d) raises EW and UAS intensity by `red_adapt_intensity_boost`
+[A-RED-10, +0.25, capped at 1]. One NOTE (`kind="red_replan"`, data `trigger`, `from_axis`,
+`to_axis`, `strength`, `observed_blue`, `reserve_committed`) and `blackboard["red.replan"]` record it.
+Set `adapt_on_stall: false` in a COA to reproduce the scripted plan.
+
+Observed effect (official scenario, 6 seeds, suppression on): close to neutral for most designs
+(−0.2 to +0.6 points) because the strength trigger fires shortly before culmination and mainly
+commits the reserve ~0.5 h early. The exception is autonomy_max_official vs official_hasty, about
++8 points *for Blue*: there the early commitment feeds the reserve into the defence and the
+battalion culminates sooner. The stall trigger rarely fires on the official map because the main
+effort keeps advancing until it culminates.
 
 **Reserve commitment** (`coa.commit_reserve_on`):
 * `main_axis_success` (default): when any attacking element crosses PL CHARLIE.
@@ -127,7 +157,8 @@ otherwise `target_xy`, `radius_m` and `params` are updated in place every taskin
   * Otherwise Red waits up to 1 h on the main axis (immediately on other axes), then reroutes to
     the nearest axis with intact bridges (NOTE event).
 * **Blackboard status.** `blackboard["red.state"]` holds the force-culminated flag, the reserve
-  commitment, the main-axis lead position and each element's state.
+  commitment, the main-axis lead position, the current main axis, the re-plan flag (`adapted`) and
+  each element's state.
 
 ## 5. Adaptive worst-case Red (`sim/red/adaptive.py`)
 * `search_worst_coa(evaluate, base, budget=, seed=)` is a (μ+λ) evolutionary search. Each
@@ -150,4 +181,8 @@ otherwise `target_xy`, `radius_m` and `params` are updated in place every taskin
 ## 6. Doctrine constants
 `sim/red/doctrine.py` lists RD-01…RD-34 (all notional), the rows to add to ASSUMPTIONS.md.
 Global knobs used: `red_unit_breakpoint` (A-RED-01), `red_force_breakpoint` (A-RED-02),
-`red_uas_mult` (A-RED-03), `red_speed_mult` (A-RED-06, via core), `seize_time_s` (A-OBJ-02).
+`red_uas_mult` (A-RED-03), `red_speed_mult` (A-RED-06, via core), `seize_time_s` (A-OBJ-02),
+`red_culm_suppression_weight` (A-RED-07), `red_adapt_stall_min` (A-RED-08),
+`red_adapt_strength_margin` (A-RED-09), `red_adapt_intensity_boost` (A-RED-10). New doctrine
+constants RD-37 `adapt_progress_m` (500 m), RD-38 `adapt_corridor_m` (3 km), RD-39
+`adapt_depth_tie_m` (2 km). COA field `adapt_on_stall` (default true).

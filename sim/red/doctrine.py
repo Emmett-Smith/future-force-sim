@@ -66,6 +66,10 @@ class RedDoctrine:
     mine_lead_h: float = 2.0  # RD-34 minelayer sails this long before H-hour
     tasking_interval_s: float = 30.0  # RD-35 support-asset re-tasking / follower update interval
     route_join_tol_m: float = 300.0  # RD-36 entity farther than this from its route joins via pathing
+    # --- in-run adaptation (thresholds/boost in ModelParams A-RED-08..10) ------------------
+    adapt_progress_m: float = 500.0  # RD-37 main-effort lead must gain this much to count as progress
+    adapt_corridor_m: float = 3000.0  # RD-38 Blue tracks within this of a route count against that axis
+    adapt_depth_tie_m: float = 2000.0  # RD-39 axes within this of the deepest penetration are compared on observed Blue
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -109,4 +113,7 @@ DOCTRINE_ASSUMPTIONS: list[tuple[str, str, str]] = [
     ("RD-32", "strike_ahead_m", "Aim point of fires/helo/EW ahead of the main-axis lead"),
     ("RD-33", "helo_delay_h", "Attack helicopter commitment delay after H-hour"),
     ("RD-34", "mine_lead_h", "Minelayer departure lead time before H-hour"),
+    ("RD-37", "adapt_progress_m", "Main-effort advance that counts as progress for the re-plan stall test"),
+    ("RD-38", "adapt_corridor_m", "Corridor either side of a route in which observed Blue counts against that axis"),
+    ("RD-39", "adapt_depth_tie_m", "Re-plan: axes within this of the deepest penetration are compared on observed Blue strength"),
 ]

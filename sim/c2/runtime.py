@@ -8,7 +8,8 @@
 * ``links``              - usable links this update, ``{a, b, quality, kind}`` (also in
                            ``world.blackboard["c2.links"]`` for the replay)
 * ``connected_frac``     - fraction of Blue comms nodes connected to the root
-* ``operator_load``      - HITL operator-load latency factor (>= 1)
+* ``operator_load``      - HITL engagement-approval queue latency factor (>= 1)
+* ``supervision_load``   - operator span-of-control latency factor (>= 1, HITL/HOTL uncrewed)
 * ``red_hq_alive``       - Red battalion HQ functioning (drives Red decision latency)
 * ``graph``              - NetworkX graph of the usable links (built lazily on access)
 * ``stats()``            - graph statistics incl. articulation points (single points of failure)
@@ -169,6 +170,10 @@ class C2Runtime:
     operator_load: float = 1.0
     operator_demand: float = 0.0
     operator_capacity: float = 0.0
+    supervision_load: float = 1.0  # operator span-of-control latency factor (>= 1), A-C2-31..33
+    supervision_demand: float = 0.0  # HITL-equivalent supervised uncrewed systems
+    supervision_capacity: float = 0.0  # operators x uxs_per_operator
+    supervision_load_max: float = 0.0
     red_hq_alive: bool = True
     red_c2_factor: float = 1.0
     root_changes: list[dict[str, Any]] = field(default_factory=list)
@@ -224,6 +229,7 @@ class C2Runtime:
             "mean_quality": self.mean_quality,
             "single_points_of_failure": arts,
             "operator_load": self.operator_load,
+            "supervision_load": self.supervision_load,
             "red_hq_alive": self.red_hq_alive,
         }
 

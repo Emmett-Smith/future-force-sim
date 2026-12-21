@@ -8,6 +8,10 @@ Extras beyond the WorldView protocol that systems may rely on:
 * ``world.scenario`` is the validated :class:`ScenarioSpec`.
 * ``world.queue_damage(target_id, killed, actor=, cause=, personnel_lost=None)`` -- applied in
   Phase.DAMAGE by ``core.damage`` (the only place platform counts decrease).
+* ``world.queue_suppression(target_id, frac, actor=None)`` -- record suppressive fire: ``frac`` is the
+  expected fraction of the target unit the engagement would kill (called by the fidelity
+  resolvers for every aimed / area engagement, hit or miss); summed per target and turned into
+  suppression by ``core.damage``.
 * ``world.los(pos_a, pos_b)`` -- terrain LOS (ground endpoints at 2 m AGL eye/sensor height).
 * ``world.terrain`` / ``world.pathing`` / ``world.spatial`` / ``world.env`` (PLAN section 9).
   ``world.spatial.near()`` lazily rebuilds the index once per tick.
@@ -125,6 +129,7 @@ class World:
         self.scheduler = Scheduler()
         self.claimed_kinds: dict[WeaponKind, str] = {}
         self.damage_queue: list[tuple[str, int, str | None, str, int | None]] = []
+        self.suppression_queue: dict[str, tuple[float, str | None]] = {}
         self.systems: list[Any] = []
         self.objective_control: dict[str, Side] = {}
         self.engagement_log: list[dict[str, Any]] = []
@@ -157,6 +162,11 @@ class World:
                      personnel_lost: int | None = None) -> None:
         if killed > 0 or (personnel_lost or 0) > 0:
             self.damage_queue.append((target_id, int(killed), actor, cause, personnel_lost))
+
+    def queue_suppression(self, target_id: str, frac: float, actor: str | None = None) -> None:
+        if frac > 0.0:
+            prev = self.suppression_queue.get(target_id)
+            self.suppression_queue[target_id] = (frac + prev[0], prev[1]) if prev else (float(frac), actor)
 
     def los(self, a: Position, b: Position) -> bool:
         return self._los.visible_pos(a, b, 2.0)

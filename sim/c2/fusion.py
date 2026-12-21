@@ -9,6 +9,11 @@ force when it has travelled to the command network and been processed:
 
 ``t_report`` is the detection time, or the moment the sensor regained its link if it was cut
 off when it detected the target (tracks from disconnected sensors stay local until then).
+Operator workload (A-C2-31..33): if the sensor is an uncrewed system supervised by a human
+operator (human-directed, HITL or HOTL) the processing term becomes
+``c2_processing_s x supervision_load`` -- an overloaded operator pool notices, classifies and
+reports what its drones see more slowly (``world.c2.supervision_load``, see ``autonomy.py``).
+Crewed and autonomous sensors are unaffected.
 The engine lets another shooter use the track once ``t >= t_shared + its decision latency``;
 the ROE check (``autonomy.roe_check``) additionally requires a shooter that relies on a shared
 track to be connected and adds the root->shooter latency, so the full chain is
@@ -25,7 +30,9 @@ from __future__ import annotations
 from typing import Any
 
 from sim.c2.runtime import C2_CONSTANTS, C2Runtime
-from sim.core.contracts import EventType, Phase, Side
+from sim.core.contracts import AutonomyLevel, EventType, Phase, Side
+
+_SUPERVISED_LEVELS = (AutonomyLevel.HUMAN_DIRECTED, AutonomyLevel.HUMAN_IN_THE_LOOP, AutonomyLevel.HUMAN_ON_THE_LOOP)
 
 
 class FusionSystem:
@@ -54,7 +61,7 @@ class FusionSystem:
                         ok, lat, t0 = self._blue_report(world, sensor, tr)
                         if not ok:
                             continue
-                        tr.t_shared = t0 + lat + float(p.c2_processing_s)
+                        tr.t_shared = t0 + lat + float(p.c2_processing_s) * self._operator_factor(sensor)
                     else:
                         if sensor is not None and sensor.comms is not None and not sensor.comms.connected:
                             continue
@@ -81,6 +88,13 @@ class FusionSystem:
             if m is not None:
                 m.extra["c2.mean_track_share_latency_s"] = sum(self._lat) / len(self._lat)
                 m.extra["c2.tracks_shared"] = len(self._lat)
+
+    def _operator_factor(self, sensor: Any) -> float:
+        """Supervision-load factor on processing time for operator-supervised uncrewed sensors."""
+        load = float(getattr(self.rt, "supervision_load", 1.0))
+        if load <= 1.0 or sensor is None or sensor.crewed or sensor.autonomy is None:
+            return 1.0
+        return load if sensor.autonomy.level in _SUPERVISED_LEVELS else 1.0
 
     def _blue_report(self, world: Any, sensor: Any, tr: Any) -> tuple[bool, float, float]:
         """(can report now, sensor->root latency, report time)."""

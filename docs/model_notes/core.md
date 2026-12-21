@@ -70,9 +70,24 @@ A track not re-detected for `track_timeout_s` is dropped [A-DET-07]; a track old
 
 ## 5. Damage and suppression
 Losses are applied once per tick: count never increases or goes below 0; personnel lost =
-`round(personnel × killed / count)` unless given explicitly. Suppression rises by
-`suppression_per_loss × killed / count` [A-ATT-07] (max 1) and recovers by `suppression_recovery_per_h` per hour [A-ATT-08].
-Suppression halves combat power and Pk at full value and slows movement (`× (1 − 0.5 s)`).
+`round(personnel × killed / count)` unless given explicitly.
+
+**Suppression** `s` (0 = fresh, 1 = pinned) is the temporary loss of effectiveness of a unit under
+fire, whether or not the fire kills anyone (NEXT_STEPS P1 realism item 5):
+
+* *Incoming fire.* Every aimed or area engagement reports the **expected** fraction of the target
+  unit it would kill, `F = 1 − exp(−shots × Pk_eff / n)` (aimed) or `1 − exp(−rounds × a_lethal / A_unit)`
+  (area) -- the same probabilities the kill draw uses, so a miss suppresses as much as a hit.
+* *Shock per tick.* `x = suppression_per_fire × ΣF` [A-ATT-09, 3.0] `+ suppression_per_loss × killed / count`
+  [A-ATT-07, 0.25] and `s ← 1 − (1 − s) × exp(−x)` (rises fast, saturates at 1). Example: fire that
+  would kill 10 % of a company in a minute takes a fresh company to `s ≈ 0.26`. Expended one-way
+  munitions do not suppress their own launcher.
+* *Recovery.* `s ← max(0, min(s × 2^(−dt/half_life), s − suppression_recovery_per_h × dt))`: half-life
+  `suppression_half_life_min` [A-ATT-10, 10 min], with the slow linear floor [A-ATT-08, 0.6/h]
+  finishing off small residues.
+* *Effects.* Own Pk × `(1 − 0.5 s)`, speed × `(1 − 0.5 s)`, objective-control combat power ×
+  `(1 − 0.5 s)`; Red break-points use effective strength `strength × (1 − red_culm_suppression_weight × s)`
+  [A-RED-07, 0.3] (`docs/model_notes/red.md` §3). A `Suppressed` event is logged when `s` rises through 0.5.
 
 ## 6. Movement
 Speed = (road speed on road cells, otherwise cross-country speed) × land-cover factor × SPEED modifiers

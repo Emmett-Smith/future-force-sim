@@ -106,8 +106,9 @@ def test_run_study_summary(root):
                             run_fn=FAKE, workers=1, designs={"dA": None, "dB": None})
     assert rep.n_failed == 0 and len(res.designs) == 2
     d = res.designs[0]
-    assert d.n == 2 * 5 * 4 and set(d.by_variant) == {"baseline", "attrition_heavy", "sensor_dominant",
-                                                      "ew_contested", "conservative_autonomy"}
+    from sim.core.schemas import load_variants
+
+    assert d.n == 2 * len(load_variants()) * 4 and set(d.by_variant) == set(load_variants())
     assert d.ci95[0] <= d.mean_total <= d.ci95[1]
     assert 0 <= d.p_win <= 1 and d.worst_variant in d.by_variant
     assert d.extras["design_degraded_ratio"] is not None and d.extras["design_scaling_score"] is not None
