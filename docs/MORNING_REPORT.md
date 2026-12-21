@@ -24,7 +24,36 @@ P(win) ≈ 0.8). The optimizer finds a cheaper, autonomy-heavy design with the b
 casualties, but it is fragile against a hasty attack. Scoring now follows the official Evaluation Framework
 (four Mission Accomplishment conditions), and the five-year fieldability rule is enforced on designs.
 
-### W3.1 Official scenario, same designs (study `production_official_v2`: 6 seeds × 5 variants × 8 official COAs = 240 runs per design; DS/GS fires model, D-037)
+### W3.0 FINAL official numbers (study `production_official_v3`, after the realism upgrades D-039..D-041 and the speed-score fix D-042)
+
+9 designs × 6 model variants (incl. `translation_loss`) × 8 official Red COAs × 6 seeds = 288 runs per design,
+plus resilience/scalability excursions; worst-case Red = adaptive search (16 evaluations × 3 seeds). Sections W3.1–W3.3
+below are the earlier v2 numbers (before these changes); the conclusions hold, the levels moved up.
+
+| Design | Mean (95% CI) | P(win) | Robust | 3-run-avg P10 | Casualties/run | Cost | Worst-case Red |
+|---|---|---|---|---|---|---|---|
+| `opt_official_01` (optimizer, autonomy-heavy) | **87.3** [86.5, 88.1] | 0.74 | no (conservative autonomy: P(win) 0.23) | **81.9** | **18** | **$672M** | 92.2 → 86.2 (H+3 h hasty, E20) |
+| hybrid_resilient_official | 71.6 [70.6, 72.5] | **0.84** | **yes** | 61.0 | 201 | $1,375M | 72.2 → **70.9** |
+| baseline_balanced_official | 70.1 [69.1, 71.0] | 0.82 | yes | 57.7 | 207 | $1,320M | 70.1 → 66.1 |
+| hybrid_resilient (as designed) | 67.8 | 0.72 | no | 57.4 | 268 | $1,375M | |
+| autonomy_max_official | 67.0 | 0.42 | no | 36.7 | 114 | $1,248M | |
+| baseline_balanced (as designed) | 66.4 | 0.69 | yes | 52.8 | 280 | $1,320M | |
+| legacy_heavy | 65.9 | **0.86** | yes | 61.7 | 317 | $1,151M | 69.7 → 56.4 (H+3 h, airport axis) |
+| autonomy_max (as designed) | 61.5 | 0.26 | no | 42.0 | 142 | $1,248M | |
+| sensor_strike_mesh | 59.8 | 0.35 | no | 39.9 | 198 | $1,203M | |
+
+**Read this as:** the **repositioned hybrid** is the most defensible recommendation: highest P(win) among the
+designs that are robust in every variant, the smallest drop against the worst-case Red (−1.3), and P(win) 0.97 against
+the hasty attack. The **optimizer design** has by far the best average, casualties and cost, but it still fails
+when our autonomy assumptions are too optimistic (P(win) 0.23 in `conservative_autonomy`) and wins only 56% against
+the hasty attack: keep it as the argued upgrade path, not the submission.
+
+**Caveats found in this run.**
+- The Speed criterion jumped to 93–98 for most designs after D-042. Tracks already held when Red starts moving now count as instant response. The criterion discriminates again but is generous: treat it as a ranking signal, not an absolute.
+- `translation_loss` now scores slightly *higher* than `baseline` for several designs: it switches off the GS coordination delay (D-037) along with the autonomy advantages. That makes it a mixed test rather than a pure loss; it should be split into "autonomy loss" and "doctrine off" variants.
+- docs/VALIDATION.md flags three magnitudes as too high (opposed advance speed, Red losses before culmination, Blue loitering-munition kills per launch) and lists parameter-only recalibrations. They are not applied yet.
+
+### W3.1 Official scenario, same designs (v2, before the realism upgrades) (study `production_official_v2`: 6 seeds × 5 variants × 8 official COAs = 240 runs per design; DS/GS fires model, D-037)
 
 | Design | Notional v2 (official-framework score) | Official, as designed | Official, **repositioned** (D-036) | P(win) official → repositioned | Worst-case Red (repositioned) |
 |---|---|---|---|---|---|
