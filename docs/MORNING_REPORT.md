@@ -24,6 +24,42 @@ P(win) ≈ 0.8). The optimizer finds a cheaper, autonomy-heavy design with the b
 casualties, but it is fragile against a hasty attack. Scoring now follows the official Evaluation Framework
 (four Mission Accomplishment conditions), and the five-year fieldability rule is enforced on designs.
 
+### W4.0 RECALIBRATED official numbers (study `production_official_v4`, 21 Dec 2026, after D-043..D-046)
+
+What changed vs v3: Red culminates at ~30% losses (was ~45-50%), Red's deployed/assault speed quartered toward
+the Army's opposed-advance planning rates, Blue loitering munitions' armour Pk halved (all from docs/VALIDATION.md);
+speed scored as the share of targets engaged promptly; the repositioned official layouts are now simply the official
+versions of hybrid_resilient / baseline_balanced / autonomy_max (D-046). 6 designs × 7 model variants × 8 official
+COAs × 6 seeds = 336 runs per design.
+
+| Design | Mean (95% CI) | P(win) | Robust | 3-run-avg P10 | Casualties/run | Cost | Worst-case Red | v3 mean → v4 |
+|---|---|---|---|---|---|---|---|---|
+| `opt_official_01` (optimizer, autonomy-heavy) | **91.8** [91.6, 91.9] | **0.99** | yes | **91.0** | **9** | **$672M** | 92.2 → 91.2 | 87.3 → 91.8 |
+| autonomy_max (official layout) | 83.7 [82.8, 84.7] | 0.90 | yes | 77.9 | 20 | $1,248M | | 67.0 → 83.7 |
+| sensor_strike_mesh | 78.5 [77.6, 79.5] | 0.95 | yes | 72.7 | 54 | $1,203M | | 59.8 → 78.5 |
+| hybrid_resilient (official layout) | 74.2 [73.3, 75.1] | **0.98** | yes | 64.8 | 156 | $1,375M | 81.3 → 72.0 (H+3 h hasty, E20) | 71.6 → 74.2 |
+| baseline_balanced (official layout) | 64.3 [63.3, 65.4] | 0.38 | no | 56.8 | 257 | $1,320M | 57.4 → 56.3 | 70.1 → 64.3 |
+| legacy_heavy | 59.9 [58.9, 60.9] | 0.58 | no | 53.5 | 445 | $1,151M | 55.9 → 52.8 | 65.9 → 59.9 |
+
+**The headline is a sensitivity finding, not just a new ranking.** Making Red behave more like the historical and
+Ukraine record (it stops earlier and moves much more slowly through defended ground) flips the ranking toward
+uncrewed, depth-strike designs: they have far more time to attrit a slow Red that breaks at 30% losses, and they
+put almost no people forward. The crewed designs barely gain (hybrid) or lose (balanced, legacy: P(win) 0.38 / 0.58,
+mostly failing the "preserve combat power" and casualty measures against glide bombs and drones).
+
+**What to take to the thesis.**
+- **hybrid_resilient is the only design that wins in both calibrations** (P(win) 0.84 in v3, 0.98 in v4; robust in
+  both). That is the defensible recommendation if the team wants one design that does not depend on which way the
+  model's uncertain Red behaviour falls.
+- **The autonomy-heavy concepts are now the best performers** (optimizer design 91.8, P(win) 0.99, 9 casualties,
+  half the cost; autonomy_max 83.7). They were fragile in v3. Their result depends on Red being slow and breaking
+  early, and on our autonomy assumptions (their worst variant is `conservative_autonomy`). Present them as the
+  high-payoff option with that dependency stated explicitly.
+- Quote absolute scores only as relative evidence. The ranking itself moved with a documented calibration change, and
+  the judges' simulator will have its own Red behaviour.
+
+(The optimizer is being re-run on the recalibrated model; its results will be added below.)
+
 ### W3.0 FINAL official numbers (study `production_official_v3`, after the realism upgrades D-039..D-041 and the speed-score fix D-042)
 
 9 designs × 6 model variants (incl. `translation_loss`) × 8 official Red COAs × 6 seeds = 288 runs per design,
