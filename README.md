@@ -12,7 +12,17 @@ either cited to a verified public source (`data/sources.yaml`) or flagged notion
 and the original synthetic Baltic-littoral analogue `scenario/oland_notional.yaml`. Select with
 `FF_SCENARIO=official|notional` (default notional).
 
-## Quick start
+## Run it on your own computer (no Node)
+```bash
+git clone https://github.com/Emmett-Smith/future-force-sim.git && cd future-force-sim
+./scripts/install.sh   # .venv + dependencies + ~/.local/bin/ffsim (never overwrites; prints PATH hint)
+ffsim                  # API + prebuilt UI on one port (first free from 8765), opens the browser; Ctrl-C stops
+ffsim doctor           # checks and fixes  ·  ffsim update: git pull + reinstall
+```
+Defaults to the official scenario (`--scenario notional` to switch). Windows: WSL2 recommended, or
+`scripts\install.ps1`. Full guide: [`docs/INSTALL.md`](docs/INSTALL.md).
+
+## Quick start (development)
 ```bash
 make setup          # Python venv (uv, 3.12) + npm install
 make dev            # API on :8000 + web UI on :5173  → open http://127.0.0.1:5173

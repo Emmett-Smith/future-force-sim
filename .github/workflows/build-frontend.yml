@@ -1,0 +1,58 @@
+# Rebuild the prebuilt frontend (sim/api/static) whenever web/ changes on master, and commit it back
+# only if the output changed, so `git clone` + scripts/install.sh works without Node/npm.
+#
+# Why commit instead of a release artifact: `ffsim update` is just `git pull`, the repo is private
+# (no anonymous artifact download), and the build is deterministic (no timestamps in
+# build-info.json), so an unchanged web/ produces no commit. The bot's push uses GITHUB_TOKEN, which
+# does not trigger workflows, and sim/api/static is outside the `paths` filter anyway: no loops.
+name: build-frontend
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "web/**"
+      - "scripts/build_frontend.sh"
+      - ".github/workflows/build-frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-frontend
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build web/ into sim/api/static
+        run: bash scripts/build_frontend.sh
+
+      - name: Commit sim/api/static if it changed
+        run: |
+          git add -A sim/api/static
+          if git diff --cached --quiet -- sim/api/static; then
+            echo "Prebuilt frontend unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build(frontend): update sim/api/static from web@${GITHUB_SHA::7} [skip ci]"
+          # Someone may have pushed meanwhile: rebase onto it (the static dir is only written here).
+          for attempt in 1 2 3; do
+            if git push origin HEAD:master; then exit 0; fi
+            git pull --rebase origin master
+          done
+          echo "Could not push the rebuilt frontend after 3 attempts." >&2
+          exit 1

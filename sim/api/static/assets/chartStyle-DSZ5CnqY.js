@@ -1,0 +1,1 @@
+import{I as o}from"./colors-CIa4TRoo.js";const r={stroke:o.axis,tick:{fill:o.muted,fontSize:11},tickLine:!1},e={contentStyle:{background:"#1b2129",border:"1px solid #3a4452",fontSize:12,borderRadius:4},labelStyle:{color:o.secondary},itemStyle:{color:o.primary},cursor:{fill:"rgba(120,160,220,0.08)"}};export{r as a,e as t};

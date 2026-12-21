@@ -38,6 +38,11 @@ def create_app() -> FastAPI:
             app.state.optional_routers.append(mod)
         except Exception as e:  # noqa: BLE001 - optional
             log.warning("optional router %s not mounted: %s", mod, e)
+    # Prebuilt frontend on the same port (`ffsim start`); a no-op unless sim/api/static/index.html
+    # exists. Must stay last: it adds a GET catch-all that would shadow later routes.
+    from sim.api import static_site
+
+    static_site.register(app)
     return app
 
 

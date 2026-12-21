@@ -1,0 +1,41 @@
+#!/bin/sh
+# ffsim: run the Future Force Simulator launcher (sim/cli.py) from this checkout, no install needed.
+#   ./bin/ffsim            start the simulator (API + UI on one port) and open the browser
+#   ./bin/ffsim doctor     check the setup
+# scripts/install.sh puts a shim on your PATH that execs this file.
+# Interpreter: $FFSIM_PYTHON, else the checkout's .venv, else python3.12/3.13/3.11/python3 (>= 3.11).
+set -eu
+
+script="$0"
+# Resolve symlinks so a linked bin/ffsim still finds its checkout.
+while [ -L "$script" ]; do
+  target="$(readlink "$script")"
+  case "$target" in
+    /*) script="$target" ;;
+    *) script="$(dirname "$script")/$target" ;;
+  esac
+done
+FFSIM_ROOT="$(cd "$(dirname "$script")/.." && pwd)"
+
+if [ ! -f "$FFSIM_ROOT/sim/cli.py" ]; then
+  echo "ERROR: $FFSIM_ROOT is not a complete future-force-sim checkout." >&2
+  exit 1
+fi
+
+ok_python() {
+  [ -n "$1" ] && "$1" -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1
+}
+
+PY=""
+for candidate in "${FFSIM_PYTHON:-}" "$FFSIM_ROOT/.venv/bin/python" python3.12 python3.13 python3.11 python3; do
+  if ok_python "$candidate"; then PY="$candidate"; break; fi
+done
+if [ -z "$PY" ]; then
+  echo "ERROR: Python 3.11+ not found. Install Python 3.12 (or uv), or set FFSIM_PYTHON." >&2
+  exit 1
+fi
+
+# -I: ignore PYTHONPATH, user site-packages and the current directory, so only this checkout's
+# `sim` package is imported (sim/cli.py is standard-library only).
+exec "$PY" -I -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from sim.cli import main; sys.exit(main())' \
+  "$FFSIM_ROOT" "$@"

@@ -1,0 +1,2 @@
+# Prebuilt frontend (scripts/build_frontend.sh, CI: .github/workflows/build-frontend.yml): no text diffs.
+sim/api/static/** linguist-generated=true -diff
