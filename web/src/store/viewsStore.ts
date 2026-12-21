@@ -6,6 +6,7 @@
 import { create } from "zustand";
 import type { XY } from "../api/types";
 import type { ConstellationsOut, TerrainProfileOut } from "../components/globe/spaceTypes";
+import type { BasemapId } from "../lib/basemaps";
 import { useStore } from "./index";
 
 export type MapExtent = "tactical" | "operational" | "theater";
@@ -23,7 +24,7 @@ export const VIEW_LAYER_KEYS = [
 export type ViewLayerKey = (typeof VIEW_LAYER_KEYS)[number];
 
 export const VIEW_LAYER_LABEL: Record<ViewLayerKey, string> = {
-  basemap: "Basemap (coast, borders)",
+  basemap: "Coast & borders (Natural Earth)",
   places: "Reference places",
   airfields: "Airfields",
   rangeRings: "Range rings (from Camp)",
@@ -49,7 +50,26 @@ export interface ProfileState {
   error: string | null;
 }
 
+export type TileStatus = "loading" | "ok" | "failed";
+
 interface ViewsState {
+  /** raster basemap under everything (tiles), the bundled offline fallback, or none */
+  basemapId: BasemapId;
+  /** health of the selected tile basemap; "failed" switches the map to the offline fallback */
+  tileStatus: TileStatus;
+  /** bumped by "Retry tiles" to re-create the tile source */
+  tileRetry: number;
+  /** opacity of the synthetic terrain grid drawn over the basemap */
+  terrainOpacity: number;
+  /** official Scenario Package map page shown as a georeferenced overlay (null = none) */
+  packageMapId: string | null;
+  packageOpacity: number;
+  setBasemap: (b: BasemapId) => void;
+  setTileStatus: (s: TileStatus) => void;
+  retryTiles: () => void;
+  setTerrainOpacity: (o: number) => void;
+  setPackageMap: (id: string | null) => void;
+  setPackageOpacity: (o: number) => void;
   extent: MapExtent;
   /** bumped on every extent button click so the map flies even if the extent is unchanged */
   extentNonce: number;
@@ -98,7 +118,40 @@ async function getJson<T>(path: string): Promise<T> {
   return (await r.json()) as T;
 }
 
+const LS_BASEMAP = "ffs.map.basemap";
+const BASEMAP_IDS: BasemapId[] = ["imagery", "topo", "streets", "offline", "none"];
+function initialBasemap(): BasemapId {
+  try {
+    const v = globalThis.localStorage?.getItem(LS_BASEMAP) as BasemapId | null;
+    if (v && BASEMAP_IDS.includes(v)) return v;
+  } catch {
+    /* no storage */
+  }
+  return "imagery";
+}
+
 export const useViews = create<ViewsState>()((set, get) => ({
+  basemapId: initialBasemap(),
+  tileStatus: "loading",
+  tileRetry: 0,
+  terrainOpacity: 0.35,
+  packageMapId: null,
+  packageOpacity: 0.75,
+  setBasemap: (b) => {
+    try {
+      globalThis.localStorage?.setItem(LS_BASEMAP, b);
+    } catch {
+      /* no storage */
+    }
+    set({ basemapId: b, tileStatus: "loading" });
+  },
+  setTileStatus: (s) => {
+    if (get().tileStatus !== s) set({ tileStatus: s });
+  },
+  retryTiles: () => set({ tileRetry: get().tileRetry + 1, tileStatus: "loading" }),
+  setTerrainOpacity: (o) => set({ terrainOpacity: Math.max(0, Math.min(1, o)) }),
+  setPackageMap: (id) => set({ packageMapId: id }),
+  setPackageOpacity: (o) => set({ packageOpacity: Math.max(0, Math.min(1, o)) }),
   extent: "tactical",
   extentNonce: 0,
   zoom: 9,

@@ -27,7 +27,8 @@ export function bandOf(zoom: number): Band {
 const BAND_HIDE: Record<Band, LayerKey[]> = {
   tactical: [],
   operational: ["trails", "sensors", "links", "positions", "roads"],
-  theater: ["trails", "sensors", "links", "positions", "roads", "engagements", "sectors", "routes", "labels", "units", "phaseLines", "objectives"],
+  // Red avenues stay on at theater scale (small arrowheads show the attack direction on the AO marker)
+  theater: ["trails", "sensors", "links", "positions", "roads", "engagements", "sectors", "labels", "units", "phaseLines", "objectives"],
 };
 
 export function layersForBand(layers: Record<LayerKey, boolean>, band: Band): Record<LayerKey, boolean> {
@@ -373,13 +374,14 @@ export function buildViewLayers(c: ViewCtx): Layer[] {
       }),
       new TextLayer({
         id: "ao-label",
-        data: [{ pos: [e, n] as [number, number] }],
+        // NW corner (range-ring labels sit to the NE of the camp)
+        data: [{ pos: [w, n] as [number, number] }],
         getPosition: (d: { pos: [number, number] }) => d.pos,
         getText: () => `AO ${s.name.split(" ")[0].toUpperCase()}${blue || red ? `  B${blue} R${red}` : ""}`,
         getSize: 11,
         getColor: [250, 215, 110, 240],
-        getTextAnchor: "start",
-        getPixelOffset: [6, -6],
+        getTextAnchor: "end",
+        getPixelOffset: [-6, -6],
         ...text,
       }),
     );

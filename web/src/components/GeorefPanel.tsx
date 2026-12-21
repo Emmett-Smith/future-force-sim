@@ -28,6 +28,7 @@ import { useStore } from "../store";
 import { completePoints } from "../store/georefSlice";
 import type { DraftPoint, GeorefDraft } from "../store/types";
 import { Empty, NeedsBackend, Section } from "./common";
+import { PackageMapPicker } from "./map/BasemapControl";
 
 const MAX_TEXTURE_PX = 8192;
 const ZOOMS = [0.5, 1, 2, 4];
@@ -411,6 +412,9 @@ export default function GeorefPanel() {
   return (
     <NeedsBackend>
       <div className="ffs-scroll ffs-pad" data-testid="georef-panel">
+        <Section title="Official package maps (pre-georeferenced)">
+          <PackageMapPicker />
+        </Section>
         <Section
           title="Map overlays"
           right={<Button small minimal icon="refresh" loading={status === "loading"} onClick={() => void load()} aria-label="refresh overlays" />}

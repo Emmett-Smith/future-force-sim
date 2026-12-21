@@ -1,6 +1,7 @@
 import { Button, Card, Checkbox, Classes, HTMLTable, Icon, Tag } from "@blueprintjs/core";
+import type { Layer } from "@deck.gl/core";
 import { MapboxOverlay } from "@deck.gl/mapbox";
-import maplibregl, { type StyleSpecification } from "maplibre-gl";
+import maplibregl from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api/client";
 import type { EntityFrame } from "../../api/types";
@@ -15,7 +16,12 @@ import { useStore } from "../../store";
 import { findAdaptiveCoa } from "../../store/runSlice";
 import { LAYER_KEYS, type LayerKey } from "../../store/types";
 import { Loading, OfflineState } from "../common";
-import { buildDynamicLayers, buildStaticLayers, tooltipFor } from "./layers";
+import { CLUSTER_MAX_ZOOM, buildDynamicLayers, buildStaticLayers, staticLabels, tooltipFor } from "./layers";
+import { NE_URLS, buildBaseStyle, useNaturalEarth, usePackageMap, useTerrainLayer, useTileBasemap } from "./basemap";
+import { BasemapControl } from "./BasemapControl";
+import { MapLegend } from "./MapLegend";
+import { metresPerPixel } from "../../lib/basemaps";
+import { iconPixels } from "../../lib/declutter";
 import { buildGeorefPointLayers, useGeorefImages, useMapPick } from "./georefMap";
 import { buildPlannedLayers } from "./plannedLayers";
 import { plannedUnits } from "./plannedUnits";
@@ -35,8 +41,6 @@ import {
 import { useViews } from "../../store/viewsStore";
 import "./views.css";
 
-/** Natural Earth (public domain) basemap, clipped and bundled in web/public/basemap (offline). */
-const BASEMAP_URLS = { region: "/basemap/ne_region.geojson", theater: "/basemap/ne_theater.geojson" };
 const EXTENT_SIZE_M = { operational: 300_000, theater: 1_500_000 };
 
 const LAYER_LABEL: Record<LayerKey, string> = {
@@ -57,6 +61,12 @@ const LAYER_LABEL: Record<LayerKey, string> = {
 };
 
 const TRAIL_FRAMES = 15;
+
+/** fitBounds padding that keeps the AO clear of the toolbar (top) and the layer card (right). */
+function aoPadding(el: HTMLElement | null): maplibregl.PaddingOptions {
+  const w = el?.clientWidth ?? 0;
+  return w > 760 ? { top: 44, bottom: 24, left: 24, right: 236 } : { top: 20, bottom: 20, left: 20, right: 20 };
+}
 const ENGAGEMENT_FADE_FRAMES = 3;
 
 function LayerControl() {
@@ -65,7 +75,8 @@ function LayerControl() {
   const [open, setOpen] = useState(true);
   return (
     <Card className="ffs-map-card ffs-layer-control" elevation={2}>
-      <div className="ffs-map-card-head" onClick={() => setOpen(!open)}>
+      <BasemapControl />
+      <div className="ffs-map-card-head ffm-layers-head" onClick={() => setOpen(!open)}>
         <Icon icon="layers" size={12} /> <span>Layers</span>
         <Icon icon={open ? "chevron-up" : "chevron-down"} size={12} />
       </div>
@@ -195,35 +206,26 @@ export default function MapView() {
   const band = bandOf(zoom);
 
   const proj = useMemo(() => (scenario ? makeProjector(scenario) : null), [scenario]);
+  const projRef = useRef(proj);
+  const lastLayersRef = useRef<Layer[]>([]);
+  projRef.current = proj;
+  // metres per screen pixel at the current zoom (AO latitude), rounded so layers rebuild only per ~1/8 zoom
+  const mpp = useMemo(() => {
+    const lat = scenario ? (scenario.bounds_lonlat[0][1] + scenario.bounds_lonlat[1][1]) / 2 : 57;
+    return metresPerPixel(Math.round(zoom * 8) / 8, lat);
+  }, [zoom, scenario]);
+  const [land, setLand] = useState<{ region: BasemapFC | null; theater: BasemapFC | null }>({ region: null, theater: null });
 
   // --- create the MapLibre map once a scenario is available
   useEffect(() => {
     if (!scenario || !containerRef.current || mapRef.current) return;
-    const style: StyleSpecification = {
-      version: 8,
-      sources: {
-        terrain: {
-          type: "image",
-          url: api.terrainUrl(scenario),
-          coordinates: scenario.terrain_image_corners.map((c) => [c[0], c[1]]) as [
-            [number, number],
-            [number, number],
-            [number, number],
-            [number, number],
-          ],
-        },
-      },
-      layers: [
-        { id: "bg", type: "background", paint: { "background-color": "#0e1318" } },
-        { id: "terrain", type: "raster", source: "terrain", paint: { "raster-opacity": 0.9, "raster-fade-duration": 0 } },
-      ],
-    };
+    const style = buildBaseStyle(scenario, api.terrainUrl(scenario), useViews.getState().terrainOpacity);
     const [[w, s], [e, n]] = scenario.bounds_lonlat;
     const map = new maplibregl.Map({
       container: containerRef.current,
       style,
       bounds: [w, s, e, n],
-      fitBoundsOptions: { padding: 20 },
+      fitBoundsOptions: { padding: aoPadding(containerRef.current) },
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
@@ -233,6 +235,7 @@ export default function MapView() {
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
     // Overlaid (non-interleaved) deck.gl canvas: robust across GPUs; we draw no 3D content.
     const overlay = new MapboxOverlay({
       interleaved: false,
@@ -245,16 +248,49 @@ export default function MapView() {
       onClick: ({ object, layer }) => {
         if (useStore.getState().mapPick !== null) return; // georeference point picking owns clicks
         if (useViews.getState().profile.drawing) return; // profile line tool owns clicks
-        if (layer?.id === "units" && object) selectEntity((object as EntityFrame).id);
+        if ((layer?.id === "units" || layer?.id === "units-selected") && object) selectEntity((object as EntityFrame).id);
+        if ((layer?.id === "unit-clusters" || layer?.id === "planned-clusters") && object) {
+          // zoom into an aggregated group until its units separate
+          const m = mapRef.current;
+          const pj = projRef.current;
+          if (!m || !pj) return;
+          const members = (object as { members: ({ x: number; y: number } | { anchor: [number, number] })[] }).members;
+          const pts = members.map((u) => ("anchor" in u ? pj.toLonLat(u.anchor[0], u.anchor[1]) : pj.toLonLat(u.x, u.y)));
+          const lons = pts.map((p) => p[0]);
+          const lats = pts.map((p) => p[1]);
+          m.fitBounds([Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)], {
+            padding: 120,
+            maxZoom: Math.min(CLUSTER_MAX_ZOOM, m.getZoom() + 3),
+            duration: 700,
+          });
+        }
       },
     });
     map.addControl(overlay as unknown as maplibregl.IControl);
-    map.on("load", () => setMapReady(true));
+    // ready as soon as the style is parsed (not "load", which waits for every basemap tile: with a
+    // slow or blocked tile host the offline fallback and overlays must not wait for it)
+    map.once("style.load", () => setMapReady(true));
+    map.once("load", () => setMapReady(true));
     const onZoom = () => useViews.getState().setZoom(map.getZoom());
     map.on("zoomend", onZoom);
     map.on("load", onZoom);
     mapRef.current = map;
     overlayRef.current = overlay;
+    if (import.meta.env.DEV) {
+      // test hook (dev server only): screen positions of the individually drawn unit icons
+      (window as unknown as Record<string, unknown>).__ffsMapDebug = {
+        map,
+        renderedUnits: (layerId = "units") => {
+          const pj = projRef.current;
+          const l = lastLayersRef.current.find((x) => x.id === layerId) as unknown as { props: { data: EntityFrame[] } } | undefined;
+          if (!pj || !l) return [];
+          return (l.props.data ?? []).map((u) => {
+            const pt = map.project(pj.toLonLat(u.x, u.y));
+            return { id: u.id, name: u.name, side: u.side, x: pt.x, y: pt.y };
+          });
+        },
+      };
+    }
     const ro = new ResizeObserver(() => map.resize());
     ro.observe(containerRef.current);
     return () => {
@@ -266,52 +302,23 @@ export default function MapView() {
     };
   }, [scenario, selectEntity]);
 
-  // terrain visibility
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    map.setLayoutProperty("terrain", "visibility", layers.terrain ? "visible" : "none");
-  }, [layers.terrain, mapReady]);
-
-  // --- Natural Earth basemap: MapLibre line/fill layers (zoom-dependent: 50m theater < z6.5 <= 10m region)
+  // --- basemap stack (tiles / offline Natural Earth / terrain grid / package map), see basemap.ts
+  useTileBasemap(mapRef, mapReady);
+  useTerrainLayer(mapRef, mapReady, layers.terrain);
+  usePackageMap(mapRef, mapReady, proj, scenario);
   useEffect(() => {
     let cancelled = false;
-    Promise.all(
-      (["region", "theater"] as const).map((k) =>
-        fetch(BASEMAP_URLS[k])
-          .then((r) => (r.ok ? (r.json() as Promise<BasemapFC>) : null))
-          .catch(() => null),
-      ),
-    ).then(([region, theater]) => !cancelled && setBasemap({ region, theater }));
+    const get = (u: string) =>
+      fetch(u)
+        .then((r) => (r.ok ? (r.json() as Promise<BasemapFC>) : null))
+        .catch(() => null);
+    Promise.all([get(NE_URLS.region), get(NE_URLS.theater)]).then(([region, theater]) => !cancelled && setBasemap({ region, theater }));
+    Promise.all([get(NE_URLS.landRegion), get(NE_URLS.landTheater)]).then(([region, theater]) => !cancelled && setLand({ region, theater }));
     return () => {
       cancelled = true;
     };
   }, []);
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    const before = map.getLayer("terrain") ? "terrain" : undefined;
-    for (const k of ["region", "theater"] as const) {
-      const fc = basemap[k];
-      const src = `ne-${k}`;
-      if (!fc || map.getSource(src)) continue;
-      map.addSource(src, { type: "geojson", data: fc as unknown as GeoJSON.FeatureCollection });
-      const zoomRange = k === "region" ? { minzoom: 6.5 } : { maxzoom: 6.5 };
-      map.addLayer({ id: `${src}-lake`, type: "fill", source: src, filter: ["==", ["get", "layer"], "lake"], paint: { "fill-color": "#16222e" }, ...zoomRange }, before);
-      map.addLayer({ id: `${src}-coast`, type: "line", source: src, filter: ["==", ["get", "layer"], "coast"], paint: { "line-color": "#5d7e99", "line-width": 1.1 }, ...zoomRange });
-      map.addLayer({ id: `${src}-border`, type: "line", source: src, filter: ["==", ["get", "layer"], "border"], paint: { "line-color": "#8a7a9e", "line-width": 1, "line-dasharray": [3, 2] }, ...zoomRange });
-    }
-  }, [basemap, mapReady]);
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    for (const k of ["region", "theater"]) {
-      for (const l of ["lake", "coast", "border"]) {
-        const id = `ne-${k}-${l}`;
-        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", viewLayers.basemap ? "visible" : "none");
-      }
-    }
-  }, [viewLayers.basemap, mapReady, basemap]);
+  useNaturalEarth(mapRef, mapReady, basemap, land);
 
   // --- one-click extents (tactical = scenario bounds; operational ~300 km; theater ~1,500 km)
   useEffect(() => {
@@ -319,7 +326,7 @@ export default function MapView() {
     if (!map || !mapReady || !scenario || !proj || extentNonce === 0) return;
     if (extent === "tactical") {
       const [[w, s], [e, n]] = scenario.bounds_lonlat;
-      map.fitBounds([w, s, e, n], { padding: 20, duration: 900 });
+      map.fitBounds([w, s, e, n], { padding: aoPadding(containerRef.current), duration: 900 });
     } else {
       const [x, y] = campXY(scenario);
       const [lon, lat] = proj.toLonLat(x, y);
@@ -370,10 +377,11 @@ export default function MapView() {
   const bandLayers = useMemo(() => layersForBand(layers, band), [layers, band]);
   const staticLayers = useMemo(
     () =>
-      scenario && proj ? buildStaticLayers({ scenario, proj, layers: bandLayers, objectiveControl, highlightRoutes }) : [],
+      scenario && proj ? buildStaticLayers({ scenario, proj, layers: bandLayers, objectiveControl, highlightRoutes, mpp }) : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scenario, proj, bandLayers, JSON.stringify(objectiveControl), highlightRoutes],
+    [scenario, proj, bandLayers, JSON.stringify(objectiveControl), highlightRoutes, mpp],
   );
+  const labelsStatic = useMemo(() => (scenario ? staticLabels(scenario, bandLayers, highlightRoutes) : []), [scenario, bandLayers, highlightRoutes]);
   const trailsAll = useMemo(() => (bandLayers.trails ? trailsAt(frames, frameIdx, TRAIL_FRAMES) : []), [frames, frameIdx, bandLayers.trails]);
   const truthEntities = useMemo(() => entitiesAt(frames, playhead), [frames, playhead]);
   const detIdx = useMemo(() => detectionsIndex(events), [events]);
@@ -402,18 +410,23 @@ export default function MapView() {
     () => (scenario && builder && !frames.length && bandLayers.units ? plannedUnits(builder, scenario, catalogById) : []),
     [scenario, builder, frames.length, bandLayers.units, catalogById],
   );
-  const plannedL = useMemo(() => (proj ? buildPlannedLayers(proj, planned, bandLayers.labels !== false) : []), [proj, planned, bandLayers.labels]);
+  const plannedL = useMemo(
+    () => (proj ? buildPlannedLayers(proj, planned, bandLayers.labels !== false, iconPixels(mpp), mpp) : []),
+    [proj, planned, bandLayers.labels, mpp],
+  );
 
   useEffect(() => {
     const overlay = overlayRef.current;
     if (!overlay || !proj) return;
     const recent = frameIdx >= 0 ? frames.slice(Math.max(0, frameIdx - ENGAGEMENT_FADE_FRAMES + 1), frameIdx + 1) : [];
-    const dyn = buildDynamicLayers({ proj, layers: bandLayers, entities, frame, recentFrames: recent, trails, selectedId });
+    const dyn = buildDynamicLayers({ proj, layers: bandLayers, entities, frame, recentFrames: recent, trails, selectedId, zoom, mpp, staticLabels: labelsStatic });
     const copL = cop ? buildCopLayers(proj, copMode, cop.tracks, band) : [];
     const prof = buildProfileLayers(proj, profile.a, profile.b, profile.hover);
     const geo = georefDraft ? buildGeorefPointLayers(georefDraft.points, proj, mapPick) : [];
-    overlay.setProps({ layers: [...staticLayers, ...viewStatic, ...plannedL, ...dyn, ...copL, ...prof, ...geo] });
-  }, [plannedL, staticLayers, viewStatic, entities, frame, frames, frameIdx, trails, selectedId, bandLayers, proj, mapReady, georefDraft, mapPick, cop, copMode, band, profile.a, profile.b, profile.hover]);
+    const all = [...staticLayers, ...viewStatic, ...plannedL, ...dyn, ...copL, ...prof, ...geo];
+    lastLayersRef.current = all;
+    overlay.setProps({ layers: all });
+  }, [plannedL, staticLayers, viewStatic, entities, frame, frames, frameIdx, trails, selectedId, bandLayers, proj, mapReady, georefDraft, mapPick, cop, copMode, band, profile.a, profile.b, profile.hover, zoom, mpp, labelsStatic]);
 
   const theatreEffects = (frame?.effects ?? []).filter((e) => e.x === null || e.x === undefined || !(e.radius_m ?? 0));
   const blueAlive = entities.filter((e) => e.side === "blue" && e.count > 0).length;
@@ -427,21 +440,24 @@ export default function MapView() {
       <div ref={containerRef} className="ffs-map" />
       <LayerControl />
       <MapToolbar hasFrames={frames.length > 0} />
-      {copMode !== "truth" && (
-        <div className="ffv-cop-legend" data-testid="cop-legend">
-          <b>{copMode === "blue" ? "Blue" : "Red"} COP</b>{" "}
-          {frames.length ? (
-            <>
-              · own forces {cop?.own.filter((e) => e.count > 0).length ?? 0} · enemy tracks {cop?.tracks.length ?? 0} · enemy not
-              detected {cop?.hiddenEnemy ?? 0}. Rings = 2σ location uncertainty from track quality (notional mapping); yellow
-              frame = identity unconfirmed (quality &lt; 0.4). Positions are truth for tracked entities — full fog of war
-              (perceived positions, latency, false tracks) needs the engine work in P1 realism item 2.
-            </>
-          ) : (
-            <>· load a replay to see which enemy entities this side has detected.</>
-          )}
-        </div>
-      )}
+      <div className="ffm-bl-stack">
+        <MapLegend />
+        {copMode !== "truth" && (
+          <div className="ffv-cop-legend" data-testid="cop-legend">
+            <b>{copMode === "blue" ? "Blue" : "Red"} COP</b>{" "}
+            {frames.length ? (
+              <>
+                · own forces {cop?.own.filter((e) => e.count > 0).length ?? 0} · enemy tracks {cop?.tracks.length ?? 0} · enemy not
+                detected {cop?.hiddenEnemy ?? 0}. Rings = 2σ location uncertainty from track quality (notional mapping); yellow
+                frame = identity unconfirmed (quality &lt; 0.4). Positions are truth for tracked entities — full fog of war
+                (perceived positions, latency, false tracks) needs the engine work in P1 realism item 2.
+              </>
+            ) : (
+              <>· load a replay to see which enemy entities this side has detected.</>
+            )}
+          </div>
+        )}
+      </div>
       {frame && (
         <div className="ffs-map-hud num">
           <span>{fmtDPlus(frame.t)}</span>

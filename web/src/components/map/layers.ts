@@ -3,7 +3,9 @@ import { IconLayer, LineLayer, PathLayer, PolygonLayer, ScatterplotLayer, TextLa
 import type { Layer } from "@deck.gl/core";
 import type { EffectDict, EntityFrame, Frame, ScenarioOut, XY } from "../../api/types";
 import { AFFIL, EFFECT_COLORS, hexToRgb, linkQualityColor, type RGBA } from "../../lib/colors";
+import { clusterUnits, iconPixels, placeLabels, pointAlong, type Cluster, type LabelCandidate } from "../../lib/declutter";
 import { dashify, polygonCentroid, type Projector } from "../../lib/geo";
+import { sidcFor } from "../../lib/sidc";
 import { iconFor } from "../../lib/symbols";
 import type { LayerKey } from "../../store/types";
 
@@ -26,6 +28,45 @@ export interface StaticCtx {
   layers: Record<LayerKey, boolean>;
   objectiveControl: Record<string, string>;
   highlightRoutes: Set<string>;
+  /** metres per screen pixel at the current zoom (dash pattern / arrow sizing in screen units) */
+  mpp: number;
+}
+
+/** Arrowhead icon (points east; anchored at its tip so the tip sits on the route's end point). */
+const ARROW_SVG =
+  `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">` +
+  `<polygon points="4,4 30,16 4,28 10,16" fill="#fff"/></svg>`;
+const ARROW_ICON = { id: "arrowhead", url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ARROW_SVG)}`, width: 32, height: 32, anchorX: 29, anchorY: 16, mask: true };
+const CHEVRON_ICON = { ...ARROW_ICON, id: "chevron", anchorX: 16 };
+
+interface RouteMark {
+  id: string;
+  name: string;
+  pos: XY;
+  angle: number;
+  main: boolean;
+  end: boolean;
+}
+
+/** Arrowheads at each avenue's end plus direction chevrons along it when it is long on screen. */
+export function routeMarks(routes: { id: string; name: string; points: XY[] }[], highlight: Set<string>, mpp: number): RouteMark[] {
+  const out: RouteMark[] = [];
+  for (const r of routes) {
+    const pts = r.points as [number, number][];
+    const end = pointAlong(pts, 1);
+    if (!end) continue;
+    const main = highlight.has(r.id);
+    out.push({ id: r.id, name: r.name, pos: pts[pts.length - 1], angle: end.angle, main, end: true });
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const screenLen = len / Math.max(1e-9, mpp);
+    const n = screenLen > 700 ? 3 : screenLen > 260 ? 1 : 0;
+    for (let k = 1; k <= n; k++) {
+      const m = pointAlong(pts, k / (n + 1));
+      if (m) out.push({ id: r.id, name: r.name, pos: m.p, angle: m.angle, main, end: false });
+    }
+  }
+  return out;
 }
 
 const ctrlColor = (side: string | undefined): RGBA =>
@@ -37,7 +78,6 @@ export function buildStaticLayers(c: StaticCtx): Layer[] {
   const out: Layer[] = [];
 
   if (on.sectors) {
-    const sectors = s.sectors.filter((x) => !["EA_EAST", "DEEP"].includes(x.id));
     out.push(
       new PolygonLayer({
         id: "sectors",
@@ -51,18 +91,6 @@ export function buildStaticLayers(c: StaticCtx): Layer[] {
         pickable: true,
       }),
     );
-    if (on.labels)
-      out.push(
-        new TextLayer({
-          id: "sector-labels",
-          data: sectors,
-          getPosition: (d) => ll(polygonCentroid(d.polygon)),
-          getText: (d) => d.name.toUpperCase(),
-          getColor: [200, 210, 220, 110],
-          ...textCommon,
-          getSize: 10,
-        }),
-      );
   }
 
   if (on.roads) {
@@ -99,7 +127,8 @@ export function buildStaticLayers(c: StaticCtx): Layer[] {
         pickable: true,
       }),
     );
-    if (on.labels)
+    // vertical phase-line names only at tactical zoom (at ~300 km they pile up on the AO edge)
+    if (on.labels && c.mpp < 150)
       out.push(
         new TextLayer({
           id: "phase-line-labels",
@@ -117,9 +146,13 @@ export function buildStaticLayers(c: StaticCtx): Layer[] {
   }
 
   if (on.routes) {
+    // dash pattern fixed in screen pixels (12 px dash, 7 px gap) so avenues read the same at every zoom
+    const mpp = Math.max(1, c.mpp);
     const dashed = s.routes.flatMap((r) =>
-      dashify(r.points, 700, 450).map((seg) => ({ id: r.id, name: r.name, path: seg, main: c.highlightRoutes.has(r.id) })),
+      dashify(r.points, 12 * mpp, 7 * mpp).map((seg) => ({ id: r.id, name: r.name, path: seg, main: c.highlightRoutes.has(r.id) })),
     );
+    const marks = routeMarks(s.routes, c.highlightRoutes, mpp);
+    const small = mpp > 600; // theater: the whole AO is a few dozen pixels
     out.push(
       new PathLayer({
         id: "routes",
@@ -131,20 +164,20 @@ export function buildStaticLayers(c: StaticCtx): Layer[] {
         pickable: true,
         updateTriggers: { getColor: [...c.highlightRoutes], getWidth: [...c.highlightRoutes] },
       }),
+      new IconLayer<RouteMark>({
+        id: "route-arrows",
+        data: marks,
+        getPosition: (d) => ll(d.pos),
+        getIcon: (d) => (d.end ? ARROW_ICON : CHEVRON_ICON),
+        getAngle: (d) => d.angle,
+        getSize: (d) => (small ? (d.end ? 10 : 0) : d.end ? (d.main ? 22 : 17) : d.main ? 13 : 11),
+        sizeUnits: "pixels",
+        billboard: true,
+        getColor: (d) => (d.main ? [240, 90, 95, 245] : [231, 106, 110, d.end ? 215 : 170]),
+        pickable: true,
+        updateTriggers: { getSize: [small] },
+      }),
     );
-    if (on.labels)
-      out.push(
-        new TextLayer({
-          id: "route-labels",
-          data: s.routes,
-          getPosition: (d) => ll(d.points[Math.min(2, d.points.length - 1)]),
-          getText: (d) => d.id.replace(/^AA_/, "AoA "),
-          getColor: [231, 106, 110, 220],
-          ...textCommon,
-          getSize: 10,
-          getPixelOffset: [0, -10],
-        }),
-      );
   }
 
   if (on.positions) {
@@ -182,19 +215,33 @@ export function buildStaticLayers(c: StaticCtx): Layer[] {
         updateTriggers: { getFillColor: [c.objectiveControl], getLineColor: [c.objectiveControl] },
       }),
     );
-    if (on.labels)
-      out.push(
-        new TextLayer({
-          id: "objective-labels",
-          data: s.objectives,
-          getPosition: (d) => ll([d.pos[0], d.pos[1] - d.radius_m]),
-          getText: (d) => d.name,
-          getColor: [240, 240, 240, 230],
-          getPixelOffset: [0, 10],
-          ...textCommon,
-        }),
-      );
   }
+  return out;
+}
+
+/** A map label placed by the shared declutter pass (static control-measure labels + unit labels). */
+export interface MapLabel extends LabelCandidate {
+  color: RGBA;
+  size: number;
+}
+
+/** Objective / avenue / sector labels as declutter candidates (priority: objectives > avenues > sectors). */
+export function staticLabels(s: ScenarioOut, on: Record<LayerKey, boolean>, highlight: Set<string>): MapLabel[] {
+  if (!on.labels) return [];
+  const out: MapLabel[] = [];
+  if (on.objectives)
+    for (const o of s.objectives)
+      out.push({ id: `obj:${o.id}`, x: o.pos[0], y: o.pos[1], text: o.name, priority: 1e7 + Number(o.weight ?? 0), color: [240, 240, 240, 235], size: 11, r: 4, rM: o.radius_m, overIcons: true });
+  if (on.routes)
+    for (const r of s.routes) {
+      const p = r.points[Math.min(2, r.points.length - 1)];
+      if (p) out.push({ id: `route:${r.id}`, x: p[0], y: p[1], text: r.id.replace(/^AA_/, "AoA "), priority: highlight.has(r.id) ? 6e6 : 5e6, color: [240, 120, 125, 230], size: 10, r: 4 });
+    }
+  if (on.sectors)
+    for (const x of s.sectors.filter((q) => !["EA_EAST", "DEEP"].includes(q.id))) {
+      const c = polygonCentroid(x.polygon);
+      out.push({ id: `sector:${x.id}`, x: c[0], y: c[1], text: x.name.toUpperCase(), priority: 1, color: [200, 210, 220, 130], size: 10, r: 0 });
+    }
   return out;
 }
 
@@ -206,6 +253,28 @@ export interface DynamicCtx {
   recentFrames: Frame[]; // engagement fade window (oldest first)
   trails: { id: string; side: string; path: [number, number][] }[];
   selectedId: string | null;
+  /** current map zoom and metres per screen pixel (icon scaling, clustering, label declutter) */
+  zoom: number;
+  mpp: number;
+  /** static labels (objectives, avenues, sectors) decluttered together with the unit labels */
+  staticLabels: MapLabel[];
+}
+
+/** Above this zoom units are never aggregated. */
+export const CLUSTER_MAX_ZOOM = 13;
+
+type UnitCluster = Cluster<EntityFrame> & { rep: EntityFrame; summary: string };
+
+function summarise(c: Cluster<EntityFrame>): UnitCluster {
+  const byLabel = new Map<string, { n: number; first: EntityFrame }>();
+  for (const m of c.members) {
+    const l = sidcFor(m).label;
+    const v = byLabel.get(l);
+    if (v) v.n++;
+    else byLabel.set(l, { n: 1, first: m });
+  }
+  const rows = [...byLabel.entries()].sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1));
+  return { ...c, rep: rows[0][1].first, summary: rows.map(([l, v]) => `${v.n}× ${l}`).join("<br/>") };
 }
 
 export function buildDynamicLayers(c: DynamicCtx): Layer[] {
@@ -308,60 +377,140 @@ export function buildDynamicLayers(c: DynamicCtx): Layer[] {
     );
   }
 
+  const labels: MapLabel[] = [...c.staticLabels];
+  const obstacles: { id: string; x: number; y: number }[] = [];
   if (on.units) {
+    const iconPx = iconPixels(c.mpp);
     const alive = entities.filter((e) => e.count > 0 && e.status !== "destroyed");
     const dead = entities.filter((e) => e.count <= 0 || e.status === "destroyed");
+    const sel = alive.find((e) => e.id === c.selectedId) ?? null;
+    const keep = new Set(sel ? [sel.id] : []);
+    // aggregate same-side units whose icons would overlap at this zoom
+    const { singles, clusters: raw } =
+      c.zoom < CLUSTER_MAX_ZOOM ? clusterUnits(alive, iconPx * 0.85 * c.mpp, keep) : { singles: alive, clusters: [] };
+    const clusters = raw.map(summarise);
+    const plain = singles.filter((e) => e.id !== c.selectedId);
+    if (c.zoom >= 9)
+      out.push(
+        new IconLayer<EntityFrame>({
+          id: "units-dead",
+          data: dead,
+          getPosition: (d) => proj.toLonLat(d.x, d.y),
+          getIcon: (d) => iconFor(d),
+          getSize: iconPx * 0.7,
+          sizeUnits: "pixels",
+          getColor: [255, 255, 255, 70],
+        }),
+      );
     out.push(
-      new IconLayer<EntityFrame>({
-        id: "units-dead",
-        data: dead,
+      // stacked look: a second copy of the representative symbol peeks out behind each cluster
+      new IconLayer<UnitCluster>({
+        id: "unit-cluster-stack",
+        data: clusters,
         getPosition: (d) => proj.toLonLat(d.x, d.y),
-        getIcon: (d) => iconFor(d),
-        getSize: 14,
+        getIcon: (d) => iconFor(d.rep),
+        getSize: iconPx,
         sizeUnits: "pixels",
-        getColor: [255, 255, 255, 70],
+        getPixelOffset: [4, -4],
+        getColor: [255, 255, 255, 120],
+      }),
+      new IconLayer<UnitCluster>({
+        id: "unit-clusters",
+        data: clusters,
+        getPosition: (d) => proj.toLonLat(d.x, d.y),
+        getIcon: (d) => iconFor(d.rep),
+        getSize: iconPx,
+        sizeUnits: "pixels",
+        pickable: true,
       }),
       new IconLayer<EntityFrame>({
         id: "units",
-        data: alive,
+        data: plain,
         getPosition: (d) => proj.toLonLat(d.x, d.y),
         getIcon: (d) => iconFor(d),
-        getSize: (d) => (d.id === c.selectedId ? 28 : 20),
+        getSize: iconPx,
         sizeUnits: "pixels",
         getColor: (d) => [255, 255, 255, d.connected === false ? 150 : 255],
         pickable: true,
-        updateTriggers: { getSize: [c.selectedId] },
+      }),
+      new TextLayer<UnitCluster>({
+        id: "unit-cluster-badges",
+        data: clusters,
+        getPosition: (d) => proj.toLonLat(d.x, d.y),
+        getText: (d) => String(d.members.length),
+        getPixelOffset: [iconPx * 0.55, -iconPx * 0.5],
+        getColor: [255, 255, 255, 255],
+        background: true,
+        getBackgroundColor: (d) => hexToRgb(d.side === "red" ? "#c23b40" : d.side === "blue" ? "#2d6fd0" : "#6b7280", 240),
+        getBorderColor: [10, 13, 16, 255],
+        getBorderWidth: 1,
+        backgroundPadding: [3, 1, 3, 1],
+        fontFamily: FONT,
+        fontWeight: 700,
+        fontSettings: { sdf: false },
+        characterSet: "0123456789",
+        getSize: 10,
+        sizeUnits: "pixels",
+        billboard: true,
       }),
     );
-    const sel = entities.find((e) => e.id === c.selectedId);
     if (sel)
       out.push(
-        new ScatterplotLayer({
+        // halo + the selected unit drawn last so it is always on top
+        new ScatterplotLayer<EntityFrame>({
           id: "selection",
           data: [sel],
           getPosition: (d) => proj.toLonLat(d.x, d.y),
-          getRadius: 22,
+          getRadius: iconPx * 0.95,
           radiusUnits: "pixels",
-          filled: false,
+          filled: true,
           stroked: true,
-          getLineColor: [255, 210, 80, 230],
-          getLineWidth: 2,
+          getFillColor: [255, 210, 80, 70],
+          getLineColor: [255, 210, 80, 240],
+          getLineWidth: 2.5,
           lineWidthUnits: "pixels",
         }),
-      );
-    if (on.labels)
-      out.push(
-        new TextLayer<EntityFrame>({
-          id: "unit-labels",
-          data: alive.length <= 40 ? alive : [],
+        new IconLayer<EntityFrame>({
+          id: "units-selected",
+          data: [sel],
           getPosition: (d) => proj.toLonLat(d.x, d.y),
-          getText: (d) => (d.count > 1 ? `${d.name} ×${d.count}` : d.name),
-          getColor: (d) => (d.side === "red" ? [255, 170, 170, 200] : [175, 210, 255, 200]),
-          getPixelOffset: [0, 20],
-          ...textCommon,
-          getSize: 9,
+          getIcon: (d) => iconFor(d),
+          getSize: iconPx * 1.3,
+          sizeUnits: "pixels",
+          pickable: true,
         }),
       );
+    if (on.labels) {
+      const shown = sel ? [...plain, sel] : plain;
+      for (const e of shown)
+        labels.push({
+          id: e.id,
+          x: e.x,
+          y: e.y,
+          text: e.count > 1 ? `${e.name} ×${e.count}` : e.name,
+          priority: e.id === c.selectedId ? 1e9 : e.count,
+          color: e.id === c.selectedId ? [255, 215, 100, 255] : e.side === "red" ? [255, 170, 170, 215] : [175, 210, 255, 215],
+          size: 9,
+        });
+      obstacles.push(...shown, ...clusters);
+    }
+  }
+
+  // one declutter pass for every label on the map: no label overlaps another label or a unit icon
+  if (labels.length) {
+    const placed = placeLabels(labels, obstacles, c.mpp, iconPixels(c.mpp), 9) as (MapLabel & { offset: [number, number] })[];
+    out.push(
+      new TextLayer<(typeof placed)[number]>({
+        id: "map-labels",
+        data: placed,
+        getPosition: (d) => proj.toLonLat(d.x, d.y),
+        getText: (d) => d.text,
+        getPixelOffset: (d) => d.offset,
+        getColor: (d) => d.color,
+        ...textCommon,
+        getSize: (d) => d.size,
+      }),
+    );
   }
   return out;
 }
@@ -370,11 +519,25 @@ export function buildDynamicLayers(c: DynamicCtx): Layer[] {
 export function tooltipFor(layerId: string, o: Record<string, unknown>): string | null {
   const esc = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
   switch (layerId) {
-    case "units": {
+    case "unit-clusters": {
+      const cl = o as unknown as UnitCluster;
+      return `<b>${cl.members.length} ${esc(cl.side)} units</b> (aggregated at this zoom)<br/>${cl.summary}<br/><span style='color:#8abbff'>click to zoom in</span>`;
+    }
+    case "route-arrows":
+      return `<b>${esc(o.name)}</b>${o.main ? "<br/>main effort" : ""}`;
+    case "units":
+    case "units-selected": {
       const e = o as unknown as EntityFrame;
       return `<b>${esc(e.name)}</b><br/>${esc(e.platform)} · ${esc(e.side)}<br/>${e.count}/${e.initial} · ${esc(e.status)}${
         e.autonomy ? `<br/>autonomy: ${esc(e.autonomy)}` : ""
       }${e.connected === false ? "<br/><span style='color:#fab219'>link lost</span>" : ""}`;
+    }
+    case "planned-clusters": {
+      const ms = (o.members as { name: string; qty: number }[]) ?? [];
+      return `<b>${ms.length} planned units</b> (aggregated at this zoom)<br/>${ms
+        .slice(0, 8)
+        .map((m) => `${esc(m.name)} ×${esc(m.qty)}`)
+        .join("<br/>")}${ms.length > 8 ? "<br/>…" : ""}`;
     }
     case "planned-units":
       return `<b>${esc(o.name)}</b> ×${esc(o.qty)}<br/>${esc((o.platform as { name?: string } | undefined)?.name ?? "")}<br/>planned at ${esc(o.where)}<br/><span style='color:#8abbff'>from the Force Builder (before any replay)</span>`;
