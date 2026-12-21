@@ -1,4 +1,4 @@
-# Morning Report — Future Force Simulator overnight build (18 Dec 2026)
+# Morning Report — Future Force Simulator (18 Dec 2026, Wave 3 update 20 Dec 2026)
 
 **Bottom line.** The simulator is built and working end to end. That covers the engine (two fidelities), all
 domains, Red AI with adaptive worst-case search, Cycle 2 scoring, the Monte Carlo ensemble, sensitivity analysis,
@@ -8,6 +8,86 @@ evidence points to one design pattern: a **balanced crewed/uncrewed force** (`ba
 *robust* (P(win) 0.93 and the tightest spread). An **autonomy-heavy force** (`autonomy_max`) has the best average
 score and the lowest casualties, but it is fragile under heavy EW. All numbers come from a *notional* scenario and
 mostly notional parameters, so read them as relative design evidence, not predictions of the judges' ICONS results.
+
+---
+
+## WAVE 3 UPDATE (20 Dec 2026): the official Scenario Package changes the answer
+
+**Bottom line.** The official Vanderbilt package is ingested (`scenario/oland_official.yaml`, every value tagged
+with its package page or flagged as an assumption; switch with `FF_SCENARIO=official`). The real Red plan is not the
+notional frontal attack: the **main effort comes down the eastern E20 avenue to the Port**, a supporting effort
+attacks the **airport (K1)** down the west bank, and a reserve follows the main effort. Red also gets FAB glide-bomb
+strikes, 100 Geran-2 drones, Ka-52s, UUVs/USVs and SP artillery, but **no jamming systems** (none are listed).
+Every sample design was positioned for the notional central attack, so all of them lost ground on the official map.
+**Repositioned for the package axis, the hybrid and balanced designs become the best designs** (mean ≈ 66,
+P(win) ≈ 0.8). The optimizer finds a cheaper, autonomy-heavy design with the best mean score and the lowest
+casualties, but it is fragile against a hasty attack. Scoring now follows the official Evaluation Framework
+(four Mission Accomplishment conditions), and the five-year fieldability rule is enforced on designs.
+
+### W3.1 Official scenario, same designs (study `production_official_v2`: 6 seeds × 5 variants × 8 official COAs = 240 runs per design; DS/GS fires model, D-037)
+
+| Design | Notional v2 (official-framework score) | Official, as designed | Official, **repositioned** (D-036) | P(win) official → repositioned | Worst-case Red (repositioned) |
+|---|---|---|---|---|---|
+| hybrid_resilient | 75.7 | 61.8 | **66.5** [65.4, 67.6] | 0.65 → **0.78** | 67.5 → 60.9 |
+| baseline_balanced | 73.8 | 60.0 | **66.0** [64.9, 67.0] | 0.63 → **0.80** (robust) | 63.4 → 60.5 |
+| autonomy_max | 68.6 | 56.3 | 60.8 [58.3, 63.2] | 0.30 → 0.33 | 72.9 → 59.3 |
+| legacy_heavy | 63.3 | 63.4 | (not repositioned) | 0.88 (robust) | 67.6 → 55.2 |
+| sensor_strike_mesh | 65.7 | 56.4 | (not repositioned) | 0.29 | 51.8 → 47.7 (v1) |
+
+"Repositioned" = one fixed remap, same force (`scripts/reposition_for_official.py`): main belt on the E20 avenue,
+reserve on the city river crossings, airport defence unchanged. Worst-case Red = adaptive search, 16 evaluations ×
+3 seeds; the worst plans are an **early (H+3 h) hasty attack down the eastern avenue** (autonomy_max) and an **early
+attack on the airport axis** (legacy_heavy).
+
+**Per official COA (P(win), repositioned hybrid / balanced):** the package's standard plan and its variants are
+the hard cases; Red committing everything forward on three axes without a reserve (`official_three_axes`) is
+the easiest for every design. Per-COA tables: `results/summary/official_v2/by_coa.csv`.
+
+**Criteria (repositioned hybrid):** Mission 83.8, Human risk 24.3, Resource 35.8, Speed 52.8, Resilience 91.6,
+Force efficiency 59.7. Human risk is low for every crewed design (~290 Blue casualties per run against glide
+bombs and drone swarms); the casualty anchor (150) was carried over from the notional scenario and is flagged
+for review rather than retuned after seeing results.
+
+### W3.2 Concept or placement? (optimizer on the official scenario, fieldability enforced)
+
+NSGA-II, 6 generations × 10 designs, seeded with the repositioned designs; then a full MC on the top 3
+(`production_official_v2_top`, 6 variants incl. translation loss × 8 COAs × 3 seeds).
+
+| Design | Mean | P(win) | Casualties/run | Cost | Weak spots |
+|---|---|---|---|---|---|
+| `opt_official_01` (autonomy-heavy: 77 crewed, 773 uncrewed) | **79.9** [78.1, 81.8] | 0.69 | **38** | **$672M** | hasty attack P(win) 0.06; conservative-autonomy variant 0.17 |
+| hybrid_resilient_official | 66.5 | 0.78 | ~290 | $1,375M | attrition-heavy variant 59.5 |
+
+**Answer:** both. Placement costs every design 4–6 points. Beyond that, an autonomy-heavy force *tuned for this
+axis* gets the best average, casualties and cost, but loses to a fast early attack and if our autonomy assumptions
+are optimistic (same pattern as the notional results). The optimizer's search score (87) did not hold in the full
+MC (79.9): with 2 runs per evaluation it overfit. Treat `opt_official_01` as a hypothesis for a cheaper hybrid,
+not an answer. Recommended path for the thesis: the **repositioned hybrid** as the main design, with the optimizer's
+uncrewed layer (armed UGVs on the obstacle belts, more LMs) as the argued upgrade path.
+
+### W3.3 Judge-translation robustness (variant `translation_loss`, D-038; study `translation_official`)
+
+Score drop when autonomy decision speed, uncrewed Pd/Pk and DS/GS doctrine are reduced to generic values
+(paired seeds, 8 COAs × 6 seeds): legacy_heavy −0.2, baseline_balanced −0.1, hybrid_resilient −0.4,
+hybrid_resilient_official −1.2, opt_official_01 −1.3, sensor_strike_mesh −1.7, autonomy_max_official −2.7,
+baseline_balanced_official −2.8, autonomy_max −5.1. The repositioned designs lose a little more because they
+lean on DS fires on the main axis; the autonomy-heavy designs depend most on capabilities the judges may not model.
+
+### W3.4 What else changed in Wave 3
+
+- **Engine:** any Red attack direction (penetration, phase lines, exposure along the axis); explicit Red task
+  organisation and a follow-and-assume reserve; DS/GS command relationships now change fire support (faster,
+  close-support priority for DS; coordination delay for GS). Notional results are unchanged by the axis work;
+  notional `production_v2` predates the DS/GS change (D-037) and has not been re-run.
+- **Scoring:** profile `eval_framework_2026` (retain key terrain, defeat the Red offensive, preserve combat power,
+  preserve infrastructure, 0.25 each; personnel exposure added to human risk). `python -m sim.analytics.rescore`.
+- **Fieldability:** `data/fielding.yaml` (37 fielded, 8 near-term, 0 beyond five years); the validator rejects
+  beyond-five-year platforms. `blue_uas_swarm` is near-term but contested: the thesis must justify it.
+- **Team tooling:** ingest checklist + `scripts/ingest_scenario.py`; map georeferencing tab; design template
+  (`data/designs/_TEMPLATE.yaml`), `docs/TEAM_GUIDE.md`, `docs/AI_USE_DISCLOSURE.md`; every MC result kept
+  (`results/mc/runs/`); Force Builder saves keep your name and comments (Save As for copies).
+- **Decisions:** D-029 … D-038 in `DECISIONS.md`. Assumptions: `ASSUMPTIONS.md` §10 (official scenario).
+
 
 ---
 
