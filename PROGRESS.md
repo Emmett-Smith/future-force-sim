@@ -3,7 +3,13 @@
 **Current phase:** Wave 3 (docs/NEXT_STEPS.md) — P0 Scenario Package ingestion, started 2026-12-20 13:25
 **Last updated:** 2026-12-20 14:45
 
-## Wave 3 status (resume here) — updated 2026-12-20 21:55
+## Wave 4 queue (see docs/NEXT_STEPS.md "Wave 4") — 2026-12-20 22:20
+- DONE: D-043 translation split, D-044 recalibration (break-points 0.7, Red approach/assault speeds quartered, Blue LM
+  armour Pk halved), D-045 speed score mean-ramp, D-046 official layouts canonical (data/designs/oland_official/).
+- NEXT: production_official_v4 (recalibrated) -> MORNING_REPORT; real basemap (frontend); A GitHub Pages viewer
+  (workflow on a branch, NOT pushed to master until Emmett OKs a public site); B1..B10.
+
+## Wave 3 status — updated 2026-12-20 21:55
 - DONE + pushed (origin/master 964669a): official scenario ingestion and tooling, eval-framework scoring,
   fieldability rule, frontend workstation (tour, results summary, compare, globe/profile/Space-EW, run picker,
   Save/Save As, Playwright on 8010/5180), DS/GS (D-037), repositioned designs (D-036), translation_loss variant

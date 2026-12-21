@@ -1,7 +1,8 @@
+# OFFICIAL-SCENARIO LAYOUT of design baseline_balanced (used automatically when FF_SCENARIO=official; D-046).
 # GENERATED from data/designs/baseline_balanced.yaml by scripts/reposition_for_official.py (D-036)
 design:
-  id: baseline_balanced_official
-  name: Baseline Balanced Combined-Arms Defense (repositioned for the official axis)
+  id: baseline_balanced
+  name: Baseline Balanced Combined-Arms Defense — official-scenario layout
   version: '0.2'
   author: c2-autonomy
   tags:

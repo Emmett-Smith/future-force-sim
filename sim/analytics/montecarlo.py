@@ -105,11 +105,14 @@ def resolve_coas(coas: str | Sequence[str], scenario: Any | None = None) -> list
     return list(coas)
 
 
-def find_design_path(design_id: str) -> Path | None:
-    """data/designs/<id>.yaml, else results/optimizer/designs/<id>.yaml (optimizer output)."""
+def find_design_path(design_id: str, scenario_id: str | None = None) -> Path | None:
+    """data/designs/<scenario>/<id>.yaml (scenario layout, D-046), data/designs/<id>.yaml, else
+    results/optimizer/designs/<id>.yaml (optimizer output)."""
+    from sim.core.scenario_select import default_scenario_id
     from sim.core.schemas import DESIGN_DIR
 
-    for p in (DESIGN_DIR / f"{design_id}.yaml",
+    sid = Path(scenario_id or default_scenario_id()).stem
+    for p in (DESIGN_DIR / sid / f"{design_id}.yaml", DESIGN_DIR / f"{design_id}.yaml",
               results_db.results_root() / "optimizer" / "designs" / f"{design_id}.yaml"):
         if p.exists():
             return p
@@ -236,6 +239,9 @@ def metrics_row(m: RunMetrics) -> dict[str, Any]:
     row["s2s_n"] = len(s2s)
     row["s2s_median"] = median(s2s) if s2s else None
     row["s2s_mean"] = sum(s2s) / len(s2s) if s2s else None
+    # per-track prompt-response share at the eval-framework anchors (D-045), so rescoring is exact
+    row["s2s_track_ramp"] = (sum(max(0.0, min(1.0, (3600.0 - x) / (3600.0 - 120.0))) for x in s2s) / len(s2s)
+                             if s2s else None)
     dl = [x for x in (_num(v) for v in m.decision_latency_s) if x is not None]
     row["declat_n"] = len(dl)
     row["declat_median"] = median(dl) if dl else None

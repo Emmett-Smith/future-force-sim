@@ -79,6 +79,8 @@ def row_to_metrics(row: dict[str, Any]) -> RunMetrics:
             elif _num(v) is not None:
                 extra[col[7:]] = _num(v)
     s2s = _num(row.get("s2s_median"))
+    if _num(row.get("s2s_track_ramp")) is not None:
+        extra["s2s_track_ramp"] = _num(row.get("s2s_track_ramp"))
     dl = _num(row.get("declat_median"))
     return RunMetrics(
         **kw,

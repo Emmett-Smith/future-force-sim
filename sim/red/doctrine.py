@@ -21,9 +21,9 @@ from dataclasses import asdict, dataclass, field
 class RedDoctrine:
     # --- formations: speed (fraction of platform speed) -------------------------------------
     march_speed_factor: float = 0.55  # RD-01 road column average incl. spacing/halts (~30 km/h IFV)
-    approach_speed_factor_deliberate: float = 0.30  # RD-02 deployed, bounding, deliberate attack
-    approach_speed_factor_hasty: float = 0.45  # RD-03 deployed, hasty attack (less coordination)
-    assault_speed_factor: float = 0.25  # RD-04 assault formation, dismounts with vehicles
+    approach_speed_factor_deliberate: float = 0.075  # D-044: quartered toward ATP 5-0.2-1 Table D-5 opposed rates (0.6-1.5 km/h)  # RD-02 deployed, bounding, deliberate attack
+    approach_speed_factor_hasty: float = 0.11  # RD-03 deployed, hasty attack (less coordination)
+    assault_speed_factor: float = 0.0625  # RD-04 assault formation, dismounts with vehicles
     # --- formations: detectability (DETECT_TARGET factor on Red entities) --------------------
     detect_march: float = 1.3  # RD-05 dense road column is easy to see/cue
     detect_approach: float = 1.0  # RD-06 deployed

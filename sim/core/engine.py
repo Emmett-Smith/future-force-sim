@@ -47,7 +47,7 @@ def build_world(spec: RunSpec, design: ForceDesign | dict | None = None, provide
     coa = apply_coa_overrides(coas[spec.coa_id], spec.coa_overrides)
     oob = get_red_oob(scenario)
     if design is None:
-        design = get_design(spec.design_id)
+        design = get_design(spec.design_id, spec.scenario_id)
     elif isinstance(design, dict):
         design = ForceDesign.model_validate(design.get("design", design))
     notes: list[str] = []

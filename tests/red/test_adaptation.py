@@ -66,7 +66,8 @@ def test_flag_off_reproduces_scripted_coa():
 
 
 def test_strength_trigger_above_breakpoint():
-    w = make_world(COA)
+    # pinned to the pre-D-044 break-points the scenario numbers below were written for
+    w = make_world(COA, red_unit_breakpoint=0.5, red_force_breakpoint=0.55)
     sys_ = provide_systems(w)
 
     def attrit(w):
@@ -94,7 +95,8 @@ def test_unopposed_attack_never_replans():
 
 def test_suppression_breaks_a_bleeding_company_but_not_a_fresh_one():
     def setup(weight):
-        w = make_world(COA, red_culm_suppression_weight=weight, red_adapt_strength_margin=0.0)
+        w = make_world(COA, red_culm_suppression_weight=weight, red_adapt_strength_margin=0.0,
+                       red_unit_breakpoint=0.5, red_force_breakpoint=0.55)  # pre-D-044 break-points
         sys_ = provide_systems(w)
         run(w, sys_, H + 600)
         return w, sys_

@@ -186,7 +186,7 @@ platforms:
         range_m: 10000
         shots_per_hour: 12
         ammo: 1
-        pk: {personnel: 0.5, soft_vehicle: 0.6, light_armor: 0.3, heavy_armor: 0.08, structure: 0.1}
+        pk: {personnel: 0.5, soft_vehicle: 0.6, light_armor: 0.15, heavy_armor: 0.04, structure: 0.1}  # armour Pk halved (D-044, SRC_RUSI_TACTICAL_2025)
         cost_per_shot_usd: 0
         requires_link: true
     comms_range_m: 15000
@@ -226,7 +226,7 @@ platforms:
         range_m: 40000
         shots_per_hour: 8
         ammo: 1
-        pk: {heavy_armor: 0.5, light_armor: 0.6, soft_vehicle: 0.7, structure: 0.4, personnel: 0.4, surface_vessel: 0.4}
+        pk: {heavy_armor: 0.25, light_armor: 0.3, soft_vehicle: 0.7, structure: 0.4, personnel: 0.4, surface_vessel: 0.4}  # armour Pk halved (D-044)
         cost_per_shot_usd: 0
         requires_link: true
     comms_range_m: 40000
@@ -265,7 +265,7 @@ platforms:
         range_m: 15000
         shots_per_hour: 4
         ammo: 1
-        pk: {personnel: 0.4, soft_vehicle: 0.5, light_armor: 0.3, heavy_armor: 0.1, structure: 0.1}
+        pk: {personnel: 0.4, soft_vehicle: 0.5, light_armor: 0.15, heavy_armor: 0.05, structure: 0.1}  # armour Pk halved (D-044)
         cost_per_shot_usd: 0
         requires_link: false
     comms_range_m: 10000

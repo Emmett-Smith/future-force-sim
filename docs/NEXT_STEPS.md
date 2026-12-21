@@ -95,3 +95,29 @@ The submission is documents, not a sim upload, so make the path from sim to pape
 - Team can build, import, and export designs and COAs entirely in the UI; `TEAM_GUIDE.md` written.
 - CONOPS exports and thesis evidence pack generate for any design.
 - All tests green, pushed to GitHub, `PROGRESS.md` updated, `MORNING_REPORT.md` refreshed.
+
+---
+
+# Wave 4 (queued 20 Dec 2026 by Emmett)
+
+Order: the two fixes first, then A, then B in order, then the remaining calibration/realism items.
+
+**Fixes (first)**
+- Official placement is the default: one design, scenario-specific layouts (`data/designs/<scenario>/<id>.yaml`, D-046). DONE.
+- Real basemap on the 2D map: free no-key tiles (OSM / Esri imagery or topo, with attribution) plus an offline fallback; the official package map pages as a georeferenced overlay toggle; the synthetic terrain grid semi-transparent on top; zoom-dependent layers for the operational/theater views; legend; readable units/arrows at each zoom (cluster or scale symbols, highlight selection). Test in a browser, screenshots.
+
+**A. Host on GitHub Pages (viewer mode).** Static build of web/ (vite base `/future-force-sim/`) reading precomputed JSON under web/public/data (designs, official scenario, latest MC/sensitivity/optimizer/worst-case/translation results, a few replays per top design, figures, exports); Run/Save disabled with the banner "Viewer mode — run the full simulator locally to launch new runs"; README instructions; `scripts/export_static.py`; `.github/workflows/pages.yml` (upload-pages-artifact + deploy-pages on push to master). URL https://emmett-smith.github.io/future-force-sim/ . **Do not push the workflow until Emmett confirms a public site is OK** (repo stays private; a Pages site is public): keep it on a branch.
+
+**B. Submission exports and usability**
+1. Fill the official BLUFOR Decision Support Matrix (`[TeamName]_DSM_[date].xlsx`) from the design's decision points: the 3 required decisions (Commence Phase, Commit the reserve, Withdraw), If/And/Then, who decides (Human / Human on the loop / Autonomy), fallback, delays/rules, Slide 3 Index sheet, 8–14 decisions; follow scenario/official/Future_Force_Challenge_Decision_Support_Matrix_BLUFOR_Template.pdf exactly.
+2. CONOPS slides matching scenario/official/Future_Force_CONOPS_Shell.pdf: cover; Slide 1 line-and-block force diagram (crewed/uncrewed/autonomous legend, quantities, command/support relationships, enablers); Slide 2 concept on the scenario terrain (positions, movements, phases, numbered DP markers matching the DSM); Slide 3 decision index. 16:9 .pptx + high-res PNGs.
+3. Thesis and abstract draft generator mapped to the Cycle 1 rubric (15/25/25/20/15) with figures, tables, citations to package pages and ASSUMPTIONS; abstract ≤500 words; clearly marked DRAFT for the team to rewrite (AI-use disclosure applies).
+4. Briefing video mode: auto-play a replay with phase captions/callouts, ≤3 min, record MP4 720p+, room for voiceover.
+5. Submission checklist page: every Vanderbilt requirement and deadline, Cycle 0 completeness check, self-score vs the Cycle 1 rubric.
+6. Team access via hosted link (covered by A).
+7. "What happened" after-action story: auto timeline of key moments; click jumps the map/replay.
+8. Click-a-unit info card: what it is, status, why it is doing what it is doing.
+9. What-if sliders on Results (e.g. drone effectiveness −30%, Red speed +20%) with quick re-score.
+10. Design advisor: plain-English tips from the weakest results.
+
+**Then:** remaining calibration (night halving of opposed advance, stochastic break-points, Red EW excursion, prepared-defence timing) and realism items (fog of war / COP, decoys, civilians and ROE / infrastructure damage, layered air-defence saturation, EW link budget).

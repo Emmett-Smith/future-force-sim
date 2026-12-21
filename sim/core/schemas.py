@@ -816,10 +816,10 @@ class ModelParams(Strict):
     suppression_half_life_min: float = P(10.0, "A-ATT-10", "Half-life of suppression once incoming fire stops (minutes)", 5.0, 30.0,
                                          "Pinned troops resume fire and movement within minutes of the fire lifting; notional", group="attrition")
     # ---- Breakpoints / culmination ----------------------------------------------------
-    red_unit_breakpoint: float = P(0.5, "A-RED-01", "Red company halts/goes to ground below this strength fraction", 0.3, 0.7,
-                                   "Units commonly become combat-ineffective after heavy losses", group="red")
-    red_force_breakpoint: float = P(0.55, "A-RED-02", "Red battalion culminates when maneuver combat power falls below this fraction", 0.35, 0.7,
-                                    "Attack culminates when attacker can no longer generate superiority", group="red")
+    red_unit_breakpoint: float = P(0.7, "A-RED-01", "Red company halts/goes to ground below this strength fraction", 0.5, 0.85,
+                                   "Recalibrated D-044: ~30% losses. Direction from SRC_RAND_R772_HELMBOLD_1971 (median battle: larger side lost <12.5%) and SRC_RUSI_TACTICAL_2025 (assault units rotated at ~30%); exact value notional", group="red")
+    red_force_breakpoint: float = P(0.7, "A-RED-02", "Red battalion culminates when maneuver combat power falls below this fraction", 0.5, 0.85,
+                                    "Recalibrated D-044: battalion culminates at ~30% loss of maneuver combat power (was 45%; VALIDATION.md showed Red fighting to ~57% losses). Direction from SRC_RAND_R772_HELMBOLD_1971 / SRC_RUSI_TACTICAL_2025; value notional", group="red")
     red_culm_suppression_weight: float = P(0.3, "A-RED-07", "Weight of suppression in Red break-points: effective strength = surviving strength x (1 - w x mean suppression) for company and battalion culmination (0 = losses only)", 0.0, 0.6,
                                            "Attacks culminate from shock and suppression as well as losses; kept below the 0.5 Pk/speed effect so losses still dominate", group="red")
     red_adapt_stall_min: float = P(60.0, "A-RED-08", "Red re-plans once (COA adapt_on_stall) when its main-effort lead has advanced less than 500 m for this many minutes after H-hour (not counting consolidation on an objective)", 30.0, 180.0,
@@ -1008,7 +1008,10 @@ def load_catalog(directory: str | Path | None = None) -> dict[str, PlatformSpec]
 def load_design(path: str | Path) -> ForceDesign:
     p = Path(path)
     if not p.exists():
-        p = DESIGN_DIR / f"{path}.yaml"
+        from sim.core.scenario_select import default_scenario_id
+
+        lay = DESIGN_DIR / Path(default_scenario_id()).stem / f"{path}.yaml"
+        p = lay if lay.exists() else DESIGN_DIR / f"{path}.yaml"
     raw = _read_yaml(p)
     return ForceDesign.model_validate(raw["design"] if "design" in raw else raw)
 

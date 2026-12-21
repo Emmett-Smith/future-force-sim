@@ -164,10 +164,18 @@ def default_autonomy(spec: PlatformSpec) -> AutonomyLevel:
 
 
 # ---- designs --------------------------------------------------------------------------------
-def design_path(design_id: str) -> Path:
+def design_path(design_id: str, scenario_id: str | None = None) -> Path:
+    """Design YAML: the scenario's own layout (data/designs/<scenario_id>/<id>.yaml, D-046) if present,
+    else data/designs/<id>.yaml, else optimizer output. scenario_id defaults to FF_SCENARIO."""
     p = Path(design_id)
     if p.suffix in (".yaml", ".yml") and p.exists():
         return p
+    from sim.core.scenario_select import default_scenario_id
+
+    sid = Path(scenario_id or default_scenario_id()).stem
+    layout = DESIGN_DIR / sid / f"{design_id}.yaml"
+    if layout.exists():
+        return layout
     p = DESIGN_DIR / f"{design_id}.yaml"
     if not p.exists():  # optimizer output (same lookup order as analytics.montecarlo.find_design_path)
         root = Path(os.environ.get("FFS_RESULTS_DIR", DESIGN_DIR.parent.parent / "results"))
@@ -177,8 +185,8 @@ def design_path(design_id: str) -> Path:
     return p
 
 
-def get_design(design_id: str) -> ForceDesign:
-    p = design_path(design_id)
+def get_design(design_id: str, scenario_id: str | None = None) -> ForceDesign:
+    p = design_path(design_id, scenario_id)
     if not p.exists():
         raise KeyError(f"design {design_id!r} not found ({p})")
 

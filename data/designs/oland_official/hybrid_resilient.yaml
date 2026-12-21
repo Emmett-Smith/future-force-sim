@@ -1,7 +1,8 @@
+# OFFICIAL-SCENARIO LAYOUT of design hybrid_resilient (used automatically when FF_SCENARIO=official; D-046).
 # GENERATED from data/designs/hybrid_resilient.yaml by scripts/reposition_for_official.py (D-036)
 design:
-  id: hybrid_resilient_official
-  name: Hybrid Resilient Defense (crewed core + uncrewed depth) (repositioned for the official axis)
+  id: hybrid_resilient
+  name: Hybrid Resilient Defense (crewed core + uncrewed depth) — official-scenario layout
   version: '0.1'
   author: orchestrator
   tags:

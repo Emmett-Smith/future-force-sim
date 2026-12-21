@@ -11,7 +11,7 @@ variants:
     name: "Attrition-heavy"
     description: "Weapons are more lethal and both sides fight to lower breakpoints; combat is bloodier and faster."
     rationale: "Many aggregate wargames resolve combat with high attrition coefficients; rewards mass and protection."
-    overrides: {pk_mult: 1.4, area_fire_mult: 1.3, red_force_breakpoint: 0.45, red_unit_breakpoint: 0.4,
+    overrides: {pk_mult: 1.4, area_fire_mult: 1.3, red_force_breakpoint: 0.6, red_unit_breakpoint: 0.6,
                 blue_unit_breakpoint: 0.25, prepared_defense_mult: 0.6}
   - id: sensor_dominant
     name: "Sensor-dominant (kill-chain driven)"
@@ -32,8 +32,12 @@ variants:
     overrides: {autonomy_pd_mult: 0.7, autonomy_pk_mult: 0.6, uxs_reliability_mult: 0.5, latency_hotl_s: 45,
                 latency_autonomous_s: 15, battery_turnaround_mult: 1.5}
   - id: translation_loss
-    name: "Translation loss (judges' generic parameters)"
-    description: "Our design as a judge's representative-parameter engine might translate it: autonomy decision speed collapses toward a generic supervised value, uncrewed sensing/strike to generic class values, and doctrinal fire-support nuances (DS/GS) are not modelled."
-    rationale: "Evaluation Framework p.4: capabilities that cannot be represented directly may be approximated with standardized or representative parameters. The score drop vs baseline measures how much a design depends on things the judges might not model (NEXT_STEPS P1 judge-translation)."
-    overrides: {latency_hotl_s: 45, latency_autonomous_s: 30, autonomy_pd_mult: 0.9, autonomy_pk_mult: 0.85,
-                ds_latency_mult: 1.0, gs_coord_latency_s: 0.0}
+    name: "Translation loss: capability downgrade (judges' generic parameters)"
+    description: "Our design as a representative-parameter engine might translate it: autonomy decision speed collapses toward a generic supervised value and uncrewed sensing/strike drop to generic class values. Doctrine (DS/GS) is left as modelled; see doctrine_generic."
+    rationale: "Evaluation Framework p.4: capabilities that cannot be represented directly may be approximated with standardized parameters. Score drop vs baseline = dependence on capabilities the judges may not model (D-038, split by D-043)."
+    overrides: {latency_hotl_s: 45, latency_autonomous_s: 30, autonomy_pd_mult: 0.9, autonomy_pk_mult: 0.85}
+  - id: doctrine_generic
+    name: "Translation loss: doctrine not modelled (DS/GS removed)"
+    description: "Fire-support command relationships have no effect: no DS priority/speed-up and no GS coordination delay (as before D-037)."
+    rationale: "A judges' engine may not model support relationships. Its sign shows whether a design gains (DS-heavy) or loses (GS-heavy) from the doctrine we model (D-043)."
+    overrides: {ds_latency_mult: 1.0, gs_coord_latency_s: 0.0}

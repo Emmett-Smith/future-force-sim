@@ -141,6 +141,7 @@ def apply_profile(cfg: dict[str, Any], profile: str | None) -> dict[str, Any]:
     out["components"] = copy.deepcopy(prof.get("components") or {})
     out["mission_model"] = prof.get("mission_model", "default")
     out["civilian_harm_keys"] = list(prof.get("civilian_harm_keys") or [])
+    out["s2s_aggregate"] = prof.get("s2s_aggregate", "median")
     out["active_profile"] = profile
     validate_config(out)
     return out
@@ -501,7 +502,16 @@ def _speed(m: RunMetrics, refs: dict[str, float], cfg: dict[str, Any]) -> Criter
     notes: list[str] = []
     neutral = refs.get("neutral", 0.5)
     s2s = _finite(m.sensor_to_shooter_s)
-    if s2s:
+    if s2s and cfg.get("s2s_aggregate") == "mean_ramp":
+        # D-045: share of tracks engaged promptly (mean of per-track ramps), so the tail of slow
+        # responses counts; the median alone is 0 for most designs after D-042.
+        g, b = refs.get("s2s_track_good_s", 120.0), refs.get("s2s_track_bad_s", 3600.0)
+        pre = (m.extra or {}).get("s2s_track_ramp")
+        if pre is not None and (g, b) == (120.0, 3600.0):
+            s2s_score = float(pre)  # rescoring from a stored row (exact)
+        else:
+            s2s_score = sum(ramp(x, g, b) for x in s2s) / len(s2s)
+    elif s2s:
         s2s_score = ramp(median(s2s), refs.get("s2s_good_s", 60.0), refs.get("s2s_bad_s", 900.0))
     else:
         s2s_score = neutral

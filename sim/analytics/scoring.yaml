@@ -157,7 +157,10 @@ profiles:
         loc_open: 0.25
         other_infrastructure_control: 0.40
     civilian_harm_keys: ["civil.harm_index", "civil.infrastructure_damage_frac"]
+    s2s_aggregate: mean_ramp       # D-045: mean over tracks of ramp(latency) instead of the median
     refs:                          # notional anchors (rationale in comments)
+      s2s_track_good_s: 120        # a track engaged within 2 min of the threat starting scores 1
+      s2s_track_bad_s: 3600        # ... within an hour or later scores 0 (linear between)
       kt_camp_weight: 0.5          # framework names Camp and Port together, no ranking -> equal
       kt_port_weight: 0.5
       red_cp_ineffective_frac: 0.5 # Red left with <= 50% combat power scores 1.0 ("unable to continue")

@@ -1,7 +1,8 @@
+# OFFICIAL-SCENARIO LAYOUT of design autonomy_max (used automatically when FF_SCENARIO=official; D-046).
 # GENERATED from data/designs/autonomy_max.yaml by scripts/reposition_for_official.py (D-036)
 design:
-  id: autonomy_max_official
-  name: Autonomy-Max (uncrewed forward, crewed in depth) (repositioned for the official axis)
+  id: autonomy_max
+  name: Autonomy-Max (uncrewed forward, crewed in depth) — official-scenario layout
   version: '0.2'
   author: c2-autonomy
   tags:

@@ -4,7 +4,7 @@
 The notional designs mass on the CENTRAL avenue (the notional standard Red main effort). In the
 official package the Red main effort comes down the eastern E20 avenue (sector SOUTH / route
 AA_SOUTH) to the Port, with a supporting attack on the airport (NORTH). This script applies one
-documented, reproducible remap (D-036) and writes data/designs/<id>_official.yaml:
+documented, reproducible remap (D-036) and writes data/designs/oland_official/<id>.yaml (the official-scenario layout, D-046):
 
   positions  BP_C1 -> BP_S2 (E20 suburbs: main defensive belt on the main-effort axis)
              BP_C2 -> BP_C3 (city river crossings: reserve/depth on the chokepoint)
@@ -55,12 +55,13 @@ def main(ids: list[str]) -> None:
         d = raw.get("design", raw)
         keep = {k: d[k] for k in ("id", "name", "description") if k in d}
         d = remap(d)
-        d["id"] = f"{keep['id']}_official"
-        d["name"] = f"{keep.get('name', did)} (repositioned for the official axis)"
+        d["id"] = keep["id"]
+        d["name"] = f"{keep.get('name', did)} — official-scenario layout"
         d["description"] = (keep.get("description", "") + "\nREPOSITIONED by scripts/reposition_for_official.py (D-036): "
                             "main belt on the eastern E20 avenue (Red main effort), reserve on the city crossings, "
                             "airport defence unchanged. Same force as the original.")
-        out = ROOT / "data" / "designs" / f"{d['id']}.yaml"
+        out = ROOT / "data" / "designs" / "oland_official" / f"{d['id']}.yaml"  # D-046: scenario layout
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text("# GENERATED from data/designs/%s.yaml by scripts/reposition_for_official.py (D-036)\n" % did
                        + yaml.safe_dump({"design": d}, sort_keys=False, allow_unicode=True, width=120))
         print("wrote", out)
