@@ -3,19 +3,19 @@
 **Current phase:** Wave 3 (docs/NEXT_STEPS.md) — P0 Scenario Package ingestion, started 2026-12-20 13:25
 **Last updated:** 2026-12-20 14:45
 
-## Wave 3 status (resume here) — updated 2026-12-20 16:10
-- DONE + committed: P0 official scenario ingestion (D-029..D-035), ingest tool/checklist/tests, ASSUMPTIONS §10,
-  eval-framework scoring profile, 5-year fieldability rule, georef UI, design template/TEAM_GUIDE/AI disclosure,
-  per-run MC result files + /api/mc/runs, design Save/Save As with comment-preserving round trip, DS/GS fires
-  behaviour (D-037), repositioned official-axis designs (D-036, scripts/reposition_for_official.py).
-- Official production v1 (study production_official, pre-DS/GS): legacy_heavy 63.4 (P(win) .88) > hybrid 62.1 >
-  baseline 59.8 > autonomy_max 56.3 (.30) > sensor_strike 55.8. Adaptive Red in results/adaptive_official/.
-- RUNNING: scripts/production_official_v2.sh (log results/production_official_v2.log; resumable: just re-run it)
-  = MC 8 designs (incl. *_official) -> summary official_v2 -> adaptive Red -> optimizer "official" -> MC top.
-- RUNNING: frontend finish agent (UX shell, analyst views, globe/profile/Space-EW, run picker, Save As, Playwright
-  on ports 8010/5180; ports 8000/5173 = Emmett's demo worktree, never touch).
-- NEXT: MORNING_REPORT Wave 3 section (notional v2 vs official v1 vs official v2 + repositioned + optimizer);
-  translation-loss variant (P1 judge-translation); P1 realism items; notional production_v2 is stale after D-037.
+## Wave 3 status (resume here) — updated 2026-12-20 21:55
+- DONE + pushed (origin/master 964669a): official scenario ingestion and tooling, eval-framework scoring,
+  fieldability rule, frontend workstation (tour, results summary, compare, globe/profile/Space-EW, run picker,
+  Save/Save As, Playwright on 8010/5180), DS/GS (D-037), repositioned designs (D-036), translation_loss variant
+  (D-038), realism P1 items 3/5/9 (D-039..D-041), s2s from H-hour (D-042), VALIDATION.md, anticipated-questions
+  generator (exports/<design>/anticipated_questions.md), MORNING_REPORT W3.0 final numbers (production_official_v3).
+- Final official ranking (v3): opt_official_01 87.3 (P(win) .74, not robust) > hybrid_resilient_official 71.6
+  (.84, robust; recommended) > baseline_balanced_official 70.1 > ... legacy_heavy 65.9 (.86).
+- NEXT (not started): split translation_loss into autonomy-loss vs doctrine-off variants; VALIDATION §6
+  recalibration variants (opposed-advance speed cap, earlier Red break-points, Blue LM Pk vs armour, Red EW
+  excursion); remaining P1 realism (fog of war/COP, decoys, civilians/infrastructure damage, layered AD
+  saturation, EW link budget); P2 fresh-clone `make dev` check; notional production re-run (stale since D-037).
+- Ports 8000/5173 = Emmett's frozen demo worktree (/Users/owner/Downloads/future-force-sim-demo). Don't touch.
 
 ## Done
 - Phases 1–6: contracts/schemas/scenario; deterministic engine (aggregate + entity); terrain/LOS/pathing/daylight;
