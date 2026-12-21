@@ -1,0 +1,1 @@
+study,design_id,n,mean_total,ci95_lo,ci95_hi,std_total,p_win,worst_variant,worst_variant_mean,robust,three_run_avg_mean,three_run_avg_std,three_run_avg_p10,cost_usd,converged,mission_accomplishment,human_risk_survivability,resource_efficiency,speed_responsiveness,resilience,force_efficiency_scalability

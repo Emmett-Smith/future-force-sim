@@ -1,0 +1,421 @@
+# Validation: outcome ranges against public literature, and a face-validity checklist
+
+Status: written 20 Dec 2026 (NEXT_STEPS P1, realism item 10). Owner: docs-evidence.
+Data: the official-scenario production study `production_official_v2`, read from the Parquet run
+store without re-running anything. It has 1,920 main-grid runs: 8 designs × 5 model variants
+× 8 official Red COAs × 6 seeds. The resilience and scale excursion runs in the same store are
+excluded. Notional `production_v2` (1,320 runs) is quoted for contrast where it differs.
+
+**What this document is and is not.** This is a *face-validity and benchmark* check. It asks
+whether the simulator's outcome ranges fall where public combat-modelling literature, doctrine
+and recent war data say they should. It is **not** predictive validation. No public data exist
+for this scenario, and the judges' ICONS model is not available to us. Every literature figure
+below comes from a source in `data/sources.yaml` with `verified: true`, and was read on the
+page cited in this session. Some sources are "Crossref metadata only" (Washburn & Kress,
+Mearsheimer, Hughes). Those are cited for method only, never for numbers. Where we found no
+verified figure, this document says "no verified public benchmark found".
+
+---
+
+## 1. Bottom line
+
+1. **Direction is right.** The defender wins more often when Red's force ratio is lower. Red is
+   beaten when it disperses its effort, and does best when it concentrates on one axis. Unopposed
+   march speeds match doctrinal planning speeds. Exchange ratios in the official scenario
+   (Red:Blue ≈ 1.5 to 2.4) sit inside or just below the range CSIS reports for Russia's war in
+   Ukraine.
+2. **Magnitudes are too high in three places.** These are the findings a domain expert will
+   notice first:
+   - **Losses before an attack is called off.** Red typically loses **~57% of its combat power**
+     (P10 to P90: 49% to 77%) before it culminates and withdraws, all within about **1 to 3 hours**.
+     In Helmbold's historical data (RAND R-772), neither side passed 50% casualties in 98% of
+     Willard's battles, and in the median battle the larger loss was only 12.5%. RUSI reports
+     Russian assault units being rotated at about 30% casualties. Helmbold also finds that a fixed
+     casualty break-point (our A-RED-01/02) is not supported by the data.
+   - **Advance rate through defended ground.** The fastest Red lead element crosses the Blue
+     defensive zone at **~9 to 12 km/h**, and night does not slow it. ATP 5-0.2-1 gives brigade
+     opposed advance rates of **0.6 to 1.5 km/h** (mounted, open terrain, attacker:defender 1:1 to
+     2:1). Even with negligible resistance the rate is only 1.7 to 3.0 km/h, and every rate is
+     halved at night.
+   - **Blue loitering-munition effectiveness.** Blue gets **0.40 kills per launch** (median).
+     RUSI's figures imply that fewer than about 0.2 drone strikes per launch destroy an armoured
+     target. Red's rate (0.08) is consistent. The ew_contested variant does not lower Blue's rate,
+     because the official Red has no jammers.
+3. **Blue casualties are in the upper tail of history.** The repositioned designs lose a median of
+   22% of their personnel in a win, and 42% of wins cost more than 25%. In Helmbold's data, 88% of
+   side-casualty fractions in defender-won battles stayed below 25%.
+4. **What this means for the evidence.** The model is a *relative* design-comparison tool, and these
+   biases apply to every design. Their likely effect on design ranking:
+   - Designs that rely on attriting Red quickly look somewhat better than they should.
+   - Designs that rely on delay and time look somewhat worse.
+   - Absolute casualty and time figures should not be quoted as predictions.
+
+   Section 6 lists the cheapest calibration changes. Each is a parameter or variant change, not
+   new physics.
+
+---
+
+## 2. How the model numbers were computed
+
+| Metric | Definition (run-level column in `results/mc/production_official_v2/parts/*.parquet`) |
+|---|---|
+| Loss-exchange ratio (LER), personnel | `red_personnel_cas / blue_personnel_cas` (Blue floor 1) |
+| LER, platforms | `red_platforms_lost / (blue_crewed_platforms_lost + blue_uncrewed_platforms_lost)` |
+| LER, crewed | `red_platforms_lost / blue_crewed_platforms_lost` |
+| Red loss fraction | `1 − red_combat_power_final_frac` (combat-value weighted, end of run) |
+| Culmination time | `red_culminated_t − H-hour` (H = 6 h; 3 h hasty; 18 h night swarm) |
+| Advance rate | phase-line distance from PL ALPHA (FLET) ÷ (`pl__PL_X − pl__PL_ALPHA`). Uses the **first** Red penetrating element on **any** axis (core.objectives). PL BRAVO 5.1 km, PL CHARLIE 10.6 km (airport / northern suburbs, edge of the main defence), PL DELTA 13.6 km (city crossings, beyond BP South 2) |
+| Blue casualty fraction | `blue_personnel_cas ÷ design personnel` (`sim.analytics.optimizer.design_cost_personnel`: hybrid / balanced repositioned 754 / 750, legacy 1,006, autonomy_max 294, sensor_strike_mesh 430) |
+| LM effectiveness | `extra__air.lm_kills_{blue,red} / extra__air.lm_launched_{blue,red}`. A swarm package counts as one launch, and its sub-munitions can each kill |
+| Force ratio | Σ quantity × `combat_value` of ground maneuver platforms (catalog), from the OOB and design YAML. Fires, aviation, drones and LMs are **not** included |
+
+Ranges are given as P10 / median / P90 across runs unless stated. Red personnel fractions use
+~608 people in the official Red OOB (catalog crew + dismounts, aircrew included), so they are
+approximate.
+
+---
+
+## 3. Model outcome ranges
+
+### 3.1 Whole official grid (1,920 runs)
+
+| Metric | P10 / median / P90 |
+|---|---|
+| LER personnel (Red:Blue) | 0.82 / **1.73** / 7.3 |
+| LER platforms | 0.62 / **1.49** / 4.1 |
+| LER crewed platforms | 1.03 / **2.24** / 8.4 |
+| Red combat power lost (end of run) | 0.49 / **0.57** / 0.77; >50% in 88% of all runs and 96% of Blue wins |
+| Red personnel lost (share of ~608) | 0.46 / **0.56** / 0.68 |
+| Red battalion culminates | 92% of runs; **1.0 / 1.3 / 2.9 h** after H-hour |
+| Lead element FLET → PL BRAVO | 9.3 / **20.5** / 25.7 km/h |
+| Lead element FLET → PL CHARLIE | 9.1 / **11.6** / 18.8 km/h (reached in 64% of runs) |
+| Lead element FLET → PL DELTA | 7.9 / **9.1** / 13.9 km/h (reached in 42% of runs) |
+| Night COA (H = 18:00) vs standard (H = 06:00), FLET → PL CHARLIE | 11.4 vs 11.4 km/h (no night effect on movement) |
+| Blue personnel casualties per run | 51 / **200** / 409 |
+| Blue LM kills per launch | 0.25 / **0.40** / 0.54 (conservative_autonomy variant 0.25; ew_contested 0.41) |
+| Red LM kills per launch | 0.00 / **0.08** / 0.22 |
+| Share of Red platform losses caused by Blue LMs | 0.26 / **0.37** / 0.53 |
+
+### 3.2 By design (medians; P(win) = share of runs won)
+
+| Design | Ground CV ratio Red:Blue | P(win) | LER pers. | LER plat. | Blue cas. / run | Blue cas. fraction | Red lost |
+|---|---|---|---|---|---|---|---|
+| legacy_heavy | 0.52 : 1 | 0.88 | 1.08 | 1.10 | 284 | 0.28 | 0.55 |
+| baseline_balanced_official | 0.74 : 1 | 0.80 | 1.91 | 2.30 | 177 | 0.23 | 0.57 |
+| hybrid_resilient_official | 0.69 : 1 | 0.78 | 2.13 | 2.43 | 173 | 0.22 | 0.58 |
+| hybrid_resilient (as designed) | 0.69 : 1 | 0.65 | 1.55 | 1.95 | 247 | 0.32 | 0.60 |
+| baseline_balanced (as designed) | 0.74 : 1 | 0.63 | 1.54 | 1.82 | 233 | 0.29 | 0.56 |
+| autonomy_max_official | 1.44 : 1 | 0.32 | 3.04 | 0.99 | 107 | 0.37 | 0.56 |
+| autonomy_max (as designed) | 1.44 : 1 | 0.30 | 2.60 | 1.30 | 131 | 0.44 | 0.57 |
+| sensor_strike_mesh | n/a | 0.29 | 1.89 | 1.70 | 188 | 0.42 | 0.57 |
+
+Red ground maneuver combat value is about 50: ME 14.1, SE1 14.1 and SE2 (reserve) 22.0. On the
+main (E20) axis, ME + SE2 = 36 meets Blue's forward battle position BP South 2, which has 18.2 in
+the repositioned designs. That is about **2:1 at the point of attack**, or about 0.8:1 once the
+city-crossings reserve (25.6) is counted. The CV ratios exclude fires, aviation, LMs and drones.
+That matters most for autonomy_max and sensor_strike_mesh, whose combat power is mostly uncrewed.
+
+**Notional scenario, for contrast** (`production_v2`, 1,320 runs): LER personnel 1.2 / **5.1** / 52,
+Red lost 0.53 / **0.71** / 0.87, Blue casualties 9 / **92** / 291, Blue LM kills per launch 0.31.
+The notional scenario is much more favourable to Blue than the official one.
+
+**Documentation discrepancy found.** MORNING_REPORT W3.1 says "~290 Blue casualties per run" for
+the repositioned hybrid. The study gives a mean of 214 (median 173) for `hybrid_resilient_official`.
+The ~290 to 300 figure belongs to the *as-designed* crewed designs (`designs_summary.csv`). The
+Orchestrator should correct the sentence.
+
+---
+
+## 4. Comparison with verified literature
+
+### 4.1 Loss-exchange ratios
+- **Model:** personnel LER median 1.7, or 1.9 to 2.1 for the repositioned designs. Platform LER
+  1.5, or 2.3 to 2.4 repositioned. Crewed-platform LER 2.2.
+- **Literature:**
+  - `SRC_CSIS_BATTLEFIELD_WOES_2025` p. 2: Russian equipment losses "varying between a ratio of
+    5:1 and 2:1 in Ukraine's favor". pp. 9-10, Fig. 6 (Oryx visual confirmations): fighting-vehicle
+    loss ratio just under 4:1 in early 2022, ~2:1 in autumn 2022, nearly 5:1 at Avdiivka, ~2:1 in
+    May 2025.
+  - p. 11: over 950,000 Russian and about 400,000 Ukrainian casualties. That is about 2.4:1; the
+    division is ours.
+  - These are war-level figures for an attacker assaulting fortified lines over years, not a 36 h
+    battle.
+- **Reading:** the official-scenario LERs are inside or just below the attacker-pays range of the
+  only modern public series we verified. The notional scenario's personnel LER (median 5.1, long
+  tail) is above it.
+- **Method note:** Lanchester's square law (`SRC_LANCHESTER_1916`, §27 p. 48) is the basis of the
+  aggregate aimed-fire model. RAND's Baltic games also adjudicated with "Lanchester exchange rates"
+  (`SRC_RAND_RR1253` p. 12). The method class is the standard one in public wargaming.
+
+### 4.2 Attacker culmination and break-points
+- **Model:**
+  - A Red company halts below 50% strength (A-RED-01).
+  - The battalion culminates below 55% of maneuver combat power (A-RED-02), on strength discounted
+    by 0.3 × suppression (A-RED-07). It culminates in 92% of runs, 1.0 to 2.9 h after H.
+  - By the end of the run Red has lost a median 57% of its combat power and ~56% of its people.
+  - Even the `attrition_heavy` variant *lowers* the break-points (0.45 / 0.40), so Red fights to
+    even heavier losses.
+- **Literature:**
+  - `SRC_RAND_R772_HELMBOLD_1971`, Summary pp. v-vi: the breakpoint hypothesis "yields theoretical
+    implications that are at variance with the available battle termination data in several
+    essential respects". Models "that make essential use of breakpoint hypotheses" are "suspect".
+  - p. 3 quotes Clark (1954): a fixed casualty-percentage breakpoint is "a gross oversimplification
+    not supported by combat data".
+  - p. 91, Table F-1 (Willard, battles 1618-1905): share of battles in which the larger side's
+    casualty fraction stayed below 10% = 41%, below 12.5% = 50%, below 25% = 82%, below 33% = 90%,
+    below 50% = 98%.
+  - Table F-2 (173 battles): in defender-won battles, 100% of side-casualty fractions were below 50%.
+  - `SRC_RUSI_TACTICAL_2025` p. 8: Russian assault units' tempo declines "until it has taken 30%
+    casualties and is rotated".
+- **Reading:** Red absorbs losses that are rare in the historical record, and does so within
+  hours. A modern drone-and-precision battlefield may well be bloodier than the 1618-1905 sample.
+  Even so, the one modern data point (RUSI, about 30%) is also well below the model's level.
+- **Score impact:** the notional OAT gives only small score swings for A-RED-01/02 (−0.3 / −0.6
+  points; ASSUMPTIONS.md). Casualty, exchange and duration outputs are affected much more than the
+  score.
+- **Verdict:** higher.
+
+### 4.3 Force ratio at the point of attack vs outcome
+- **Model:**
+  - P(win) falls steadily as the Red:Blue ground combat-value ratio rises: 0.88 at 0.5:1 (legacy),
+    0.78 to 0.80 at about 0.7:1 (repositioned hybrid / balanced), 0.32 at 1.4:1 (autonomy_max).
+  - Red's best COAs concentrate ME + reserve on one axis, about 2:1 against the forward battle
+    position. When Red spreads over three axes without a reserve (`official_three_axes`), Blue wins
+    99% of runs.
+  - A-OBJ-01 lets Red seize an objective at 1.5:1 local dominance held for 30 min.
+- **Literature:** `SRC_ATP_5_0_2_1_2020` p. 44, Table 2-12 "Historical minimum planning ratios":
+  - deliberate attack 3:1, hasty attack 2.5:1;
+  - deliberate defend 1:3, hasty defend 1:2.5;
+  - counterattack 1:1, delay 1:6, penetration (lead element) 18:1.
+  - Para 2-133: "defenders have over a 51% probability of defeating an attacking force
+    approximately three times their equivalent strength."
+  - The 3:1 rule is a planning heuristic. Mearsheimer (`SRC_MEARSHEIMER_1989`, metadata only) is
+    the classic discussion of its critics. We did not read the full text, so no number is taken
+    from it.
+- **Reading:** the direction is consistent (concentration pays, dispersion loses). A quantitative
+  test is not possible, because the model has no single combat-power score that includes fires,
+  aviation and drones. Ground-vehicle ratios alone suggest Red succeeds well below 3:1. The
+  official Red's FAB glide bombs, Geran-2s and Ka-52s are the uncounted reason.
+- **Verdict:** consistent (direction); no quantitative benchmark.
+
+### 4.4 Advance rates (Red main effort)
+- **Model:**
+  - Red doctrine speed factors × platform terrain speed: march 0.55 (BMP-2M road 65 km/h → ~36 km/h
+    column); approach 0.30 deliberate / 0.45 hasty; assault 0.25. These are RD-01..04, with the
+    platform speeds from the Scenario Package threat matrix.
+  - Movement slows only for suppression (× (1 − 0.5 s)), obstacles (A-ENG-01, 30 min), 10-min
+    "go to ground" holds after losses, and axis synchronisation.
+  - Night does not slow movement (night affects sensors only).
+  - Observed lead-element rates: FLET → PL BRAVO 20.5 km/h, → PL CHARLIE 11.6 km/h, → PL DELTA
+    9.1 km/h (medians).
+- **Literature:**
+  - `SRC_ATP_5_0_2_1_2020` p. 217, Table D-1: M1/M2/M3 maximum road speed 40 km/h by day,
+    30 km/h at night.
+  - p. 218, Table D-3: typical unopposed speeds 24 km/h unrestricted, 16 km/h restricted (8 km/h
+    at night).
+  - p. 219, Table D-5, brigade and below *opposed* rates (km/h, mounted, unrestricted, prepared /
+    hasty defence): 1:1 → 0.6 / 1.0; 2:1 → 0.9 / 1.5; 3:1 → 1.2 / 2.0; 6:1 → 1.7+ / 3.0+. Rates
+    are lower in restricted terrain (e.g. 0.5 / 0.8 at 1:1) and severely restricted terrain
+    (0.15 / 0.4).
+  - Table D-5 notes: "Rates are reduced by ½ at night"; sustained advance is not possible below
+    3:1 except with complete surprise.
+  - `SRC_CSIS_BATTLEFIELD_WOES_2025` p. 8, Fig. 4 gives *campaign-average* advance of 50 to
+    7,400 m/day (1914-2025). That is a different time scale, quoted for context only.
+- **Reading:**
+  - Movement up to the forward screen is consistent with unopposed planning speeds.
+  - Through the defended zone the model is roughly **5 to 15 times faster** than doctrinal opposed
+    rates for its force ratios, and twice that again at night. Part of the gap is the metric
+    (first element on any axis, not the unit's average), but most of it is real.
+  - The model has no "opposed-rate" ceiling. Combat attrites Red, but does not slow its advance in
+    proportion to the force ratio.
+- **Verdict:** consistent (unopposed); higher (opposed).
+
+### 4.5 Effect of prepared defence
+- **Model:** A-ATT-03 multiplies the attacker's Pk against a fully prepared defender by 0.5
+  (bracket 0.3 to 0.8). Preparation builds up over 4 h in position (A-ATT-04). Blue is in position
+  about 0.5 h after T0 (median `time_to_defense_s` 1,740 s) and H-hour is 06:00, so Blue is
+  essentially fully prepared in every official COA except the hasty H+3 h one. Notional OAT swing −3.0 points (rank 6), Sobol ST 0.17 to 0.19.
+- **Literature:**
+  - `SRC_ATP_5_0_2_1_2020` p. 44: deliberate defend 1:3 vs hasty defend 1:2.5. A prepared
+    defender is credited with holding about 20% more attackers.
+  - p. 219, Table D-5: the attacker advances about 40% slower against a prepared defence than a
+    hasty one (0.6 vs 1.0 km/h at 1:1). "Prepared defense is based on defender in positions
+    prepared for a minimum of 24 hours."
+- **Reading:** the direction is consistent.
+  - Halving attacker Pk is worth about 1.4 times Blue's numbers under Lanchester's square law
+    (√2; our derivation, method `SRC_LANCHESTER_1916`), and 2 times under the linear law. That is
+    more than the ~1.2 implied by the doctrinal ratio difference.
+  - Full preparation takes 4 h in the model against doctrine's 24 h threshold.
+- **Verdict:** higher (moderately), and preparation is faster than doctrine.
+
+### 4.6 Drone and loitering-munition effectiveness
+- **Model:** Blue LM kills per launch median 0.40 (0.25 to 0.54). The ew_contested variant leaves
+  it unchanged at 0.41, and conservative_autonomy lowers it to 0.25. Red LM 0.08 (0 to 0.22).
+  Blue LMs account for 37% (26% to 53%) of Red platform losses. Notional scenario: Blue 0.31.
+- **Literature:** `SRC_RUSI_TACTICAL_2025` p. 10:
+  - "Between 60 and 80% of Ukrainian FPVs fail to reach their target." Of those that strike,
+    "a majority fail to destroy the target system when striking armoured vehicles". Together these
+    imply fewer than about 0.4 × 0.5 = **0.2 destroyed armoured targets per launch**. The upper
+    bound is our arithmetic.
+  - Tactical UAVs "account for 60-70% of damaged and destroyed Russian systems", and officers
+    stressed UAVs were inadequate without artillery.
+  - These are FPVs flown under heavy Russian EW, not Switchblade-class loitering munitions.
+- **Reading:**
+  - Blue's per-launch lethality is about twice the RUSI-implied ceiling against armour. It does not
+    drop in ew_contested, because the official Red OOB lists no jammers (D-032) and so
+    `ew_intensity_mult` scales nothing.
+  - Red's rate is consistent with RUSI.
+  - Blue LMs' share of Red losses (37%, destroyed only, LMs only) is lower than RUSI's 60 to 70%
+    (all tactical UAVs, damaged *and* destroyed). That points the same way: the model gets fewer
+    kills from more effective munitions.
+- **Verdict:** higher (Blue per launch); consistent (Red); lower (share of losses; the definitions
+  differ).
+
+### 4.7 Blue casualties per run
+- **Model:** median 200 per run (51 to 409).
+  - As a fraction of personnel: repositioned hybrid / balanced 0.22 / 0.23 (P90 about 0.54),
+    legacy 0.28, autonomy_max 0.37 to 0.44 (small crewed core, mostly forward).
+  - In Blue wins the median fraction is 0.22, and 42% of wins exceed 0.25.
+- **Literature:**
+  - `SRC_RAND_R772_HELMBOLD_1971` Table F-2: in defender-won battles, 88% of side-casualty fractions
+    were below 0.25 and 100% below 0.50.
+  - `SRC_RUSI_TACTICAL_2025` p. 17: Ukrainian brigades take "approximately 50% of their casualties
+    ... in the rear" from FPVs, artillery and glide bombs. That is a pattern to look for in the
+    replay (§7), not a number to match.
+- **Verdict:** higher (upper tail).
+- **Note:** Human Risk is scored against a casualty anchor of 150, carried over from the notional
+  scenario and already flagged (MORNING_REPORT W3.1).
+
+### 4.8 Items with no verified benchmark
+- **Engagement duration.** Red culminates 1.3 h (median) after H. No verified public figure for
+  battalion-attack duration was found. `SRC_RAND_RR1253`'s 36 to 60 hours (pp. 1, 4) is the time
+  for a multi-brigade campaign to reach the Baltic capitals. It is a different scale and states no
+  distances.
+- **Penetration depth.** 11.6 km median; PL DELTA is crossed in 42% of runs. No benchmark found.
+- **Sensor-to-shooter time and autonomy decision latency** (A-C2-01..06). No verified public
+  figure; all notional (ASSUMPTIONS.md).
+
+---
+
+## 5. Verdict table
+
+| Metric | Model range (official, P10 / median / P90) | Literature range or statement | Source id | Verdict |
+|---|---|---|---|---|
+| LER personnel, Red:Blue | 0.8 / 1.7 / 7.3 (repositioned 1.9 to 2.1; notional 5.1) | ~950k vs ~400k casualties, ≈2.4:1 (war level) | SRC_CSIS_BATTLEFIELD_WOES_2025 p. 11 | consistent (official); higher (notional) |
+| LER platforms, Red:Blue | 0.6 / 1.5 / 4.1 (repositioned 2.3 to 2.4) | fighting-vehicle loss ratio 2:1 to 5:1 | SRC_CSIS_BATTLEFIELD_WOES_2025 pp. 2, 9-10 | consistent (repositioned); lower (all designs) |
+| Attacker loss before culmination | Red combat power lost 0.49 / 0.57 / 0.77, within 1.0 to 2.9 h of H | median battle: larger side <12.5% casualties; 98% <50%; defender-won battles 100% <50%; fixed break-points unsupported | SRC_RAND_R772_HELMBOLD_1971 pp. v-vi, 3, 91 | higher |
+| Attacker unit break-point | company 50%, battalion 55% effective strength remaining (A-RED-01/02) | Russian assault units rotated at ~30% casualties | SRC_RUSI_TACTICAL_2025 p. 8 | higher (fights to heavier losses) |
+| Force ratio vs outcome | P(win) 0.88 → 0.32 as ground CV ratio rises 0.5:1 → 1.4:1; dispersed Red: Blue wins 99% | attack 3:1 (hasty 2.5:1), defend 1:3; defender >51% at 3:1 | SRC_ATP_5_0_2_1_2020 p. 44 | consistent (direction); no quantitative benchmark |
+| Objective seizure ratio | 1.5:1 for 30 min (A-OBJ-01) | deliberate attack 3:1 (planning) | SRC_ATP_5_0_2_1_2020 p. 44 | lower (different quantity: a local dominance rule) |
+| Advance rate, unopposed | FLET → PL BRAVO 9.3 / 20.5 / 25.7 km/h | typical unopposed 24 km/h (unrestricted), 16 (restricted) | SRC_ATP_5_0_2_1_2020 p. 218 | consistent |
+| Advance rate, opposed | → PL CHARLIE 9.1 / 11.6 / 18.8 km/h; → PL DELTA 7.9 / 9.1 / 13.9 km/h | brigade opposed 0.6 to 1.5 km/h at 1:1 to 2:1; 1.7 to 3.0+ at 6:1 | SRC_ATP_5_0_2_1_2020 p. 219 | higher (≈5 to 15×) |
+| Night effect on advance | none (11.4 vs 11.4 km/h) | rates halved at night | SRC_ATP_5_0_2_1_2020 pp. 218-219 | higher (missing effect) |
+| Prepared-defence effect | attacker Pk × 0.5 after 4 h (≈1.4× to 2× force equivalent) | 1:3 vs 1:2.5 (≈1.2×); prepared = ≥24 h | SRC_ATP_5_0_2_1_2020 pp. 44, 219 | higher (moderately); preparation faster |
+| Blue LM kills per launch | 0.25 / 0.40 / 0.54 | <≈0.2 armoured kills per FPV launch (60-80% fail to arrive; most hits on armour do not destroy) | SRC_RUSI_TACTICAL_2025 p. 10 | higher |
+| Red LM kills per launch | 0.00 / 0.08 / 0.22 | as above | SRC_RUSI_TACTICAL_2025 p. 10 | consistent |
+| Drone share of Red losses | Blue LMs 0.26 / 0.37 / 0.53 of Red platforms destroyed | tactical UAVs 60-70% of damaged and destroyed systems | SRC_RUSI_TACTICAL_2025 p. 10 | lower (definitions differ) |
+| Blue casualty fraction in a win | median 0.22; 42% of wins >0.25 | defender-won battles: 88% <0.25 | SRC_RAND_R772_HELMBOLD_1971 p. 91 | higher (upper tail) |
+| Engagement duration | culmination 1.0 / 1.3 / 2.9 h after H | (campaign of 36 to 60 h is a different scale) | SRC_RAND_RR1253 pp. 1, 4 | no benchmark |
+| Penetration depth | 5.4 / 11.6 / 16.0 km | none found | none | no benchmark |
+| Decision / sensor-to-shooter latency | notional A-C2-01..06 | none found | none | no benchmark |
+
+---
+
+## 6. What would move the "higher" verdicts (recommendations, not implemented)
+
+These are for the team and the Orchestrator. Each is a parameter or variant change within the
+existing mechanisms (D-005). Re-run the official grid after any of them.
+
+1. **Break-points (A-RED-01/02).** Add a `historical_breakpoints` variant with company 0.75 and
+   battalion 0.70 remaining strength (≈25 to 30% losses), or make the battalion break-point
+   stochastic per run, drawn from a distribution centred near 25 to 30% losses. Extend the A-RED-02
+   bracket above 0.7. Cite Helmbold and RUSI for the change of direction, not for the exact value.
+   Also review `attrition_heavy`, which currently moves break-points the other way.
+2. **Opposed advance ceiling.** Cap Red's speed in APPROACH and ASSAULT using ATP 5-0.2-1 Table
+   D-5, indexed by the local force ratio and by prepared vs hasty defence. Halve it at night.
+   Alternatively, as a cheaper bracket, add a variant with RD-02..04 roughly a quarter of their
+   current values.
+3. **Blue LM lethality.** Add a variant with Blue LM Pk × 0.5 against armour. Give the official Red
+   an EW element in one excursion, so that ew_contested bites for Blue uncrewed systems. Label it
+   an assumption: the package lists no Red jammers.
+4. **Prepared defence.** Move A-ATT-04 toward doctrine (8 to 24 h) in one excursion.
+5. **Reporting.** Quote casualties, durations and advance rates as *relative* between designs, never
+   as forecasts, until 1 and 2 are done.
+
+---
+
+## 7. Known limitations that affect validity
+
+- **Representative abstraction.** Combat is resolved with Pd/Pk tables, attrition coefficients and
+  effect modifiers (PROMPT.md §1.3). There is no ballistics, armour penetration or guidance model.
+  Aggregate mode resolves aimed fire as square-law-like and area fire as linear-law-like (MODEL_REFERENCE §1.4).
+  Entity mode agrees on direction for ISR and LM effects only (D-026).
+- **Notional Pk and most performance values.** All Pk tables, costs and most sensor values are
+  notional, with rationales (ASSUMPTIONS.md §7). Speeds and ranges of Red systems come from the
+  Scenario Package threat matrix. The top-sensitivity assumptions (autonomy Pd/Pk, Red AD, C2
+  processing time) have no public benchmark.
+- **Deterministic break-points.** These are exactly the assumption Helmbold calls suspect (§4.2).
+- **No opposed-rate or night movement effect** (§4.4).
+- **Terrain.** The official map is digitised from commercial imagery with an assumed scale of
+  86 m per 150-dpi px (D-029). Land cover and LOS are representative, not surveyed. Urban terrain
+  enters only through the urban-defender Pk factor (A-ATT-05).
+- **No fog of war in movement decisions yet.** Red does re-plan on observed Blue only (D-041). Blue
+  doctrine and decision points use the model's track picture, but there is no deception beyond
+  decoys and no misidentification of friend or foe. Positive ID is a quality threshold.
+- **Red without EW in the official OOB** (D-032). The ew_contested variant changes Blue comms,
+  SATCOM and cyber, but there are no Red jamming zones for it to scale, so the "EW-contested"
+  robustness claim is weaker on the official scenario than on the notional one.
+- **Stand-off enablers** (Su-34 FAB, Su-57) are fires points in sanctuary, not aircraft (D-032),
+  and are assumed approved in the standard case.
+- **Scripted Red with one re-plan** (D-041). Adaptive worst-case Red searches COA parameters, not
+  new doctrine.
+- **Short window.** The 36 h window and a single battle mean no reconstitution, replacement or
+  second echelon beyond SE2. The logistics model is minimal (D-024).
+- **Scoring choices.** The Human Risk anchor (150 casualties) was carried over from the notional
+  scenario. The Speed score uses detection-to-response measured from max(detection, H-hour) (D-042).
+- **Literature mismatch.** The historical casualty data (Willard 1618-1905; Helmbold's
+  compilations) predate drones and precision fires. CSIS and RUSI describe an attritional
+  fortified-front war, not a 36 h defence of a port. Treat every benchmark as an order-of-magnitude
+  check.
+
+---
+
+## 8. Face-validity review checklist (one page, for the team)
+
+Use this when watching replays with someone who knows land warfare. Pick three runs from the
+**Results** step: the median-score run of the repositioned hybrid, its worst run, and one
+`official_hasty` run. For each question, note yes / no / unsure and the run id.
+
+| # | Question a domain expert will ask | What to look for | Where in the UI |
+|---|---|---|---|
+| 1 | Does Red go where the Scenario Package says? | ME down the E20 to the Port, SE1 west bank to the airport (K1), reserve following the ME | Map replay + Timeline; Red COAs panel |
+| 2 | Is Red's approach speed believable? | Time from the FLET to the first contact with BP South 2. Under about 1 h for ~10 km through a screen and obstacle belt is fast (§4.4) | Timeline scrub; Event Log `PHASE_LINE_CROSSED` |
+| 3 | Does night change anything? | Movement tempo before and after first light (sun is below −6° until ~07:15 on 18 Nov at this latitude). Only sensors should change today | Timeline; Space & EW / weather events |
+| 4 | Does Red stop at plausible losses? | Strength at the `UNIT_CULMINATED` RED_FORCE event. Today ~45% losses or more; experts will expect ~25 to 30% (§4.2) | AAR (culmination time); Event Log |
+| 5 | Is the fight too short? | Hours from H-hour to culmination. Today a median of 1.3 h | AAR; Results score by Red plan |
+| 6 | Does concentration matter? | Red wins more often on one axis with its reserve than on three axes (`official_three_axes` should be easy for Blue) | Monte Carlo detail → By Red COA |
+| 7 | Are the obstacles doing work? | Red halts at OBS_S (hold reason `blocked`) and takes fire while halted | Map (obstacle layer); Event Log |
+| 8 | Do LMs kill at a believable rate? | Blue LM launches vs kills, intercepts and wasted rounds. About 0.4 kills per launch is high against armour (§4.6) | Run metrics `air.lm_*` (Results technical detail or the run summary JSON); Event Log `Engaged` |
+| 9 | Where do Blue casualties happen? | Forward battle positions vs the Camp/Port and rear. RUSI: about half of casualties occur in the rear from FPVs, artillery and glide bombs | Map replay (FAB / Geran strikes); AAR key moments |
+| 10 | Are Blue casualties plausible for a win? | Blue casualties ÷ personnel. Above 25% in a win is the upper tail of history (§4.7) | Compare (casualties, personnel); Results |
+| 11 | Does the prepared defence matter, and when? | Hasty H+3 h attack vs standard H+6 h, for the same design | Monte Carlo detail → By Red COA |
+| 12 | Does EW change the picture? | ew_contested vs baseline. On the official scenario Red has no jammers, so expect little change | Monte Carlo detail → By variant |
+| 13 | Do DS and GS fires behave differently? | DS fires answer the supported company faster near its position (D-037) | Event Log (fires); Translation Loss panel |
+| 14 | Are the autonomy claims doing the winning? | Score drop under conservative_autonomy and translation_loss | Monte Carlo detail → By variant; Translation Loss |
+| 15 | Is the worst case plausible? | The adaptive worst Red (early hasty attack) is something a real commander could do | Worst-case Red panel |
+| 16 | Would a parameter change flip the conclusion? | Rerun with A-RED-02 = 0.70 and A-ATT-03 = 0.8 and check the ranking holds | Model Parameters (expert); Run |
+
+**Scoring the review.** Fewer than 3 "no" answers in rows 1 to 8 means face-valid for relative
+design comparison. Rows 2, 4, 5 and 8 are known "no" answers today (§5). Say so in the thesis
+rather than letting a judge find them. Log every new "no" in `docs/NEXT_STEPS.md`, with the run id.
+
+---
+
+## Sources used (all `verified: true` in `data/sources.yaml`)
+
+`SRC_ATP_5_0_2_1_2020`, `SRC_RAND_R772_HELMBOLD_1971`, `SRC_RUSI_TACTICAL_2025` and
+`SRC_CSIS_BATTLEFIELD_WOES_2025` were added on 20 Dec 2026, after retrieving and reading each
+document. `SRC_RAND_RR1253` was re-read the same day and its note extended. `SRC_LANCHESTER_1916`
+is used for method. `SRC_MEARSHEIMER_1989` and `SRC_WASHBURN_KRESS_2009` (metadata only) are
+context and method; no numbers are taken from them. The scenario facts come from
+`SRC_FF_SCENARIO_PACKAGE`.
