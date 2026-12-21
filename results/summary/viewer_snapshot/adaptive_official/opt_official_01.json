@@ -1,0 +1,226 @@
+{
+  "design": "opt_official_01",
+  "standard_coa": "official_standard",
+  "standard_score": 92.24172484154819,
+  "worst_score": 91.20453251602505,
+  "worst_coa": {
+    "id": "official_littoral_cyber",
+    "name": "Port-focused: maximum maritime and cyber effort",
+    "description": "UUVs and explosive ASVs at full effort against the Port with heavy cyber attacks on port and C2 (Torrike's cyber sector targets ports, p.5); package ground plan.",
+    "main_axis": "AA_SOUTH",
+    "force_split": {
+      "AA_SOUTH": 0.3,
+      "AA_NORTH": 0.3
+    },
+    "reserve_fraction": 0.4,
+    "h_hour_h": 6.0,
+    "attack_type": "deliberate",
+    "prep_fires_h": 1.0,
+    "ew_intensity": 0.5,
+    "uas_intensity": 0.6,
+    "cyber_intensity": 0.9,
+    "maritime_intensity": 1.0,
+    "feint": null,
+    "objective_priority": [
+      "OBJ_PORT",
+      "OBJ_CAMP",
+      "OBJ_AIRPORT"
+    ],
+    "speed_mult": 1.0,
+    "breakpoint": null,
+    "commit_reserve_on": "follow_and_assume",
+    "assignments": {
+      "R_ME_IFV": "AA_SOUTH",
+      "R_ME_TK": "AA_SOUTH",
+      "R_ME_PLOW": "AA_SOUTH",
+      "R_SE1_IFV": "AA_NORTH",
+      "R_SE1_TK": "AA_NORTH",
+      "R_SE1_PLOW": "AA_NORTH"
+    },
+    "adapt_on_stall": true,
+    "tags": [
+      "maritime"
+    ]
+  },
+  "evaluations": 17,
+  "seeds_per_eval": 3,
+  "wall_s": 113.3,
+  "history": [
+    {
+      "eval": 1,
+      "coa_id": "official_standard",
+      "score": 92.24172484154819,
+      "best": 92.24172484154819,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 2,
+      "coa_id": "official_se1_main",
+      "score": 93.41571353695223,
+      "best": 92.24172484154819,
+      "main_axis": "AA_NORTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 3,
+      "coa_id": "official_valley",
+      "score": 92.24425067447362,
+      "best": 92.24172484154819,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 4,
+      "coa_id": "official_southbank",
+      "score": 92.24425067447362,
+      "best": 92.24172484154819,
+      "main_axis": "AA_SOUTHBANK",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 5,
+      "coa_id": "official_swarm_night",
+      "score": 92.9284684125404,
+      "best": 92.24172484154819,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 18.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 1.0
+    },
+    {
+      "eval": 6,
+      "coa_id": "official_littoral_cyber",
+      "score": 91.20453251602505,
+      "best": 91.20453251602505,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 7,
+      "coa_id": "official_hasty",
+      "score": 91.6571377578075,
+      "best": 91.20453251602505,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 3.0,
+      "attack_type": "hasty",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 8,
+      "coa_id": "official_three_axes",
+      "score": 93.32317444117302,
+      "best": 91.20453251602505,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 9,
+      "coa_id": "adaptive-0008",
+      "score": 93.48984076249413,
+      "best": 91.20453251602505,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 10,
+      "coa_id": "adaptive-0009",
+      "score": 91.77245667101369,
+      "best": 91.20453251602505,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.772
+    },
+    {
+      "eval": 11,
+      "coa_id": "adaptive-0010",
+      "score": 92.59407899679952,
+      "best": 91.20453251602505,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.363
+    },
+    {
+      "eval": 12,
+      "coa_id": "adaptive-0011",
+      "score": 92.8086156655756,
+      "best": 91.20453251602505,
+      "main_axis": "AA_SOUTHBANK",
+      "h_hour_h": 12.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.242,
+      "uas_intensity": 0.262
+    },
+    {
+      "eval": 13,
+      "coa_id": "adaptive-0012",
+      "score": 93.66539798931808,
+      "best": 91.20453251602505,
+      "main_axis": "AA_SOUTHBANK",
+      "h_hour_h": 6.0,
+      "attack_type": "hasty",
+      "ew_intensity": 0.293,
+      "uas_intensity": 0.607
+    },
+    {
+      "eval": 14,
+      "coa_id": "adaptive-0013",
+      "score": 93.45415433326389,
+      "best": 91.20453251602505,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 15,
+      "coa_id": "adaptive-0014",
+      "score": 93.17497309590374,
+      "best": 91.20453251602505,
+      "main_axis": "AA_NORTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 16,
+      "coa_id": "adaptive-0015",
+      "score": 91.89750149647558,
+      "best": 91.20453251602505,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 2.0,
+      "attack_type": "hasty",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    }
+  ]
+}

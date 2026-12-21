@@ -1,0 +1,540 @@
+{
+  "job_id": "official",
+  "created": "2026-12-20T23:53:08+00:00",
+  "points": [
+    {
+      "design_id": "official_g00_t0000",
+      "robust_score": 32.24873070193086,
+      "mean_score": 46.08502427874912,
+      "cost_usd": 1247500000.0,
+      "human_risk": 160.0,
+      "personnel": 294,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g00_t0001",
+      "robust_score": 58.82206204812512,
+      "mean_score": 59.451323098905235,
+      "cost_usd": 1319690000.0,
+      "human_risk": 231.0,
+      "personnel": 750,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g00_t0002",
+      "robust_score": 62.439970795745005,
+      "mean_score": 64.4888423193888,
+      "cost_usd": 1374610000.0,
+      "human_risk": 209.5,
+      "personnel": 754,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g00_t0003",
+      "robust_score": 62.963552017123256,
+      "mean_score": 64.41765993192783,
+      "cost_usd": 1151240000.0,
+      "human_risk": 299.0,
+      "personnel": 1006,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g00_t0004",
+      "robust_score": 63.765674430264134,
+      "mean_score": 65.21481379215274,
+      "cost_usd": 1495070000.0,
+      "human_risk": 308.5,
+      "personnel": 976,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g00_t0005",
+      "robust_score": 67.90453208805076,
+      "mean_score": 69.0822415269996,
+      "cost_usd": 1498900000.0,
+      "human_risk": 205.0,
+      "personnel": 857,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g00_t0006",
+      "robust_score": 63.95088924699385,
+      "mean_score": 64.45884851512794,
+      "cost_usd": 1455920000.0,
+      "human_risk": 101.5,
+      "personnel": 565,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g00_t0007",
+      "robust_score": 44.23732584825613,
+      "mean_score": 53.97431461727088,
+      "cost_usd": 1251960000.0,
+      "human_risk": 387.0,
+      "personnel": 983,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g00_t0008",
+      "robust_score": 72.14086843725437,
+      "mean_score": 74.0742479854168,
+      "cost_usd": 1275460000.0,
+      "human_risk": 148.0,
+      "personnel": 922,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g00_t0009",
+      "robust_score": 54.099364577892246,
+      "mean_score": 56.186408408671184,
+      "cost_usd": 1479020000.0,
+      "human_risk": 494.5,
+      "personnel": 1395,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g01_t0010",
+      "robust_score": 80.40268381151361,
+      "mean_score": 80.85852327349032,
+      "cost_usd": 845220000.0,
+      "human_risk": 12.5,
+      "personnel": 448,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g01_t0011",
+      "robust_score": 69.15524403480624,
+      "mean_score": 69.23912473347343,
+      "cost_usd": 1489490000.0,
+      "human_risk": 202.5,
+      "personnel": 993,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g01_t0012",
+      "robust_score": 57.42543177475223,
+      "mean_score": 62.94968731039968,
+      "cost_usd": 1497290000.0,
+      "human_risk": 91.5,
+      "personnel": 504,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g01_t0013",
+      "robust_score": 73.68265666746056,
+      "mean_score": 75.24609553127101,
+      "cost_usd": 1270910000.0,
+      "human_risk": 95.5,
+      "personnel": 739,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g01_t0014",
+      "robust_score": 61.62077948335736,
+      "mean_score": 62.562586543867226,
+      "cost_usd": 1486920000.0,
+      "human_risk": 255.5,
+      "personnel": 714,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g01_t0015",
+      "robust_score": 69.68090983406518,
+      "mean_score": 69.94496565545448,
+      "cost_usd": 1476180000.0,
+      "human_risk": 138.5,
+      "personnel": 1403,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g01_t0016",
+      "robust_score": 61.042710084410096,
+      "mean_score": 64.1671144921049,
+      "cost_usd": 1488580000.0,
+      "human_risk": 231.5,
+      "personnel": 1052,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g01_t0017",
+      "robust_score": 68.97532710656755,
+      "mean_score": 70.15736849572531,
+      "cost_usd": 1383360000.0,
+      "human_risk": 139.5,
+      "personnel": 945,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g01_t0018",
+      "robust_score": 57.32669932721426,
+      "mean_score": 59.14797900545031,
+      "cost_usd": 1497950000.0,
+      "human_risk": 144.0,
+      "personnel": 533,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g01_t0019",
+      "robust_score": 63.429542448220424,
+      "mean_score": 63.70413062060917,
+      "cost_usd": 1105080000.0,
+      "human_risk": 80.5,
+      "personnel": 480,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g02_t0020",
+      "robust_score": 54.473365751585646,
+      "mean_score": 63.95128902263693,
+      "cost_usd": 1457660000.0,
+      "human_risk": 134.0,
+      "personnel": 555,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g02_t0021",
+      "robust_score": 62.961390356299006,
+      "mean_score": 64.4094206774366,
+      "cost_usd": 1493940000.0,
+      "human_risk": 268.5,
+      "personnel": 947,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g02_t0022",
+      "robust_score": 66.46506393449016,
+      "mean_score": 66.47503080599732,
+      "cost_usd": 1162560000.0,
+      "human_risk": 101.0,
+      "personnel": 518,
+      "on_front": false
+    },
+    {
+      "design_id": "opt_official_09",
+      "robust_score": 85.72893211900671,
+      "mean_score": 86.15820738296037,
+      "cost_usd": 741890000.0,
+      "human_risk": 4.0,
+      "personnel": 432,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g02_t0024",
+      "robust_score": 72.73767847177582,
+      "mean_score": 73.98307212354459,
+      "cost_usd": 1373040000.0,
+      "human_risk": 112.0,
+      "personnel": 899,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g02_t0025",
+      "robust_score": 69.01300655874762,
+      "mean_score": 69.39031988877147,
+      "cost_usd": 1452540000.0,
+      "human_risk": 142.5,
+      "personnel": 1394,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g02_t0026",
+      "robust_score": 57.00509089528033,
+      "mean_score": 62.182613087349424,
+      "cost_usd": 938980000.0,
+      "human_risk": 158.5,
+      "personnel": 432,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g02_t0027",
+      "robust_score": 77.10160051295985,
+      "mean_score": 80.11651050787302,
+      "cost_usd": 1062160000.0,
+      "human_risk": 29.0,
+      "personnel": 488,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g02_t0028",
+      "robust_score": 73.31403589852978,
+      "mean_score": 73.89659212868929,
+      "cost_usd": 1492260000.0,
+      "human_risk": 103.5,
+      "personnel": 1019,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g02_t0029",
+      "robust_score": 70.86499876968239,
+      "mean_score": 71.71867332361961,
+      "cost_usd": 1497290000.0,
+      "human_risk": 145.5,
+      "personnel": 1003,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g03_t0030",
+      "robust_score": 71.47824096633744,
+      "mean_score": 72.88770777760695,
+      "cost_usd": 1471620000.0,
+      "human_risk": 125.0,
+      "personnel": 747,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g03_t0031",
+      "robust_score": 65.34381023689892,
+      "mean_score": 67.4256644858852,
+      "cost_usd": 1035480000.0,
+      "human_risk": 62.5,
+      "personnel": 438,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g03_t0032",
+      "robust_score": 66.59532507481133,
+      "mean_score": 69.34130601828952,
+      "cost_usd": 1489600000.0,
+      "human_risk": 180.5,
+      "personnel": 835,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g03_t0033",
+      "robust_score": 61.32502116805206,
+      "mean_score": 65.00421927156388,
+      "cost_usd": 907360000.0,
+      "human_risk": 94.5,
+      "personnel": 499,
+      "on_front": false
+    },
+    {
+      "design_id": "opt_official_01",
+      "robust_score": 86.97978025833967,
+      "mean_score": 87.56897373690344,
+      "cost_usd": 672090000.0,
+      "human_risk": 4.0,
+      "personnel": 396,
+      "on_front": true
+    },
+    {
+      "design_id": "official_g03_t0035",
+      "robust_score": 61.167497721828674,
+      "mean_score": 61.848628069617945,
+      "cost_usd": 1040960000.0,
+      "human_risk": 85.5,
+      "personnel": 373,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g03_t0037",
+      "robust_score": 73.96035637364417,
+      "mean_score": 78.34744118739141,
+      "cost_usd": 1089700000.0,
+      "human_risk": 27.0,
+      "personnel": 456,
+      "on_front": false
+    },
+    {
+      "design_id": "opt_official_08",
+      "robust_score": 85.7613295975922,
+      "mean_score": 85.91071645899686,
+      "cost_usd": 1033430000.0,
+      "human_risk": 6.0,
+      "personnel": 550,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g03_t0039",
+      "robust_score": 82.62660991326437,
+      "mean_score": 83.11602434337715,
+      "cost_usd": 990420000.0,
+      "human_risk": 9.5,
+      "personnel": 548,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g04_t0040",
+      "robust_score": 74.26882021554707,
+      "mean_score": 77.03768343188531,
+      "cost_usd": 960560000.0,
+      "human_risk": 38.5,
+      "personnel": 525,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g04_t0041",
+      "robust_score": 84.1721463729116,
+      "mean_score": 84.54510764906371,
+      "cost_usd": 1005310000.0,
+      "human_risk": 14.5,
+      "personnel": 604,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g04_t0042",
+      "robust_score": 65.61830267745053,
+      "mean_score": 73.1706591336528,
+      "cost_usd": 1172760000.0,
+      "human_risk": 79.5,
+      "personnel": 564,
+      "on_front": false
+    },
+    {
+      "design_id": "opt_official_07",
+      "robust_score": 86.06452898192092,
+      "mean_score": 86.79567049543375,
+      "cost_usd": 904590000.0,
+      "human_risk": 4.0,
+      "personnel": 484,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g04_t0044",
+      "robust_score": 83.68216388982566,
+      "mean_score": 84.1824964996301,
+      "cost_usd": 1242640000.0,
+      "human_risk": 8.5,
+      "personnel": 548,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g04_t0045",
+      "robust_score": 84.0497445156091,
+      "mean_score": 84.12191519171114,
+      "cost_usd": 922290000.0,
+      "human_risk": 4.0,
+      "personnel": 506,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g04_t0046",
+      "robust_score": 78.72359797602094,
+      "mean_score": 80.72194927641925,
+      "cost_usd": 778230000.0,
+      "human_risk": 30.0,
+      "personnel": 464,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g04_t0047",
+      "robust_score": 57.56641610741791,
+      "mean_score": 66.13763261505089,
+      "cost_usd": 1089740000.0,
+      "human_risk": 92.0,
+      "personnel": 448,
+      "on_front": false
+    },
+    {
+      "design_id": "opt_official_05",
+      "robust_score": 86.52246234016195,
+      "mean_score": 87.0921529374875,
+      "cost_usd": 745090000.0,
+      "human_risk": 4.0,
+      "personnel": 420,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g05_t0050",
+      "robust_score": 84.1899260202204,
+      "mean_score": 85.92059464499349,
+      "cost_usd": 750890000.0,
+      "human_risk": 4.0,
+      "personnel": 468,
+      "on_front": false
+    },
+    {
+      "design_id": "opt_official_10",
+      "robust_score": 85.36236449708288,
+      "mean_score": 86.06932207731188,
+      "cost_usd": 748930000.0,
+      "human_risk": 6.0,
+      "personnel": 436,
+      "on_front": false
+    },
+    {
+      "design_id": "opt_official_03",
+      "robust_score": 86.90403886866083,
+      "mean_score": 87.46863804226149,
+      "cost_usd": 705090000.0,
+      "human_risk": 4.0,
+      "personnel": 416,
+      "on_front": false
+    },
+    {
+      "design_id": "opt_official_06",
+      "robust_score": 86.4333239374986,
+      "mean_score": 86.76595086422317,
+      "cost_usd": 732690000.0,
+      "human_risk": 4.0,
+      "personnel": 412,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g05_t0054",
+      "robust_score": 84.50821758838387,
+      "mean_score": 84.70687660122638,
+      "cost_usd": 990890000.0,
+      "human_risk": 8.0,
+      "personnel": 553,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g05_t0055",
+      "robust_score": 82.18948225857396,
+      "mean_score": 82.78640976295534,
+      "cost_usd": 1312090000.0,
+      "human_risk": 4.0,
+      "personnel": 396,
+      "on_front": false
+    },
+    {
+      "design_id": "opt_official_04",
+      "robust_score": 86.83876908471528,
+      "mean_score": 87.20421250053107,
+      "cost_usd": 819590000.0,
+      "human_risk": 4.0,
+      "personnel": 420,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g05_t0057",
+      "robust_score": 66.50097246657904,
+      "mean_score": 74.20534578035063,
+      "cost_usd": 799220000.0,
+      "human_risk": 41.0,
+      "personnel": 385,
+      "on_front": false
+    },
+    {
+      "design_id": "official_g05_t0058",
+      "robust_score": 83.86529970485618,
+      "mean_score": 84.82788861999595,
+      "cost_usd": 944490000.0,
+      "human_risk": 4.0,
+      "personnel": 460,
+      "on_front": false
+    },
+    {
+      "design_id": "opt_official_02",
+      "robust_score": 86.9153353224031,
+      "mean_score": 87.47842737491723,
+      "cost_usd": 703890000.0,
+      "human_risk": 4.0,
+      "personnel": 416,
+      "on_front": false
+    }
+  ],
+  "top_designs": [
+    "opt_official_01",
+    "opt_official_02",
+    "opt_official_03",
+    "opt_official_04",
+    "opt_official_05",
+    "opt_official_06",
+    "opt_official_07",
+    "opt_official_08",
+    "opt_official_09",
+    "opt_official_10"
+  ]
+}

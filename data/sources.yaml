@@ -74,6 +74,77 @@ sources:
       infrastructure) and the six Cycle 2 criteria with working measures (50/15/10/10/10/5);
       p. 4 translation into the simulation environment; p. 5 Cycle 3 panel criteria.
 
+  - id: SRC_FF_SUBMISSION_TEMPLATE
+    title: "Future Force: The Autonomous Warfare Challenge - Official Written Submission Template"
+    author: null
+    publisher: Vanderbilt Institute of National Security
+    year: 2026
+    url: scenario/official/Future_Force_Submission_Template.pdf
+    kind: other
+    verified: true
+    accessed: '2026-12-20'
+    notes: >-
+      Official competition document (3 pp.), published on
+      vanderbilt.edu/national-security/research-challenge; local copy in scenario/official/ with a
+      pdftotext transcript (page breaks preserved). Read in session 2026-12-20. p. 1 submission
+      checklist (abstract max 500 words; thesis 5-10 pages double-spaced, references excluded;
+      CONOPS required shell, cover + minimum three content slides; video max 3 minutes) and cover
+      information fields (force design title, team name, Research Challenge ID, faculty adviser,
+      student point of contact); p. 2 abstract and the six suggested thesis content areas
+      (organisational guidance, not mandatory headings); p. 3 AI Use Disclosure, References,
+      related required submissions.
+
+  - id: SRC_FF_CONOPS_SHELL
+    title: "Future Force: The Autonomous Warfare Challenge - Concept of Operations Submission Shell"
+    author: null
+    publisher: Vanderbilt Institute of National Security
+    year: 2026
+    url: scenario/official/Future_Force_CONOPS_Shell.pdf
+    kind: other
+    verified: true
+    accessed: '2026-12-20'
+    notes: >-
+      Official competition document (7 pp.), local copy in scenario/official/ with a pdftotext
+      transcript. Read in session 2026-12-20. p. 2 orientation (cover sheet + at least three
+      slides); p. 3 cover sheet contents; p. 4 Slide 1 force design (line and block diagram,
+      crewed/uncrewed/autonomous legend); p. 5 Slide 2 concept on the scenario terrain; p. 6 Slide 3
+      decision index (required decisions commence phase, commit the reserve, withdraw; up to 14
+      lines; workbook [TeamName]_DSM_[date].xlsx); p. 7 submission checklist (16:9, exported as PDF
+      [and native file], file names [TeamName]_CONOPS_[date] and [TeamName]_DSM_[date].xlsx).
+
+  - id: SRC_FF_DSM_TEMPLATE
+    title: "Future Force: The Autonomous Warfare Challenge - BLUFOR Decision Support Matrix (DSM) Template"
+    author: null
+    publisher: Vanderbilt Institute of National Security
+    year: 2026
+    url: scenario/official/Future_Force_Challenge_Decision_Support_Matrix_BLUFOR_Template.pdf
+    kind: other
+    verified: true
+    accessed: '2026-12-20'
+    notes: >-
+      Official competition document (PDF print of the Excel template, 7 pp.), local copy in
+      scenario/official/ with a pdftotext transcript. Read in session 2026-12-20. p. 1 instructions
+      ("BLUFOR DSM" is the one required sheet; Slide 3 Index sheet; 8 to 14 decisions; If / And /
+      Then; who decides = Human, Human on the loop or Autonomy; fallback; delays / rules); p. 3 DSM
+      sheet columns; p. 4 Slide 3 Index; pp. 5-6 Lists sheet.
+
+  - id: SRC_FF_CODE_OF_CONDUCT
+    title: "Future Force: The Autonomous Warfare Challenge - Student Code of Conduct"
+    author: null
+    publisher: Vanderbilt Institute of National Security
+    year: 2026
+    url: scenario/official/Future_Force_Student_Code_of_Conduct.pdf
+    kind: other
+    verified: true
+    accessed: '2026-12-20'
+    notes: >-
+      Official competition document (3 pp.), local copy in scenario/official/ with a pdftotext
+      transcript. Read in session 2026-12-20. p. 1 sections 1-3 (intellectual honesty, student
+      authorship, responsible and transparent AI use); p. 2 sections 4-6 (respectful participation,
+      fair competition, judging decisions final); p. 3 section 7 (administration; duty to report a
+      material error) and the student acknowledgment to be signed (name, institution, team,
+      signature, date).
+
   # ------------------------------------------------------------------------------------------
   # Method: combat modelling, wargaming, force ratios
   # ------------------------------------------------------------------------------------------

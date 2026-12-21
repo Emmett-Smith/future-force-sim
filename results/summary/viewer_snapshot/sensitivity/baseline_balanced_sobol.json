@@ -1,0 +1,80 @@
+{
+  "job_id": "sens_baseline_balanced",
+  "design_id": "baseline_balanced",
+  "method": "sobol",
+  "baseline_score": 73.40629805597314,
+  "params": [
+    {
+      "param": "autonomy_pk_mult",
+      "assumption": "A-AUT-02",
+      "description": "Pk multiplier for Blue uncrewed systems engaging at HOTL/AUTONOMOUS (Red: A-AUT-05)",
+      "low": 0.5,
+      "high": 1.2,
+      "score_low": 71.43812157821307,
+      "score_high": 75.64778607731802,
+      "swing": 4.209664499104946,
+      "S1": 0.21690549904872794,
+      "ST": 0.5173782260158979
+    },
+    {
+      "param": "track_quality_window_s",
+      "assumption": "A-DET-09",
+      "description": "Window for track quality: quality = P(detected within the window) = 1-(1-Pd_tick)^(window/dt), floored at 0.3; makes track quality (and positive ID, quality >= 0.5) independent of the tick length",
+      "low": 30.0,
+      "high": 180.0,
+      "score_low": 74.69377776044288,
+      "score_high": 73.36692619884239,
+      "swing": -1.326851561600492,
+      "S1": 0.1592487552778239,
+      "ST": 0.24658416721984278
+    },
+    {
+      "param": "red_ad_mult",
+      "assumption": "A-RED-04",
+      "description": "Scales Red air-defense/C-UAS effectiveness",
+      "low": 0.5,
+      "high": 1.5,
+      "score_low": 73.20192227483297,
+      "score_high": 72.52595296430444,
+      "swing": -0.6759693105285294,
+      "S1": -0.09421857692168985,
+      "ST": 0.20924445832819216
+    },
+    {
+      "param": "prepared_defense_mult",
+      "assumption": "A-ATT-03",
+      "description": "Pk multiplier vs. fully prepared (dug-in) defenders",
+      "low": 0.3,
+      "high": 0.8,
+      "score_low": 75.43183815843915,
+      "score_high": 71.77379897522408,
+      "swing": -3.6580391832150667,
+      "S1": 0.10254648459452478,
+      "ST": 0.16822468800922538
+    },
+    {
+      "param": "autonomy_pd_mult",
+      "assumption": "A-AUT-01",
+      "description": "Detection multiplier for Blue uncrewed systems' onboard autonomy (Red: A-AUT-04)",
+      "low": 0.5,
+      "high": 1.2,
+      "score_low": 72.13240454184344,
+      "score_high": 73.44819404486368,
+      "swing": 1.3157895030202411,
+      "S1": -0.02707580113855115,
+      "ST": 0.12324645895967969
+    },
+    {
+      "param": "c2_processing_s",
+      "assumption": "A-C2-06",
+      "description": "Staff processing time at a CP for shared tracks",
+      "low": 15.0,
+      "high": 300.0,
+      "score_low": 72.6028133999418,
+      "score_high": 74.22109500638565,
+      "swing": 1.6182816064438583,
+      "S1": -0.1459142505928117,
+      "ST": 0.07172065505757735
+    }
+  ]
+}

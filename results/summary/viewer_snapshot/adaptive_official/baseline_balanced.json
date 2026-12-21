@@ -1,0 +1,224 @@
+{
+  "design": "baseline_balanced",
+  "standard_coa": "official_standard",
+  "standard_score": 57.38012865085738,
+  "worst_score": 56.30939670605409,
+  "worst_coa": {
+    "id": "official_se1_main",
+    "name": "Main effort shifts west: airport first, reserve follows SE1",
+    "description": "Red reweights to the western avenue after recon finds the eastern avenue strongly held: SE2 follows SE1 to the airport.",
+    "main_axis": "AA_NORTH",
+    "force_split": {
+      "AA_NORTH": 0.3,
+      "AA_SOUTH": 0.3
+    },
+    "reserve_fraction": 0.4,
+    "h_hour_h": 6.0,
+    "attack_type": "deliberate",
+    "prep_fires_h": 1.0,
+    "ew_intensity": 0.5,
+    "uas_intensity": 0.6,
+    "cyber_intensity": 0.5,
+    "maritime_intensity": 0.6,
+    "feint": null,
+    "objective_priority": [
+      "OBJ_AIRPORT",
+      "OBJ_CAMP",
+      "OBJ_PORT"
+    ],
+    "speed_mult": 1.0,
+    "breakpoint": null,
+    "commit_reserve_on": "follow_and_assume",
+    "assignments": {
+      "R_ME_IFV": "AA_SOUTH",
+      "R_ME_TK": "AA_SOUTH",
+      "R_ME_PLOW": "AA_SOUTH",
+      "R_SE1_IFV": "AA_NORTH",
+      "R_SE1_TK": "AA_NORTH",
+      "R_SE1_PLOW": "AA_NORTH"
+    },
+    "adapt_on_stall": true,
+    "tags": []
+  },
+  "evaluations": 17,
+  "seeds_per_eval": 3,
+  "wall_s": 88.8,
+  "history": [
+    {
+      "eval": 1,
+      "coa_id": "official_standard",
+      "score": 57.38012865085738,
+      "best": 57.38012865085738,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 2,
+      "coa_id": "official_se1_main",
+      "score": 56.30939670605409,
+      "best": 56.30939670605409,
+      "main_axis": "AA_NORTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 3,
+      "coa_id": "official_valley",
+      "score": 57.63971722021399,
+      "best": 56.30939670605409,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 4,
+      "coa_id": "official_southbank",
+      "score": 57.38029781078156,
+      "best": 56.30939670605409,
+      "main_axis": "AA_SOUTHBANK",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 5,
+      "coa_id": "official_swarm_night",
+      "score": 58.029936093427956,
+      "best": 56.30939670605409,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 18.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 1.0
+    },
+    {
+      "eval": 6,
+      "coa_id": "official_littoral_cyber",
+      "score": 56.89119698023407,
+      "best": 56.30939670605409,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 7,
+      "coa_id": "official_hasty",
+      "score": 63.11104577014945,
+      "best": 56.30939670605409,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 3.0,
+      "attack_type": "hasty",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 8,
+      "coa_id": "official_three_axes",
+      "score": 81.28299023866931,
+      "best": 56.30939670605409,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 9,
+      "coa_id": "adaptive-0008",
+      "score": 67.24119503031982,
+      "best": 56.30939670605409,
+      "main_axis": "AA_SOUTHBANK",
+      "h_hour_h": 6.211,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 10,
+      "coa_id": "adaptive-0009",
+      "score": 69.59376832156623,
+      "best": 56.30939670605409,
+      "main_axis": "AA_NORTH",
+      "h_hour_h": 6.0,
+      "attack_type": "hasty",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 11,
+      "coa_id": "adaptive-0010",
+      "score": 70.43080653065022,
+      "best": 56.30939670605409,
+      "main_axis": "AA_NORTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 12,
+      "coa_id": "adaptive-0011",
+      "score": 68.71643550694996,
+      "best": 56.30939670605409,
+      "main_axis": "AA_NORTH",
+      "h_hour_h": 5.758,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 13,
+      "coa_id": "adaptive-0012",
+      "score": 70.02692781588813,
+      "best": 56.30939670605409,
+      "main_axis": "AA_NORTH",
+      "h_hour_h": 6.0,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 14,
+      "coa_id": "adaptive-0013",
+      "score": 70.34024159591802,
+      "best": 56.30939670605409,
+      "main_axis": "AA_SOUTHBANK",
+      "h_hour_h": 6.179,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.5,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 15,
+      "coa_id": "adaptive-0014",
+      "score": 64.63539697737859,
+      "best": 56.30939670605409,
+      "main_axis": "AA_NORTH",
+      "h_hour_h": 4.658,
+      "attack_type": "deliberate",
+      "ew_intensity": 0.347,
+      "uas_intensity": 0.6
+    },
+    {
+      "eval": 16,
+      "coa_id": "adaptive-0015",
+      "score": 68.63663176905673,
+      "best": 56.30939670605409,
+      "main_axis": "AA_SOUTH",
+      "h_hour_h": 6.0,
+      "attack_type": "hasty",
+      "ew_intensity": 0.399,
+      "uas_intensity": 0.6
+    }
+  ]
+}

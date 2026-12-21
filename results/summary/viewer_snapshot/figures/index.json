@@ -1,0 +1,65 @@
+{
+  "score_distributions": {
+    "name": "score_distributions",
+    "title": "Score distribution per design",
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "created": "2026-12-19T04:01:15+00:00"
+  },
+  "criteria_radar": {
+    "name": "criteria_radar",
+    "title": "Cycle 2 criteria per design",
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "created": "2026-12-19T04:01:15+00:00"
+  },
+  "variant_heatmap": {
+    "name": "variant_heatmap",
+    "title": "Mean score by design and ensemble variant",
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "created": "2026-12-19T04:01:15+00:00"
+  },
+  "three_run_average": {
+    "name": "three_run_average",
+    "title": "Distribution of 3-run averages",
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "created": "2026-12-19T04:01:15+00:00"
+  },
+  "tornado_baseline_balanced": {
+    "name": "tornado_baseline_balanced",
+    "title": "Tornado: baseline_balanced",
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "created": "2026-12-19T04:01:16+00:00"
+  },
+  "pareto_front": {
+    "name": "pareto_front",
+    "title": "Optimizer Pareto front",
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "created": "2026-12-19T04:01:16+00:00"
+  },
+  "tornado_hybrid_resilient": {
+    "name": "tornado_hybrid_resilient",
+    "title": "Tornado: hybrid_resilient",
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "created": "2026-12-19T04:01:16+00:00"
+  }
+}

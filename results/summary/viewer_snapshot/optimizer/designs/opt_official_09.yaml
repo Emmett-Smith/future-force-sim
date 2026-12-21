@@ -1,0 +1,941 @@
+design:
+  id: opt_official_09
+  name: Autonomy-Max (uncrewed forward, crewed in depth) (repositioned for the official
+    axis) [optimized official_g02_t0023]
+  description: 'Optimizer output (official, rank 9): robust 85.7, mean 86.2, std 0.9,
+    cost $742M. Uncrewed-heavy design that keeps people out of the first fight. Armed
+    and ISR UGVs, UAS, a swarm package and massed loitering munitions fight forward
+    in rural EA EAST under human-on-the-loop supervision, with pre-delegated autonomous
+    engagement inside EA EAST only (ROE). One crewed mechanized company and an infantry
+    platoon provide the reserve and the city defense. Dense mesh relays, two aerostats
+    and pLEO SATCOM keep the network up. COST ASSUMPTIONS (notional, pending catalogs):
+    armed UGV 1.5M, ISR UGV 0.15M, G1 0.02M, G2 0.25M, G3 2M, MALE 20M, swarm package
+    1.5M, small LM 0.07M, large LM 0.15M, attack USV 0.6M, patrol USV 2M, aerostat
+    6M, relay 0.4M, IFV 4.5M, SHORAD 12M, MRAD 25M. Estimated total ~0.48B USD, ~280
+    personnel.
+
+
+    REPOSITIONED by scripts/reposition_for_official.py (D-036): main belt on the eastern
+    E20 avenue (Red main effort), reserve on the city crossings, airport defence unchanged.
+    Same force as the original.'
+  author: c2-autonomy
+  version: '0.2'
+  concept: 'Trade machines for people. An uncrewed belt of armed UGVs at the obstacle
+    sites east of the Vessa and loitering munitions in EA EAST attrit Red from PL
+    ALPHA to PL CHARLIE; G2/G3/MALE UAS and ISR UGVs give a persistent picture and
+    cue fires. Autonomy is human-on-the-loop wherever the network holds and pre-delegated
+    autonomous (engage within ROE, EA EAST only) when Red jams it, so the belt keeps
+    fighting cut off. The single crewed mechanized company stays in depth as the reserve;
+    crewed exposure is minimal. Main CP at Camp, TAC CP and an alternate CP at the
+    Port; six relays and two aerostats make a meshed, jam-resistant network.
+
+    '
+  c2_nodes:
+  - id: C2_MAIN
+    name: JFN Main CP (Camp Oland)
+    kind: main_cp
+    position:
+      named: CP_MAIN
+      spread_m: 400.0
+    platform: blue_cp_main
+    redundancy: 1
+  - id: C2_TAC
+    name: Uncrewed Systems TAC CP
+    kind: tac_cp
+    position:
+      named: CP_TAC
+      spread_m: 400.0
+    platform: blue_cp_tac
+    parent: C2_MAIN
+    redundancy: 1
+  - id: C2_ALT
+    name: Alternate CP (Port)
+    kind: main_cp
+    position:
+      named: CP_ALT
+      spread_m: 400.0
+    platform: blue_cp_tac
+    parent: C2_MAIN
+    redundancy: 1
+  - id: C2_RELAY_N
+    name: Hogberg Relay
+    kind: relay
+    position:
+      named: RELAY_HOGBERG
+      spread_m: 400.0
+    platform: blue_relay_node
+    parent: C2_TAC
+    redundancy: 1
+  - id: C2_RELAY_C
+    name: Camp Heights Relay
+    kind: relay
+    position:
+      named: RELAY_HEIGHTS
+      spread_m: 400.0
+    platform: blue_relay_node
+    parent: C2_TAC
+    redundancy: 1
+  - id: C2_RELAY_FN
+    name: Forward Relay North
+    kind: relay
+    position:
+      xy:
+      - 22500.0
+      - 9000.0
+      spread_m: 400.0
+    platform: blue_relay_node
+    parent: C2_TAC
+    redundancy: 1
+  - id: C2_RELAY_FC
+    name: Forward Relay Central
+    kind: relay
+    position:
+      xy:
+      - 22500.0
+      - 9000.0
+      spread_m: 400.0
+    platform: blue_relay_node
+    parent: C2_TAC
+    redundancy: 1
+  - id: C2_RELAY_FS
+    name: Forward Relay South
+    kind: relay
+    position:
+      xy:
+      - 22500.0
+      - 9000.0
+      spread_m: 400.0
+    platform: blue_relay_node
+    parent: C2_TAC
+    redundancy: 1
+  - id: C2_RELAY_S
+    name: Airfield Relay
+    kind: relay
+    position:
+      named: LS_AIRFIELD
+      spread_m: 400.0
+    platform: blue_relay_node
+    parent: C2_TAC
+    redundancy: 1
+  - id: C2_AEROSTAT_N
+    name: Aerostat North
+    kind: aerostat
+    position:
+      xy:
+      - 22500.0
+      - 9000.0
+      spread_m: 400.0
+    platform: blue_relay_aerostat
+    parent: C2_MAIN
+    redundancy: 1
+  - id: C2_AEROSTAT_S
+    name: Aerostat South
+    kind: aerostat
+    position:
+      xy:
+      - 22500.0
+      - 9000.0
+      spread_m: 400.0
+    platform: blue_relay_aerostat
+    parent: C2_MAIN
+    redundancy: 1
+  elements:
+  - id: UGV_ARMED_N
+    name: Armed UGV platoon North
+    platform: blue_ugv_armed_medium
+    quantity: 12
+    autonomy: human_on_the_loop
+    lost_link: continue_last_order
+    mission: defend
+    position:
+      named: OBS_N
+      spread_m: 400.0
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: UGV_ARMED_C
+    name: Armed UGV platoon Central
+    platform: blue_ugv_armed_medium
+    quantity: 6
+    autonomy: autonomous_within_constraints
+    lost_link: continue_last_order
+    mission: defend
+    position:
+      named: OBS_S
+      spread_m: 400.0
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: UGV_ARMED_S
+    name: Armed UGV platoon South
+    platform: blue_ugv_armed_medium
+    quantity: 12
+    autonomy: human_on_the_loop
+    lost_link: continue_last_order
+    mission: defend
+    position:
+      named: OBS_C
+      spread_m: 400.0
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: UGV_ISR
+    name: ISR UGV screen
+    platform: blue_ugv_isr_small
+    quantity: 15
+    autonomy: human_in_the_loop
+    lost_link: continue_last_order
+    mission: screen
+    position:
+      named: OP_S
+      spread_m: 400.0
+    area: EA_EAST
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: OBST_UGV
+    name: Obstacle systems (remote-emplaced)
+    platform: blue_obstacle_system
+    quantity: 2
+    mission: obstacle
+    position:
+      named: OBS_S
+      spread_m: 400.0
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: LM_S
+    name: Small loitering munitions
+    platform: blue_lm_small
+    quantity: 225
+    autonomy: human_in_the_loop
+    lost_link: hold
+    mission: strike
+    position:
+      named: LS_CAMP
+      spread_m: 400.0
+    area: EA_EAST
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: LM_L
+    name: Large loitering munitions
+    platform: blue_lm_large
+    quantity: 90
+    autonomy: human_on_the_loop
+    lost_link: continue_last_order
+    mission: strike
+    position:
+      named: LS_AIRFIELD
+      spread_m: 400.0
+    area: EA_EAST
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: SWARM
+    name: Autonomous swarm packages
+    platform: blue_uas_swarm
+    quantity: 6
+    autonomy: autonomous_within_constraints
+    lost_link: autonomous_engage_within_roe
+    mission: strike
+    position:
+      named: LS_CAMP
+      spread_m: 400.0
+    area: EA_EAST
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: ROCKETS
+    name: Rocket platoon
+    platform: blue_rocket_launcher
+    quantity: 3
+    mission: strike
+    position:
+      named: FP_2
+      spread_m: 400.0
+    area: DEEP
+    parent: C2_MAIN
+    relationship: GS
+    reserve: false
+    notes: ''
+  - id: QUAD
+    name: Quadcopter swarm ISR
+    platform: blue_uas_g1_quad
+    quantity: 90
+    autonomy: autonomous_within_constraints
+    lost_link: return_to_base
+    mission: screen
+    position:
+      named: BP_S2
+      spread_m: 400.0
+    area: SOUTH
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: G2_N
+    name: G2 ISR UAS North
+    platform: blue_uas_g2_isr
+    quantity: 8
+    autonomy: human_on_the_loop
+    lost_link: continue_last_order
+    mission: screen
+    position:
+      named: OP_N
+      spread_m: 400.0
+    area: NORTH
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: G2_S
+    name: G2 ISR UAS South
+    platform: blue_uas_g2_isr
+    quantity: 12
+    autonomy: human_on_the_loop
+    lost_link: continue_last_order
+    mission: screen
+    position:
+      named: OP_C
+      spread_m: 400.0
+    area: CENTRAL
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: G3
+    name: G3 ISR UAS
+    platform: blue_uas_g3_isr
+    quantity: 12
+    autonomy: human_on_the_loop
+    lost_link: continue_last_order
+    mission: screen
+    position:
+      named: OP_S
+      spread_m: 400.0
+    start:
+      named: LS_AIRFIELD
+      spread_m: 400.0
+    area: DEEP
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: MALE
+    name: MALE armed UAS
+    platform: blue_uas_g4_male
+    quantity: 0
+    autonomy: human_on_the_loop
+    lost_link: return_to_base
+    mission: screen
+    position:
+      sector: DEEP
+      spread_m: 400.0
+    start:
+      named: LS_AIRFIELD
+      spread_m: 400.0
+    area: DEEP
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: SPACE_ISR
+    name: Commercial space ISR tasking
+    platform: blue_space_isr_service
+    quantity: 1
+    mission: screen
+    position:
+      named: CP_MAIN
+      spread_m: 400.0
+    area: DEEP
+    parent: C2_MAIN
+    relationship: GS
+    reserve: false
+    notes: ''
+  - id: ESM
+    name: ESM sensors
+    platform: blue_esm_sensor
+    quantity: 12
+    mission: screen
+    position:
+      named: RELAY_HOGBERG
+      spread_m: 400.0
+    area: EA_EAST
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: EW_POD
+    name: Airborne EW pods
+    platform: blue_ew_uas_pod
+    quantity: 5
+    autonomy: human_on_the_loop
+    mission: ew_support
+    position:
+      named: OP_S
+      spread_m: 400.0
+    area: EA_EAST
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: MECH_RES
+    name: A Co (Mech) - Reserve
+    platform: blue_ifv
+    quantity: 12
+    mission: reserve
+    position:
+      named: BP_C3
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: true
+    notes: ''
+  - id: INF_CITY
+    name: Infantry platoon (Oland City)
+    platform: blue_inf_squad
+    quantity: 8
+    mission: defend
+    position:
+      named: BP_CITY
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: SHORAD
+    name: SHORAD section
+    platform: blue_shorad
+    quantity: 0
+    mission: air_defense
+    position:
+      named: AD_CAMP
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: MRAD
+    name: MRAD launcher
+    platform: blue_mrad
+    quantity: 2
+    mission: air_defense
+    position:
+      named: AD_CAMP
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: CUAS_K
+    name: Kinetic C-UAS
+    platform: blue_cuas_kinetic
+    quantity: 0
+    mission: air_defense
+    position:
+      named: AD_PORT
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: CUAS_RF
+    name: RF C-UAS
+    platform: blue_cuas_rf
+    quantity: 20
+    mission: air_defense
+    position:
+      named: LS_CAMP
+      spread_m: 400.0
+    parent: C2_TAC
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: CYBER
+    name: Defensive cyber team
+    platform: blue_cyber_team
+    quantity: 0
+    mission: ew_support
+    position:
+      named: CP_MAIN
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: SATCOM
+    name: pLEO SATCOM terminals
+    platform: blue_pleo_satcom
+    quantity: 0
+    mission: c2
+    position:
+      named: CP_MAIN
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: ALT_PNT
+    name: Assured PNT
+    platform: blue_alt_pnt
+    quantity: 2
+    mission: c2
+    position:
+      named: CP_MAIN
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: USV_P
+    name: Patrol USVs
+    platform: blue_usv_patrol
+    quantity: 6
+    autonomy: human_in_the_loop
+    lost_link: continue_last_order
+    mission: patrol
+    position:
+      named: PB_LITTORAL
+      spread_m: 400.0
+    parent: C2_ALT
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: USV_A
+    name: Attack USVs
+    platform: blue_usv_attack
+    quantity: 0
+    autonomy: human_on_the_loop
+    lost_link: hold
+    mission: patrol
+    position:
+      named: PB_HARBOR
+      spread_m: 400.0
+    parent: C2_ALT
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: HARBOR_SENS
+    name: Harbor sensors
+    platform: blue_harbor_sensor
+    quantity: 2
+    mission: screen
+    position:
+      named: BERTH_PORT
+      spread_m: 400.0
+    area: LITTORAL
+    parent: C2_ALT
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: MCM
+    name: MCM UUVs
+    platform: blue_uuv_mcm
+    quantity: 0
+    autonomy: human_on_the_loop
+    mission: patrol
+    position:
+      named: PB_HARBOR
+      spread_m: 400.0
+    parent: C2_ALT
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: LOG_UGV
+    name: Resupply UGVs
+    platform: blue_ugv_resupply
+    quantity: 24
+    autonomy: human_on_the_loop
+    mission: sustain
+    position:
+      named: SP_CAMP
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: CHARGERS
+    name: UxS charging stations
+    platform: blue_charging_station
+    quantity: 10
+    mission: sustain
+    position:
+      named: LS_CAMP
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: LOG_TRUCKS
+    name: Supply trucks
+    platform: blue_supply_truck
+    quantity: 0
+    mission: sustain
+    position:
+      named: SP_CAMP
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: ''
+  - id: opt_add_0
+    name: Add-on blue_uas_g1_quad (south)
+    platform: blue_uas_g1_quad
+    quantity: 24
+    mission: screen
+    position:
+      named: OP_S
+      spread_m: 400.0
+    area: SOUTH
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: added by optimizer
+  - id: opt_add_2
+    name: Add-on blue_lm_small (central)
+    platform: blue_lm_small
+    quantity: 24
+    mission: strike
+    position:
+      named: LS_CAMP
+      spread_m: 400.0
+    area: EA_EAST
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: added by optimizer
+  - id: opt_add_3
+    name: Add-on blue_lm_large (north)
+    platform: blue_lm_large
+    quantity: 36
+    mission: strike
+    position:
+      named: LS_AIRFIELD
+      spread_m: 400.0
+    area: EA_EAST
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: added by optimizer
+  - id: opt_add_4
+    name: Add-on blue_mortar_120 (central)
+    platform: blue_mortar_120
+    quantity: 12
+    mission: strike
+    position:
+      named: FP_1
+      spread_m: 400.0
+    area: EA_EAST
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: added by optimizer
+  - id: opt_add_6
+    name: Add-on blue_shorad (south)
+    platform: blue_shorad
+    quantity: 4
+    mission: air_defense
+    position:
+      named: AD_CAMP
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: added by optimizer
+  - id: opt_add_7
+    name: Add-on blue_mrad (central)
+    platform: blue_mrad
+    quantity: 1
+    mission: air_defense
+    position:
+      named: AD_CAMP
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: added by optimizer
+  - id: opt_add_8
+    name: Add-on blue_cuas_rf (central)
+    platform: blue_cuas_rf
+    quantity: 12
+    mission: air_defense
+    position:
+      named: AD_CAMP
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: added by optimizer
+  - id: opt_add_9
+    name: Add-on blue_cuas_kinetic (north)
+    platform: blue_cuas_kinetic
+    quantity: 5
+    mission: air_defense
+    position:
+      named: AD_CAMP
+      spread_m: 400.0
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: added by optimizer
+  - id: opt_add_10
+    name: Add-on blue_ew_uas_pod (south)
+    platform: blue_ew_uas_pod
+    quantity: 9
+    mission: ew_support
+    position:
+      named: BP_S1
+      spread_m: 400.0
+    area: SOUTH
+    parent: C2_MAIN
+    relationship: OPCON
+    reserve: false
+    notes: added by optimizer
+  decision_points:
+  - id: DP1
+    name: Commit the crewed reserve
+    description: Commit A Co (Mech) only once Red's main effort is across PL CHARLIE
+      on an identified axis (uncrewed belt fights first).
+    trigger:
+      kind: phase_line_crossed
+      params:
+        phase_line: PL_CHARLIE
+        min_strength_frac: 0.2
+    authority: JFN Commander (Main CP)
+    decision_time_s: 600.0
+    options:
+    - id: COMMIT_N
+      name: Block north at Hogberg
+      description: ''
+      actions:
+      - kind: commit_reserve
+        params:
+          elements:
+          - MECH_RES
+          to: BP_N2
+          mission: defend
+      when:
+        red_axis: AA_NORTH
+    - id: COMMIT_S
+      name: Block south at the Airfield
+      description: ''
+      actions:
+      - kind: commit_reserve
+        params:
+          elements:
+          - MECH_RES
+          to: BP_C2
+          mission: defend
+      when:
+        red_axis: AA_CENTRAL
+    - id: COMMIT_C
+      name: Block central at Camp Heights
+      description: ''
+      actions:
+      - kind: commit_reserve
+        params:
+          elements:
+          - MECH_RES
+          to: BP_C3
+          mission: defend
+      when: {}
+    default_option: COMMIT_C
+    contingency: If the Main CP is cut off, A Co defends BP Central 2 (Camp Heights)
+      by default.
+    once: true
+  - id: DP2
+    name: Release autonomous engagement in EA EAST
+    description: When the network degrades, pre-delegated authority switches the armed
+      uncrewed belt to autonomous within ROE (EA EAST only).
+    trigger:
+      kind: comms_degraded
+      params:
+        threshold: 0.75
+        hold_s: 180
+    authority: JFN Commander (pre-delegated)
+    decision_time_s: 30.0
+    options:
+    - id: RELEASE
+      name: Release autonomous engagement (EA EAST)
+      description: ''
+      actions:
+      - kind: set_autonomy
+        params:
+          elements:
+          - UGV_ARMED_N
+          - UGV_ARMED_C
+          - UGV_ARMED_S
+          - LM_L
+          level: autonomous_within_constraints
+          lost_link: autonomous_engage_within_roe
+      - kind: emcon
+        params:
+          elements:
+          - C2_TAC
+          enabled: true
+      when: {}
+    default_option: RELEASE
+    contingency: Pre-delegated; lost-link behaviour is already autonomous-engage within
+      ROE.
+    once: true
+  - id: DP3
+    name: Retask ISR to restore coverage
+    description: ''
+    trigger:
+      kind: isr_coverage_below
+      params:
+        sector: EA_EAST
+        threshold: 0.4
+        hold_s: 300
+    authority: Autonomous ISR manager (pre-delegated)
+    decision_time_s: 60.0
+    options:
+    - id: RETASK_N
+      name: Mass ISR north
+      description: ''
+      actions:
+      - kind: retask_isr
+        params:
+          elements:
+          - G2_S
+          - G3
+          - QUAD
+          area: NORTH
+      when:
+        red_axis: AA_NORTH
+    - id: RETASK
+      name: Fill EA EAST gaps with G2/G3 and quadcopters
+      description: ''
+      actions:
+      - kind: retask_isr
+        params:
+          elements:
+          - G2_N
+          - G2_S
+          - G3
+          - QUAD
+          area: EA_EAST
+      when: {}
+    default_option: RETASK
+    contingency: Pre-delegated retasking executes on the platforms.
+    once: true
+  - id: DP4
+    name: Pull the uncrewed belt back to the river
+    description: When the forward belt drops below 40%, withdraw survivors to the
+      west-bank battle positions.
+    trigger:
+      kind: blue_strength_below
+      params:
+        units:
+        - UGV_ARMED_N
+        - UGV_ARMED_C
+        - UGV_ARMED_S
+        threshold: 0.4
+    authority: TF Commander (TAC CP)
+    decision_time_s: 300.0
+    options:
+    - id: WITHDRAW
+      name: Withdraw belt to PL CHARLIE battle positions
+      description: ''
+      actions:
+      - kind: withdraw
+        params:
+          elements:
+          - UGV_ARMED_N
+          to: BP_N1
+      - kind: withdraw
+        params:
+          elements:
+          - UGV_ARMED_C
+          to: BP_S2
+      - kind: withdraw
+        params:
+          elements:
+          - UGV_ARMED_S
+          to: BP_C1
+      when: {}
+    default_option: WITHDRAW
+    contingency: Armed UGVs keep fighting in place (autonomous within ROE).
+    once: true
+  - id: DP5
+    name: Transfer command to the alternate CP
+    description: ''
+    trigger:
+      kind: c2_node_lost
+      params:
+        node: C2_MAIN
+    authority: JFN Deputy Commander (Alternate CP)
+    decision_time_s: 300.0
+    options:
+    - id: ALT_TAKES
+      name: Alternate CP assumes command
+      description: ''
+      actions:
+      - kind: relocate_c2
+        params:
+          node: C2_MAIN
+          to: C2_ALT
+      when: {}
+    default_option: ALT_TAKES
+    contingency: Automatic succession Main > Alternate > TAC.
+    once: true
+  - id: DP6
+    name: Activate the obstacle belt on the main axis
+    description: ''
+    trigger:
+      kind: phase_line_crossed
+      params:
+        phase_line: PL_ALPHA
+        min_strength_frac: 0.2
+    authority: TF Commander (TAC CP)
+    decision_time_s: 300.0
+    options:
+    - id: OBS_NORTH
+      name: Obstacle belt North
+      description: ''
+      actions:
+      - kind: activate_obstacle
+        params:
+          site: OBS_N
+          elements:
+          - OBST_UGV
+      when:
+        red_axis: AA_NORTH
+    - id: OBS_CENTRAL
+      name: Obstacle belt South
+      description: ''
+      actions:
+      - kind: activate_obstacle
+        params:
+          site: OBS_C
+          elements:
+          - OBST_UGV
+      when:
+        red_axis: AA_CENTRAL
+    - id: OBS_SOUTH
+      name: Obstacle belt Central
+      description: ''
+      actions:
+      - kind: activate_obstacle
+        params:
+          site: OBS_S
+          elements:
+          - OBST_UGV
+      when: {}
+    default_option: OBS_SOUTH
+    contingency: Central belt by default.
+    once: true
+  tags:
+  - autonomy_heavy
+  - optimizer
+  - sample
+  - uncrewed_heavy
