@@ -62,7 +62,14 @@ def mark_engaged(world: Any, shooter: Any, track: Any) -> float | None:
     track.engaged_by.add(shooter.id)
     if track.t_first_engaged is None:
         track.t_first_engaged = world.t
-        return world.t - track.t_first
+        # Sensor-to-shooter latency (D-042): measured from first detection, but not from before the Red
+        # attack starts (H-hour). Otherwise a Red unit seen in its assembly area hours before it moves
+        # scores as a multi-hour "latency" although nothing could or should have engaged it yet.
+        t0 = float(track.t_first)
+        coa = getattr(world, "coa", None)
+        if coa is not None and getattr(shooter, "side", None) is not None and shooter.side.value == "blue":
+            t0 = max(t0, float(getattr(coa, "h_hour_h", 0.0)) * 3600.0)
+        return max(0.0, world.t - t0)
     return None
 
 
