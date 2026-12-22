@@ -5,6 +5,7 @@ import { fmtDPlus } from "../lib/format";
 import { nameIndex } from "../lib/narrate";
 import { buildStory } from "../lib/story";
 import { useStore } from "../store";
+import { useBriefing } from "./BriefingPlayer";
 import { Empty } from "./common";
 
 const KIND_TAG: Record<string, { label: string; intent: "primary" | "danger" | "warning" | "success" | "none" }> = {
@@ -46,7 +47,10 @@ export default function StoryPanel() {
   return (
     <div className="ffs-story ffs-pad" data-testid="story">
       <div className="ffs-story-head">
-        <div className="ffs-story-headline">{story.headline}</div>
+        <div className="ffs-story-top">
+          <div className="ffs-story-headline ffs-grow">{story.headline}</div>
+          <Button small intent="primary" icon="video" text="Play as briefing" title="Full-screen narrated walkthrough of this battle (about 3 minutes), ready to screen-record" onClick={() => useBriefing.getState().start()} data-testid="play-briefing" />
+        </div>
         <div className="ffs-muted ffs-small">{label}</div>
         <p className="ffs-story-lede">{story.lede}</p>
       </div>

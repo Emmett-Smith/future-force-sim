@@ -112,12 +112,12 @@ Order: the two fixes first, then A, then B in order, then the remaining calibrat
 1. Fill the official BLUFOR Decision Support Matrix (`[TeamName]_DSM_[date].xlsx`) from the design's decision points: the 3 required decisions (Commence Phase, Commit the reserve, Withdraw), If/And/Then, who decides (Human / Human on the loop / Autonomy), fallback, delays/rules, Slide 3 Index sheet, 8–14 decisions; follow scenario/official/Future_Force_Challenge_Decision_Support_Matrix_BLUFOR_Template.pdf exactly.
 2. CONOPS slides matching scenario/official/Future_Force_CONOPS_Shell.pdf: cover; Slide 1 line-and-block force diagram (crewed/uncrewed/autonomous legend, quantities, command/support relationships, enablers); Slide 2 concept on the scenario terrain (positions, movements, phases, numbered DP markers matching the DSM); Slide 3 decision index. 16:9 .pptx + high-res PNGs.
 3. Thesis and abstract draft generator mapped to the Cycle 1 rubric (15/25/25/20/15) with figures, tables, citations to package pages and ASSUMPTIONS; abstract ≤500 words; clearly marked DRAFT for the team to rewrite (AI-use disclosure applies).
-4. Briefing video mode: auto-play a replay with phase captions/callouts, ≤3 min, record MP4 720p+, room for voiceover.
+4. Briefing video mode: auto-play a replay with phase captions/callouts, ≤3 min, record MP4 720p+, room for voiceover. DONE 22 Dec (draft): "Play as briefing" in the What happened tab or `?briefing=<replay>`; `scripts/make_briefing_video.sh`; AI-voiced draft `exports/hybrid_resilient/briefing_video_draft.mp4` (1:52) + `briefing_script.md`. The team must rewrite and voice it themselves.
 5. Submission checklist page: every Vanderbilt requirement and deadline, Cycle 0 completeness check, self-score vs the Cycle 1 rubric.
 6. Team access via hosted link (covered by A).
-7. "What happened" after-action story: auto timeline of key moments; click jumps the map/replay.
-8. Click-a-unit info card: what it is, status, why it is doing what it is doing.
-9. What-if sliders on Results (e.g. drone effectiveness −30%, Red speed +20%) with quick re-score.
-10. Design advisor: plain-English tips from the weakest results.
+7. "What happened" after-action story: auto timeline of key moments; click jumps the map/replay. DONE 22 Dec (What happened tab; `web/src/lib/story.ts`).
+8. Click-a-unit info card: what it is, status, why it is doing what it is doing. DONE 22 Dec (`web/src/components/map/UnitCard.tsx`).
+9. What-if sliders on Results (e.g. drone effectiveness −30%, Red speed +20%) with quick re-score. DONE 22 Dec: estimate from the OAT study (official-scenario OAT re-run for hybrid_resilient and opt_official_v4_01).
+10. Design advisor: plain-English tips from the weakest results. DONE 22 Dec (Design tips card on Results; `web/src/lib/advisor.ts`).
 
 **Then:** remaining calibration (night halving of opposed advance, stochastic break-points, Red EW excursion, prepared-defence timing) and realism items (fog of war / COP, decoys, civilians and ROE / infrastructure damage, layered air-defence saturation, EW link budget).

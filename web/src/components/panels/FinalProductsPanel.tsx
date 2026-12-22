@@ -18,13 +18,15 @@ export interface ProductRow {
   bytes: number;
 }
 
-export type ProductKind = "thesis" | "abstract" | "conops" | "slide" | "dsm" | "questions" | "figure" | "other";
+export type ProductKind = "thesis" | "abstract" | "conops" | "slide" | "dsm" | "questions" | "figure" | "video" | "script" | "other";
 
 function productKind(r: ProductRow): ProductKind {
   const n = r.name.toLowerCase();
   if (n === "thesis_draft.md") return "thesis";
   if (n === "abstract_draft.md") return "abstract";
   if (n === "anticipated_questions.md") return "questions";
+  if (n === "briefing_script.md") return "script";
+  if (n.endsWith(".mp4")) return "video";
   if (n.endsWith(".pptx")) return "conops";
   if (n.endsWith(".xlsx")) return "dsm";
   if (n.endsWith(".png") && r.path.includes("/submission/")) return "slide";
@@ -38,6 +40,8 @@ const KIND: Record<ProductKind, { label: string; icon: IconName; order: number }
   conops: { label: "CONOPS slides (.pptx)", icon: "presentation", order: 3 },
   dsm: { label: "Decision Support Matrix (.xlsx)", icon: "th", order: 4 },
   questions: { label: "Anticipated judge questions", icon: "help", order: 5 },
+  video: { label: "Briefing video (draft, .mp4)", icon: "video", order: 0 },
+  script: { label: "Briefing video script", icon: "manually-entered-data", order: 6 },
   slide: { label: "CONOPS slide images", icon: "media", order: 6 },
   figure: { label: "Thesis figures", icon: "chart", order: 7 },
   other: { label: "Other files", icon: "folder-close", order: 8 },
@@ -129,7 +133,8 @@ export default function FinalProductsPanel() {
     );
 
   const docs = files.filter((f) => f.name.endsWith(".md"));
-  const downloads = files.filter((f) => ["conops", "dsm"].includes(productKind(f)));
+  const downloads = files.filter((f) => ["conops", "dsm", "video"].includes(productKind(f)));
+  const video = files.find((f) => productKind(f) === "video");
   const images = files.filter((f) => ["slide", "figure"].includes(productKind(f)));
 
   return (
@@ -199,6 +204,12 @@ export default function FinalProductsPanel() {
         </div>
 
         <div className="ffs-products-main">
+          {video && (
+            <div className="ffs-products-video">
+              <div className="ffs-section-head">Briefing video (AI-voiced draft)</div>
+              <video src={productUrl(video.path)} controls preload="metadata" data-testid="product-video-player" />
+            </div>
+          )}
           {open && open.name.endsWith(".md") && (
             <div className="ffs-products-doc" data-testid="product-doc">
               <Tag minimal icon={KIND[productKind(open)].icon}>

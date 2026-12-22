@@ -8,6 +8,7 @@ import { JobBanner } from "./components/shell/JobBanner";
 import { RunLocallyPage, ViewerBanner } from "./components/shell/ViewerMode";
 import { StepBar, TopBar } from "./components/TopBar";
 import { Tour } from "./components/tour/Tour";
+import { BriefingPlayer } from "./components/BriefingPlayer";
 import { Workspace } from "./layout/Workspace";
 import { setToaster } from "./lib/toast";
 import { useStore } from "./store";
@@ -64,7 +65,7 @@ export function App() {
   useEffect(() => {
     // first visit: start on step 1 and offer the guided tour (replayable from Help)
     goStep("scenario");
-    if (!tourDone()) openTour();
+    if (!tourDone() && !new URLSearchParams(window.location.search).has("briefing")) openTour();
   }, [goStep, openTour, tourDone]);
 
   return (
@@ -81,6 +82,7 @@ export function App() {
       <SaveDialogs />
       <RunLocallyPage />
       <Workspace />
+      <BriefingPlayer />
     </div>
   );
 }

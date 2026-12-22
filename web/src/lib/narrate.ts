@@ -37,6 +37,7 @@ export function prettyWeapon(w: unknown): string {
     guided_rocket: "guided rocket",
     tank_gun: "tank gun",
     ifv_cannon: "IFV cannon",
+    male_agm: "MALE drone missile",
   };
   if (MAP[s]) return MAP[s];
   const UP = new Set(["atgm", "umpk", "sam", "lm", "ugv", "usv", "mlrs", "ifv", "apc", "brdm", "ew", "gnss", "uas", "c2", "isr", "kab"]);
@@ -99,7 +100,7 @@ export function describeEvent(e: EventRecord, nameOf: NameOf, self?: string): st
     case "OrderReceived":
       return `${actor} was ordered to ${String(d.mission ?? "a new task").replace(/_/g, " ")}${d.reason ? ` (decision point ${String(d.reason)})` : ""}.`;
     case "DecisionPoint":
-      return `Decision point ${String(d.decision_point ?? "")}: ${String(d.option_name ?? d.option ?? "")}${d.trigger ? `, because ${lowerFirst(String(d.trigger))}` : ""}. Decided by ${String(d.authority ?? "the commander")}.`;
+      return `Decision point ${String(d.decision_point ?? "")}: ${String(d.option_name ?? d.option ?? "")}${d.trigger ? `, because ${lowerFirst(String(d.trigger).replace(/_/g, " "))}` : ""}. Decided by ${String(d.authority ?? "the commander")}.`;
     case "Suppressed":
       return `${target} was suppressed by ${actor === "It" ? "this unit" : actor} (${Math.round(n(d.level) * 100)}%).`;
     case "PlatformFailure":
