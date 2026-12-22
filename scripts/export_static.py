@@ -33,7 +33,6 @@ import json
 import math
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 import time
@@ -436,26 +435,9 @@ def export_replays(ex: Exporter, ctx: dict[str, Any], n: int, seed: int, interva
     return rows
 
 
-def export_site_files(out: Path) -> int:
-    """Committed submission exports (DSM workbook, CONOPS deck + PNGs) and their index."""
-    try:
-        tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "exports"], capture_output=True, text=True,
-                                 check=True).stdout.split()
-    except (OSError, subprocess.CalledProcessError):
-        tracked = [str(p.relative_to(ROOT)) for p in (ROOT / "exports").rglob("*") if p.is_file()]
-    rows = []
-    for rel in sorted(tracked):
-        p = ROOT / rel
-        if not p.is_file() or p.stat().st_size > 15e6:
-            continue
-        dst = out / rel
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(p, dst)
-        parts = Path(rel).parts
-        rows.append({"path": rel, "design_id": parts[1] if len(parts) > 2 else "", "name": p.name,
-                     "bytes": p.stat().st_size})
-    write_json(out / "exports" / "index.json", rows)
-    return len(rows)
+# Deliberately NOT published: exports/ (thesis and abstract drafts, CONOPS decks, DSM workbooks,
+# anticipated judge questions). Those are the team's unreleased submission drafts; the public viewer
+# shows simulator results only. The viewer UI never read them anyway.
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -485,12 +467,11 @@ def main(argv: list[str] | None = None) -> int:
         ctx = export_routes(ex)
         replays = export_replays(ex, ctx, args.replays, args.seed, args.frame_interval, args.workers,
                                  results_dir, Path(runs_dir))
-    n_exports = export_site_files(out)
     manifest = {"scenario": SCENARIO, "results_dir": os.path.relpath(results_dir, ROOT),
                 "production_study": (ctx["latest"] or {}).get("study"), "n_files": ex.files,
-                "n_replays": len(replays), "n_export_files": n_exports, "skipped": ex.skipped}
+                "n_replays": len(replays), "skipped": ex.skipped}
     write_json(out / "manifest.json", manifest)
-    print(f"wrote {ex.files} files ({ex.bytes / 1e6:.1f} MB JSON/binary) + {n_exports} export files to "
+    print(f"wrote {ex.files} files ({ex.bytes / 1e6:.1f} MB JSON/binary) to "
           f"{out} in {time.time() - t0:.0f} s")
     for s in ex.skipped:
         print(f"  skipped: {s}")
