@@ -138,6 +138,8 @@ export interface RunSlice {
   setRunSettings: (p: Partial<RunSettings>) => void;
   effectiveCoaId: () => string | null;
   startReplay: () => Promise<void>;
+  /** Viewer mode: load one of the precomputed replays (data/replays/index.json) onto the map/timeline. */
+  loadPrecomputedReplay: (runId?: string) => Promise<void>;
   stopStream: () => void;
   loadRunArtifacts: (runId: string) => Promise<void>;
   setPlayhead: (t: number) => void;

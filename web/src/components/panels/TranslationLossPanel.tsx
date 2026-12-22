@@ -10,6 +10,7 @@ import { FigureCard } from "../help/ExportPng";
 import { HelpTip } from "../help/HelpTip";
 import { axisProps, tooltipStyle } from "./chartStyle";
 import { studyLabel } from "./useMcSource";
+import { ViewerLock } from "../shell/ViewerMode";
 
 export const TL_VARIANT = "translation_loss";
 
@@ -153,12 +154,14 @@ export default function TranslationLossPanel() {
               {available ? (
                 <>
                   <p>The backend offers the translation-loss variant. Run it for the design in the builder:</p>
-                  <Button
-                    intent="primary"
-                    icon="play"
-                    text="Run baseline + translation loss"
-                    onClick={() => void runAnalysis({ variants: ["baseline", TL_VARIANT], coas: "all", seeds: 3, goToResults: false })}
-                  />
+                  <ViewerLock>
+                    <Button
+                      intent="primary"
+                      icon="play"
+                      text="Run baseline + translation loss"
+                      onClick={() => void runAnalysis({ variants: ["baseline", TL_VARIANT], coas: "all", seeds: 3, goToResults: false })}
+                    />
+                  </ViewerLock>
                 </>
               ) : (
                 <p>

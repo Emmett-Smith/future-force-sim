@@ -212,3 +212,18 @@ body { font-size: 12px; }
 .ffs-georef-mark.active { background: rgba(255, 200, 60, 0.95); }
 .ffs-map-picking, .ffs-map-picking canvas { cursor: crosshair !important; }
 .ffs-map-pick-hint { border-color: #f0b726; color: #fbd065; }
+
+/* ---- viewer mode (static GitHub Pages build) ---- */
+.ffs-viewer-banner.bp5-callout { border-radius: 0; padding: 5px 12px 5px 36px; flex: 0 0 auto; font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ffs-viewer-banner.bp5-callout > .bp5-icon:first-child { top: 6px; left: 12px; }
+.ffs-viewer-banner-link { margin-left: auto; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.ffs-viewer-lock { display: inline-block; cursor: not-allowed; }
+.ffs-viewer-oneliner { display: flex; align-items: center; gap: 6px; background: var(--bg0, #111418); border: 1px solid var(--line, #2f343c); padding: 6px 8px; border-radius: 3px; margin: 8px 0 12px; }
+.ffs-viewer-oneliner code { font-family: var(--mono, monospace); font-size: 12px; flex: 1 1 auto; overflow-x: auto; white-space: nowrap; background: none; box-shadow: none; }
+.ffs-run-locally .bp5-dialog-body { max-height: 72vh; overflow-y: auto; }
+.ffs-run-locally-md pre { white-space: pre-wrap; }
+.ffs-saved-replays { display: flex; flex-direction: column; gap: 4px; }
+.ffs-saved-replay { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border: 1px solid var(--line, #2f343c); border-radius: 3px; }
+.ffs-saved-replay.loaded { border-color: var(--green, #238551); }
+.ffs-saved-replay-text { flex: 1 1 auto; min-width: 0; }
+.ffs-saved-replay .ffs-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

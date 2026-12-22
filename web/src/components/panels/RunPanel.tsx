@@ -2,8 +2,11 @@ import { Button, Callout, Collapse, FormGroup, HTMLSelect, ProgressBar, Segmente
 import { useState } from "react";
 import { useStore } from "../../store";
 import { ANALYSIS_DEFAULTS, mcHasDesign } from "../../store/workstationSlice";
+import { VIEWER } from "../../api/viewer";
 import { NeedsBackend, Section } from "../common";
 import { HelpTip, Hint } from "../help/HelpTip";
+import { SavedReplays } from "./SavedReplays";
+import { ViewerLock } from "../shell/ViewerMode";
 
 const RUNS_PER_MIN = 45; // conservative observed aggregate throughput on a laptop with another job running
 
@@ -84,18 +87,20 @@ export default function RunPanel() {
             </span>
           </div>
           <Hint k="run_analysis" placement="top">
-            <Button
-              large
-              fill
-              intent="primary"
-              icon="play"
-              text={running ? "Running…" : finished ? "Run analysis again" : "Run analysis"}
-              loading={busy}
-              disabled={!!running}
-              onClick={() => void go()}
-              data-testid="run-analysis"
-              className="ffs-run-btn"
-            />
+            <ViewerLock fill>
+              <Button
+                large
+                fill
+                intent="primary"
+                icon="play"
+                text={running ? "Running…" : finished ? "Run analysis again" : "Run analysis"}
+                loading={busy}
+                disabled={!!running}
+                onClick={() => void go()}
+                data-testid="run-analysis"
+                className="ffs-run-btn"
+              />
+            </ViewerLock>
           </Hint>
           {running && job && (
             <div className="ffs-run-progress" data-testid="run-progress">
@@ -132,39 +137,48 @@ export default function RunPanel() {
           </Collapse>
         </div>
 
-        <Section title="Watch one battle" right={<HelpTip k="watch_replay" />}>
-          <div className="ffs-muted ffs-small" style={{ marginBottom: 6 }}>
-            Streams one detailed simulation onto the map, with a replay timeline and event log.
-          </div>
-          <FormGroup label="Red plan" className="ffs-fg">
-            <HTMLSelect fill value={replayCoa} onChange={(e) => setRs({ coaMode: "specific", coaId: e.target.value })} data-testid="replay-coa">
-              {coas.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                  {c.id === scenario?.standard_coa && !/standard/i.test(c.name) ? " (standard)" : ""}
-                </option>
-              ))}
-            </HTMLSelect>
-          </FormGroup>
-          {expert && nOverrides > 0 && (
-            <Callout intent="warning" icon="settings" className="ffs-callout-sm" data-testid="replay-overrides">
-              Expert: this replay uses {nOverrides} model-parameter override(s).
-            </Callout>
-          )}
-          <Button
-            fill
-            icon="eye-open"
-            text={phase === "streaming" ? "Streaming…" : "Watch one battle"}
-            loading={phase === "starting"}
-            disabled={!replayCoa}
-            onClick={() => {
-              if (rs.coaMode !== "specific") setRs({ coaMode: "specific", coaId: replayCoa });
-              void startReplay();
-              focusPanel("map");
-            }}
-            data-testid="watch-replay"
-          />
-        </Section>
+        {VIEWER ? (
+          <Section title="Watch one battle (saved replays)" right={<HelpTip k="watch_replay" />}>
+            <div className="ffs-muted ffs-small" style={{ marginBottom: 6 }}>
+              Precomputed battles of the top designs against the standard Red plan, played on the map with the timeline and event log.
+            </div>
+            <SavedReplays onLoaded={() => focusPanel("map")} />
+          </Section>
+        ) : (
+          <Section title="Watch one battle" right={<HelpTip k="watch_replay" />}>
+            <div className="ffs-muted ffs-small" style={{ marginBottom: 6 }}>
+              Streams one detailed simulation onto the map, with a replay timeline and event log.
+            </div>
+            <FormGroup label="Red plan" className="ffs-fg">
+              <HTMLSelect fill value={replayCoa} onChange={(e) => setRs({ coaMode: "specific", coaId: e.target.value })} data-testid="replay-coa">
+                {coas.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                    {c.id === scenario?.standard_coa && !/standard/i.test(c.name) ? " (standard)" : ""}
+                  </option>
+                ))}
+              </HTMLSelect>
+            </FormGroup>
+            {expert && nOverrides > 0 && (
+              <Callout intent="warning" icon="settings" className="ffs-callout-sm" data-testid="replay-overrides">
+                Expert: this replay uses {nOverrides} model-parameter override(s).
+              </Callout>
+            )}
+            <Button
+              fill
+              icon="eye-open"
+              text={phase === "streaming" ? "Streaming…" : "Watch one battle"}
+              loading={phase === "starting"}
+              disabled={!replayCoa}
+              onClick={() => {
+                if (rs.coaMode !== "specific") setRs({ coaMode: "specific", coaId: replayCoa });
+                void startReplay();
+                focusPanel("map");
+              }}
+              data-testid="watch-replay"
+            />
+          </Section>
+        )}
       </div>
     </NeedsBackend>
   );

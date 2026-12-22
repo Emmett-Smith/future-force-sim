@@ -11,6 +11,7 @@ import { Empty, NeedsBackend, Section } from "../common";
 import { ElementEditor } from "./ElementEditor";
 import { HelpContent, HelpTip } from "../help/HelpTip";
 import { SAMPLE_DESIGN_ID } from "../../store/designsSlice";
+import { ViewerLock } from "../shell/ViewerMode";
 
 const DEFAULT_MISSION: Record<string, MissionKind> = {
   maneuver: "defend",
@@ -256,10 +257,14 @@ export default function ForceBuilder() {
               <Button small icon="document" onClick={newDesign} />
             </Tooltip>
             <Tooltip content={<HelpContent k="design_save" />} compact>
-              <Button small icon="floppy-disk" text="Save" intent={dirty ? "primary" : "none"} disabled={!builder} onClick={() => void saveInteractive("save")} data-testid="design-save" />
+              <ViewerLock>
+                <Button small icon="floppy-disk" text="Save" intent={dirty ? "primary" : "none"} disabled={!builder} onClick={() => void saveInteractive("save")} data-testid="design-save" />
+              </ViewerLock>
             </Tooltip>
             <Tooltip content={<HelpContent k="design_save_as" />} compact>
-              <Button small icon="duplicate" text="Save As…" disabled={!builder} onClick={() => void saveInteractive("saveAs")} data-testid="design-save-as" />
+              <ViewerLock>
+                <Button small icon="duplicate" text="Save As…" disabled={!builder} onClick={() => void saveInteractive("saveAs")} data-testid="design-save-as" />
+              </ViewerLock>
             </Tooltip>
             <Tooltip content="Export: download this design as a YAML file to share with the team" compact>
               <Button small icon="export" disabled={!builder} onClick={() => builder && downloadText(`${builder.id}.yaml`, designToYaml(builder), "text/yaml")} />

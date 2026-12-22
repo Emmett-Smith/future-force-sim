@@ -1,5 +1,6 @@
 import type { StateCreator } from "zustand";
 import { errMsg } from "../api/client";
+import { VIEWER } from "../api/viewer";
 import { toastError } from "../lib/toast";
 import { SAMPLE_DESIGN_ID } from "./designsSlice";
 import { LAYER_KEYS, type AppState, type LayerKey, type QsStepState, type UiSlice } from "./types";
@@ -10,7 +11,7 @@ const QS_TOTAL_RUNS = 100;
 export const QS_STEPS = [
   "Load Oland scenario",
   "Load sample Blue design",
-  `Run ~${QS_TOTAL_RUNS} Monte Carlo runs (standard COA × all variants)`,
+  VIEWER ? "Load the saved official Monte Carlo study (viewer mode)" : `Run ~${QS_TOTAL_RUNS} Monte Carlo runs (standard COA × all variants)`,
   "Show results",
 ];
 
@@ -68,6 +69,22 @@ export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set, get)
         if (!d) return fail(1, `could not load design ${id}`);
         set({ leftTab: "builder" });
         setStep(1, "done");
+        if (VIEWER) {
+          // 3'. viewer mode: no runs; show the precomputed production study instead
+          setStep(2, "running", "Loading the saved Monte Carlo study…");
+          if (!get().mc) await get().loadLatest();
+          const mc = get().mc;
+          if (!mc) return fail(2, "the viewer's saved results did not load");
+          const focus = mc.designs.some((x) => x.design_id === id) ? id : mc.designs[0]?.design_id ?? id;
+          set({ rightTab: "mc", mcFocus: focus });
+          setStep(2, "done");
+          setStep(3, "running");
+          get().goStep("results");
+          setStep(3, "done", "Done: the Results step shows the saved official study. Run the simulator locally to launch new runs.");
+          set({ quickStart: { ...get().quickStart, running: false } });
+          localStorage.setItem("ffs.quickstart.seen", "1");
+          return;
+        }
         // 3. Monte Carlo: standard COA x all variants, n so total ~= 100
         const nVar = Math.max(1, get().variants.length);
         const nRuns = Math.max(1, Math.round(QS_TOTAL_RUNS / nVar));

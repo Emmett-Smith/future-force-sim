@@ -59,7 +59,7 @@ export default function ExportPanel() {
             <AnchorButton icon="document" text="Evidence pack (.md)" disabled={!d} href={d ? api.evidenceUrl(d) : undefined} download={`${d}_evidence.md`} data-testid="export-evidence" />
             <AnchorButton icon="th" text="Decision matrix (.csv)" disabled={!d} href={d ? api.decisionMatrixUrl(d, "csv") : undefined} download={`${d}_decision_matrix.csv`} />
             <AnchorButton icon="media" text="Decision matrix (.png)" disabled={!d} href={d ? api.decisionMatrixUrl(d, "png") : undefined} download={`${d}_decision_matrix.png`} />
-            <AnchorButton icon="code-block" text="Design file (.yaml)" disabled={!d} href={d ? `/api/designs/${encodeURIComponent(d)}/yaml` : undefined} download={`${d}.yaml`} />
+            <AnchorButton icon="code-block" text="Design file (.yaml)" disabled={!d} href={d ? api.designYamlUrl(d) : undefined} download={`${d}.yaml`} />
           </div>
           <div className="ffs-muted ffs-small" style={{ marginTop: 6 }}>
             Evidence pack = the design, its scores, assumptions and sources in one Markdown file. Review the decision points first in the{" "}

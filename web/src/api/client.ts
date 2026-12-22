@@ -38,6 +38,7 @@ import type {
   ValidationOut,
   Variant,
 } from "./types";
+import { expandEvents, expandFrames, filterEvents, isCompactEvents, isCompactFrames, VIEWER, VIEWER_TIP, viewerUrl } from "./viewer";
 
 export class ApiError extends Error {
   status: number;
@@ -72,7 +73,52 @@ function detailOf(body: unknown): string {
   return typeof body === "string" ? body : JSON.stringify(body);
 }
 
+/** Static cache for viewer mode (the data never changes while the page is open). */
+const viewerCache = new Map<string, Promise<unknown>>();
+
+/**
+ * Viewer mode: GETs read the static export (see api/viewer.ts), everything else is refused with a
+ * 405 that explains how to get the full simulator. Run frames/events are expanded from their compact
+ * on-disk formats here, so every caller sees exactly what the live API returns.
+ */
+async function viewerRequest<T>(path: string, init?: RequestInit & { json?: unknown; text?: boolean }): Promise<T> {
+  const method = (init?.method ?? "GET").toUpperCase();
+  if (method !== "GET") throw new ApiError(405, VIEWER_TIP, path);
+  const [bare, query = ""] = path.split("?", 2);
+  const key = `${init?.text ? "t:" : "j:"}${bare}`;
+  let p = viewerCache.get(key);
+  if (!p) {
+    const url = viewerUrl(bare);
+    p = (async () => {
+      let res: Response;
+      try {
+        res = await fetch(url, { headers: { Accept: init?.text ? "text/plain" : "application/json" } });
+      } catch (e) {
+        throw new ApiError(0, e instanceof Error ? e.message : String(e), path);
+      }
+      // GitHub Pages answers missing files with 404.html (= index.html): treat any HTML as "not exported"
+      const ctype = res.headers.get("content-type") ?? "";
+      if (!res.ok || (ctype.includes("text/html") && !bare.endsWith(".html"))) {
+        throw new ApiError(404, "Not included in the viewer's saved data (run the simulator locally for this).", path);
+      }
+      if (init?.text) return res.text();
+      const data: unknown = await res.json();
+      if (isCompactFrames(data)) return expandFrames(data);
+      if (isCompactEvents(data)) return expandEvents(data);
+      return data;
+    })();
+    viewerCache.set(key, p);
+    p.catch(() => viewerCache.delete(key));
+  }
+  const data = await p;
+  if (/^\/api\/runs\/[^/]+\/events$/.test(bare) && Array.isArray(data)) {
+    return filterEvents(data as EventRecord[], query) as T;
+  }
+  return data as T;
+}
+
 async function request<T>(path: string, init?: RequestInit & { json?: unknown; text?: boolean }): Promise<T> {
+  if (VIEWER) return viewerRequest<T>(path, init);
   const headers: Record<string, string> = { Accept: "application/json" };
   let body = init?.body;
   if (init?.json !== undefined) {
@@ -138,7 +184,8 @@ export const api = {
     return request<DesignSummary>(`/api/designs${qs ? `?${qs}` : ""}`, { method: "POST", json: d });
   },
   validateDesign: (d: ForceDesign) => request<ValidationOut>("/api/designs/validate", { method: "POST", json: d }),
-  decisionMatrixUrl: (id: string, fmt: "csv" | "png") => `/api/designs/${enc(id)}/decision-matrix.${fmt}`,
+  decisionMatrixUrl: (id: string, fmt: "csv" | "png") => apiUrl(`/api/designs/${enc(id)}/decision-matrix.${fmt}`),
+  designYamlUrl: (id: string) => apiUrl(`/api/designs/${enc(id)}/yaml`),
   redOob: () => request<RedOOB>("/api/red/oob"),
   redCoas: () => request<RedCOA[]>("/api/red/coas"),
   variants: () => request<Variant[]>("/api/variants"),
@@ -166,7 +213,7 @@ export const api = {
   sensitivitySavedOne: (name: string) => request<SensitivityResults>(`/api/sensitivity/saved/${enc(name)}`),
   launchOptimize: (r: OptimizeRequest) => request<JobCreated>("/api/optimize", { method: "POST", json: r }),
   optimizeLatest: () => requestOrNull<OptimizerResults>("/api/optimize/latest"),
-  evidenceUrl: (designId: string) => `/api/export/${enc(designId)}/evidence.md`,
+  evidenceUrl: (designId: string) => apiUrl(`/api/export/${enc(designId)}/evidence.md`),
   evidence: (designId: string) => request<string>(`/api/export/${enc(designId)}/evidence.md`, { text: true }),
   figures: () => request<FigureOut[]>("/api/export/figures"),
   /**
@@ -176,8 +223,8 @@ export const api = {
    */
   figureUrl: (f: FigureOut, fmt: string) => {
     const hasExt = /\.(png|svg|pdf)$/i.test(f.name);
-    if (hasExt) return `/api/export/figures/${enc(f.name)}`;
-    return `/api/export/figures/${enc(f.name)}.${enc(fmt)}`;
+    if (hasExt) return apiUrl(`/api/export/figures/${enc(f.name)}`);
+    return apiUrl(`/api/export/figures/${enc(f.name)}.${enc(fmt)}`);
   },
   georefOverlays: () => request<GeorefOverlay[]>("/api/georef/overlays"),
   createGeorefOverlay: (file: Blob, filename: string, meta: Record<string, unknown>) => {
@@ -200,14 +247,20 @@ export const api = {
   terrainUrl: (s: ScenarioOut) => absoluteUrl(s.terrain_image_url || "/api/scenario/terrain.png"),
 };
 
+/** An API GET path as a link target: unchanged normally, the static stand-in in viewer mode. */
+export function apiUrl(path: string): string {
+  return VIEWER && path.startsWith("/api/") ? viewerUrl(path) : path;
+}
+
 /** Makes a same-origin absolute http(s) URL (MapLibre image sources need absolute URLs). */
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//.test(path)) {
     // route backend-absolute URLs through the dev proxy
     const u = new URL(path);
-    return `${window.location.origin}${u.pathname}${u.search}`;
+    return `${window.location.origin}${apiUrl(u.pathname)}${u.search}`;
   }
-  return `${window.location.origin}${path.startsWith("/") ? "" : "/"}${path}`;
+  const p = apiUrl(path.startsWith("/") ? path : `/${path}`);
+  return `${window.location.origin}${p}`;
 }
 
 /** Converts a contract `ws_url` (path or absolute ws://) into a same-origin WebSocket URL. */

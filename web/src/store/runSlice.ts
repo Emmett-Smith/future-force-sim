@@ -1,5 +1,6 @@
 import type { StateCreator } from "zustand";
 import { api, errMsg, fetchAllEvents, openWs, type WsHandle } from "../api/client";
+import { loadReplayIndex, VIEWER } from "../api/viewer";
 import type { EventRecord, Frame, RedCOA, RunRequest, WsMessage } from "../api/types";
 import { cleanDesign } from "../lib/designYaml";
 import { toastError, toastSuccess, toastWarn } from "../lib/toast";
@@ -109,7 +110,53 @@ export const createRunSlice: StateCreator<AppState, [], [], RunSlice> = (set, ge
       return runSettings.coaId || scenario?.standard_coa || null;
     },
 
+    loadPrecomputedReplay: async (wanted) => {
+      const idx = await loadReplayIndex();
+      const st = get();
+      const rows = idx.replays;
+      if (!rows.length) {
+        toastWarn("No precomputed replays in this viewer build. Run the simulator locally to watch a battle.");
+        return;
+      }
+      const designId = st.builderSourceId;
+      const pick =
+        rows.find((r) => r.run_id === wanted) ?? rows.find((r) => !wanted && r.design_id === designId) ?? rows[0];
+      if (!wanted && designId && pick.design_id !== designId) {
+        toastWarn(`Viewer mode: no saved replay for ${designId}; showing ${pick.design_name ?? pick.design_id}.`);
+      }
+      get().stopStream();
+      const runId = pick.run_id;
+      set({
+        runPhase: "starting",
+        runError: null,
+        runId,
+        runMeta: { frame_interval_s: pick.frame_interval_s },
+        runOut: null,
+        runProgress: 0,
+        frames: [],
+        events: [],
+        aar: null,
+        aarStatus: "idle",
+        playhead: 0,
+        playing: false,
+        followLive: false,
+        selectedEntityId: null,
+        runLabel: `${pick.design_name ?? pick.design_id} vs ${pick.coa_id} · ${pick.variant} · seed ${pick.seed} (precomputed)`,
+        runSettings: { ...st.runSettings, coaMode: "specific", coaId: pick.coa_id, seed: pick.seed, frameIntervalS: pick.frame_interval_s },
+      });
+      try {
+        const frames = await api.runFrames(runId);
+        if (get().runId !== runId) return;
+        set({ frames, playhead: frames.length ? frames[0].t : 0, runPhase: "done", runProgress: 1 });
+        await get().loadRunArtifacts(runId);
+      } catch (e) {
+        set({ runPhase: "error", runError: errMsg(e) });
+        toastError(`Replay: ${errMsg(e)}`);
+      }
+    },
+
     startReplay: async () => {
+      if (VIEWER) return get().loadPrecomputedReplay();
       const st = get();
       if (st.backend !== "online") {
         toastError("Backend offline — run `make api`");

@@ -12,8 +12,17 @@ either cited to a verified public source (`data/sources.yaml`) or flagged notion
 and the original synthetic Baltic-littoral analogue `scenario/oland_notional.yaml`. Select with
 `FF_SCENARIO=official|notional` (default notional).
 
+## Read-only viewer (no install)
+**https://emmett-smith.github.io/future-force-sim/** shows the saved official-scenario results (production
+Monte Carlo study, compare, sensitivity, optimizer front, worst-case Red, translation loss, decision matrices,
+exports), the map and 3D globe, and a few precomputed battle replays. Running, saving and uploads are disabled
+there. It is rebuilt on every push to master by `.github/workflows/pages.yml` (`scripts/build_viewer.sh` =
+`scripts/export_static.py` + `VITE_VIEWER=1` Vite build) from the committed snapshot in
+`results/summary/viewer_snapshot` (refresh it after a new study with `python scripts/export_static.py --refresh-snapshot`).
+
 ## Run it on your own computer (no Node)
 ```bash
+curl -fsSL https://emmett-smith.github.io/future-force-sim/install.sh | bash   # or, by hand:
 git clone https://github.com/Emmett-Smith/future-force-sim.git && cd future-force-sim
 ./scripts/install.sh   # .venv + dependencies + ~/.local/bin/ffsim (never overwrites; prints PATH hint)
 ffsim                  # API + prebuilt UI on one port (first free from 8765), opens the browser; Ctrl-C stops

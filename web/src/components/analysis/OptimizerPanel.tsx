@@ -8,6 +8,7 @@ import { fmtNum, fmtUsd } from "../../lib/format";
 import { useStore } from "../../store";
 import { Empty, NeedsBackend, Section } from "../common";
 import { JobProgress } from "./JobProgress";
+import { ViewerLock } from "../shell/ViewerMode";
 
 function Pareto({ pts, onPick, picked }: { pts: ParetoPoint[]; onPick?: (id: string) => void; picked?: string | null }) {
   const risks = pts.map((p) => p.human_risk);
@@ -109,14 +110,16 @@ export default function OptimizerPanel() {
             </FormGroup>
           </div>
           <div className="ffs-muted ffs-small">Robust objective = mean − λ·σ over variants × COAs.</div>
-          <Button
-            intent="primary"
-            icon="play"
-            text="Launch"
-            onClick={() =>
-              void launch({ budget_cap_usd: capM !== null ? capM * 1e6 : null, generations: gens, population: pop, runs_per_eval: rpe, lam })
-            }
-          />
+          <ViewerLock>
+            <Button
+              intent="primary"
+              icon="play"
+              text="Launch"
+              onClick={() =>
+                void launch({ budget_cap_usd: capM !== null ? capM * 1e6 : null, generations: gens, population: pop, runs_per_eval: rpe, lam })
+              }
+            />
+          </ViewerLock>
         </Section>
         <JobProgress kind="optimize" />
         {!r || !r.points.length ? (

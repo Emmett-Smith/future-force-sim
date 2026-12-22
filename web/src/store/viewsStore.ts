@@ -4,7 +4,9 @@
  * app-shell store; the shared replay clock stays in the main store (`playhead`), see useSimTime().
  */
 import { create } from "zustand";
+import { apiUrl } from "../api/client";
 import type { XY } from "../api/types";
+import { VIEWER } from "../api/viewer";
 import type { ConstellationsOut, TerrainProfileOut } from "../components/globe/spaceTypes";
 import type { BasemapId } from "../lib/basemaps";
 import { useStore } from "./index";
@@ -103,7 +105,11 @@ interface ViewsState {
 const DEFAULT_OFF: ViewLayerKey[] = ["weaponRings", "killBoxes", "nais"];
 
 async function getJson<T>(path: string): Promise<T> {
-  const r = await fetch(path, { headers: { Accept: "application/json" } });
+  if (VIEWER && path.includes("?")) {
+    // computed on demand by the backend (e.g. terrain profiles): not part of the static export
+    throw new Error("Viewer mode: this view is computed by the simulator. Run it on your computer to use it.");
+  }
+  const r = await fetch(apiUrl(path), { headers: { Accept: "application/json" } });
   if (!r.ok) {
     let msg = `${r.status} ${r.statusText}`;
     try {

@@ -5,6 +5,7 @@ import { useStore } from "../store";
 import { findAdaptiveCoa } from "../store/runSlice";
 import type { CoaMode } from "../store/types";
 import { Empty, NeedsBackend, Section } from "./common";
+import { VIEWER } from "../api/viewer";
 
 function Bar({ v }: { v: number | undefined }) {
   const x = Math.max(0, Math.min(1, v ?? 0));
@@ -101,7 +102,7 @@ export default function RedCoaPanel() {
           <Button
             intent="primary"
             icon="play"
-            text="Run replay"
+            text={VIEWER ? "Load saved replay" : "Run replay"}
             fill
             loading={phase === "starting"}
             disabled={!effective}

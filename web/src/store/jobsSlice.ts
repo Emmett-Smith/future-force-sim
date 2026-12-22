@@ -1,7 +1,8 @@
 import type { StateCreator } from "zustand";
 import { api, errMsg, openWs, type WsHandle } from "../api/client";
+import { VIEWER, VIEWER_TIP } from "../api/viewer";
 import type { JobKind, JobOut, MCResults, OptimizerResults, SensitivityResults } from "../api/types";
-import { toastError, toastSuccess } from "../lib/toast";
+import { toastError, toastSuccess, toastWarn } from "../lib/toast";
 import type { AppState, JobsSlice } from "./types";
 
 const sockets = new Map<string, WsHandle>();
@@ -84,6 +85,10 @@ export const createJobsSlice: StateCreator<AppState, [], [], JobsSlice> = (set, 
   };
 
   const launch = async (kind: JobKind, fn: () => Promise<{ job_id: string; ws_url: string }>) => {
+    if (VIEWER) {
+      toastWarn(VIEWER_TIP);
+      return null;
+    }
     if (get().backend !== "online") {
       toastError("Backend offline — run `make api`");
       return null;

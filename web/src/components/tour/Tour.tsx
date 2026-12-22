@@ -7,6 +7,7 @@ import { Button, Icon } from "@blueprintjs/core";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import type { StepId } from "../../layout/steps";
 import { useStore } from "../../store";
+import { VIEWER } from "../../api/viewer";
 
 interface TourStep {
   title: string;
@@ -29,6 +30,12 @@ const STEPS: TourStep[] = [
         <p>
           The tour takes about a minute: <b>pick a scenario → pick a design → run → read the results</b>.
         </p>
+        {VIEWER && (
+          <p>
+            <b>Viewer mode:</b> this website shows saved results and replays; <b>Run</b>, <b>Save</b> and uploads are disabled. Use the{" "}
+            <b>Run on your computer</b> link in the blue banner to install the full simulator.
+          </p>
+        )}
       </>
     ),
   },

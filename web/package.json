@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:viewer": "tsc -b && VITE_VIEWER=1 vite build --outDir dist-viewer --emptyOutDir",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint .",

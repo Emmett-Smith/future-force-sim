@@ -2,12 +2,21 @@ import { Button, Icon, Menu, MenuDivider, MenuItem, Popover, ProgressBar, Spinne
 import { HELP } from "../content/help";
 import { PRESETS } from "../layout/panels";
 import { STEPS, type StepId } from "../layout/steps";
+import { VIEWER } from "../api/viewer";
 import { useStore } from "../store";
 import { HelpContent } from "./help/HelpTip";
 
 function BackendStatus() {
   const backend = useStore((s) => s.backend);
   const health = useStore((s) => s.health);
+  if (VIEWER)
+    return (
+      <Tooltip content="Read-only viewer of saved results (no simulator behind this page). Run the simulator locally to launch new runs." placement="bottom">
+        <Tag minimal intent={backend === "offline" ? "danger" : "primary"} icon="eye-open" data-testid="backend-status" data-status={backend} className="ffs-status-tag">
+          {backend === "offline" ? "Saved data unavailable" : "Viewer · saved results"}
+        </Tag>
+      </Tooltip>
+    );
   const intent = backend === "online" ? "success" : backend === "offline" ? "danger" : "none";
   const text = backend === "online" ? "Simulator online" : backend === "offline" ? "Backend offline" : "Connecting…";
   return (

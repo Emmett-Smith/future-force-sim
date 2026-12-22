@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react";
 import { fmtDPlus, fmtLocalClock, fmtOffset } from "../lib/format";
 import { engagementDensity, interestingTimes, nextTime, prevTime } from "../lib/replay";
 import { useStore } from "../store";
+import { VIEWER } from "../api/viewer";
 
 const SPEEDS = [1, 2, 4, 8, 16, 32, 64];
 const BINS = 160;
@@ -120,7 +121,7 @@ export function Timeline() {
             small
             intent="primary"
             icon="play"
-            text="Run replay"
+            text={VIEWER ? "Load saved replay" : "Run replay"}
             disabled={backend !== "online" || phase === "starting"}
             loading={phase === "starting"}
             onClick={() => void startReplay()}

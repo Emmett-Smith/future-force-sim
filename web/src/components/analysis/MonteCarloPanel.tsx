@@ -24,6 +24,7 @@ import { useStore } from "../../store";
 import { Empty, NeedsBackend, Section, Stat } from "../common";
 import { FigureCard } from "../help/ExportPng";
 import { JobProgress } from "./JobProgress";
+import { ViewerLock } from "../shell/ViewerMode";
 
 const axisProps = { stroke: INK.axis, tick: { fill: INK.muted, fontSize: 10 }, tickLine: false };
 const tooltipStyle = {
@@ -106,26 +107,28 @@ function LaunchForm() {
           </div>
         )}
         <Switch checked={resil} label="Include resilience & scalability runs (criteria 5 & 6; adds runs)" onChange={() => setResil(!resil)} />
-        <Button
-          intent="primary"
-          icon="play"
-          text={`Launch ${total} runs`}
-          disabled={!chosen.length || !nCoa || !nVar || busy}
-          loading={busy}
-          onClick={async () => {
-            setBusy(true);
-            await launch({
-              design_ids: chosen,
-              coa_ids: coaMode === "pick" ? coaPick : coaMode,
-              variants: varMode === "pick" ? varPick : "all",
-              n_runs: n,
-              fidelity: fid,
-              include_resilience: resil,
-            });
-            setBusy(false);
-          }}
-          data-testid="mc-launch"
-        />
+        <ViewerLock>
+          <Button
+            intent="primary"
+            icon="play"
+            text={`Launch ${total} runs`}
+            disabled={!chosen.length || !nCoa || !nVar || busy}
+            loading={busy}
+            onClick={async () => {
+              setBusy(true);
+              await launch({
+                design_ids: chosen,
+                coa_ids: coaMode === "pick" ? coaPick : coaMode,
+                variants: varMode === "pick" ? varPick : "all",
+                n_runs: n,
+                fidelity: fid,
+                include_resilience: resil,
+              });
+              setBusy(false);
+            }}
+            data-testid="mc-launch"
+          />
+        </ViewerLock>
       </Collapse>
     </Section>
   );

@@ -116,7 +116,7 @@ export const PACKAGE_MAPS: PackageMap[] = [
   { page: 19, title: "Enabler 3 (UUV company)" },
   { page: 20, title: "Enabler 4 (Autonomous assault vessel company)" },
   { page: 21, title: "Enabler 5 (Self-propelled artillery company)" },
-].map((p) => ({ ...p, id: `p-${p.page}`, url: `/package_maps/p-${p.page}.jpg` }));
+].map((p) => ({ ...p, id: `p-${p.page}`, url: `${import.meta.env.BASE_URL}package_maps/p-${p.page}.jpg` }));
 
 /** Page pixel -> official-scenario local metres (x east, y north from the SW corner). */
 export function packagePxToXY(px: number, py: number): XY {

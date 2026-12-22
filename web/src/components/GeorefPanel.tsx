@@ -29,6 +29,7 @@ import { completePoints } from "../store/georefSlice";
 import type { DraftPoint, GeorefDraft } from "../store/types";
 import { Empty, NeedsBackend, Section } from "./common";
 import { PackageMapPicker } from "./map/BasemapControl";
+import { ViewerLock } from "./shell/ViewerMode";
 
 const MAX_TEXTURE_PX = 8192;
 const ZOOMS = [0.5, 1, 2, 4];
@@ -448,7 +449,9 @@ export default function GeorefPanel() {
           />
           {!draft ? (
             <>
-              <Button icon="upload" intent="primary" text="Upload map image (PNG/JPG)" onClick={() => fileRef.current?.click()} data-testid="georef-upload" />
+              <ViewerLock>
+                <Button icon="upload" intent="primary" text="Upload map image (PNG/JPG)" onClick={() => fileRef.current?.click()} data-testid="georef-upload" />
+              </ViewerLock>
               <ol className="ffs-muted ffs-small ffs-georef-help">
                 <li>Upload a map image (e.g. a page render from the scenario package).</li>
                 <li>Add 3+ control points: click a feature on the image, then the same feature on the sim map, or type its local metres

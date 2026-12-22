@@ -5,6 +5,7 @@ import { fmtUsd } from "../../lib/format";
 import { useStore } from "../../store";
 import { Hint, HelpTip } from "../help/HelpTip";
 import { NeedsBackend, Section } from "../common";
+import { ViewerLock } from "../shell/ViewerMode";
 
 function ScenarioCard({ s }: { s: ScenarioInfo }) {
   const select = useStore((st) => st.selectScenario);
@@ -46,15 +47,17 @@ function ScenarioCard({ s }: { s: ScenarioInfo }) {
       )}
       {!s.active && (
         <Hint k="scenario_switch">
-          <Button
-            intent={s.official ? "primary" : "none"}
-            icon="swap-horizontal"
-            text="Use this scenario"
-            disabled={!s.loads || switching}
-            loading={switching}
-            onClick={() => void select(s.id)}
-            data-testid={`scenario-use-${s.id}`}
-          />
+          <ViewerLock>
+            <Button
+              intent={s.official ? "primary" : "none"}
+              icon="swap-horizontal"
+              text="Use this scenario"
+              disabled={!s.loads || switching}
+              loading={switching}
+              onClick={() => void select(s.id)}
+              data-testid={`scenario-use-${s.id}`}
+            />
+          </ViewerLock>
         </Hint>
       )}
     </div>

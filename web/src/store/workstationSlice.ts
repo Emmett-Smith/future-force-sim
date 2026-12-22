@@ -5,10 +5,11 @@
  */
 import type { StateCreator } from "zustand";
 import { api, errMsg } from "../api/client";
+import { VIEWER, VIEWER_TIP } from "../api/viewer";
 import type { MCResults } from "../api/types";
 import { PANELS, type PresetId, type Zone } from "../layout/panels";
 import { stepById, type StepId } from "../layout/steps";
-import { toastError, toastSuccess } from "../lib/toast";
+import { toastError, toastSuccess, toastWarn } from "../lib/toast";
 import { SAMPLE_DESIGN_ID } from "./designsSlice";
 import type { AppState, WorkstationSlice } from "./types";
 
@@ -145,6 +146,10 @@ export const createWorkstationSlice: StateCreator<AppState, [], [], WorkstationS
   },
   selectScenario: async (id) => {
     if (get().switchingScenario) return false;
+    if (VIEWER) {
+      toastWarn(VIEWER_TIP);
+      return false;
+    }
     set({ switchingScenario: true });
     try {
       await api.selectScenario(id);
@@ -233,6 +238,10 @@ export const createWorkstationSlice: StateCreator<AppState, [], [], WorkstationS
   },
 
   runAnalysis: async (opts = {}) => {
+    if (VIEWER) {
+      toastWarn(VIEWER_TIP);
+      return null;
+    }
     const st = get();
     if (st.backend !== "online") {
       toastError("Backend offline: start it with `make api`, then try again.");

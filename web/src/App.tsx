@@ -5,6 +5,7 @@ import { HelpDrawer } from "./components/help/HelpDrawer";
 import { SaveDialogs } from "./components/builder/SaveDialogs";
 import { QuickStartDialog } from "./components/QuickStart";
 import { JobBanner } from "./components/shell/JobBanner";
+import { RunLocallyPage, ViewerBanner } from "./components/shell/ViewerMode";
 import { StepBar, TopBar } from "./components/TopBar";
 import { Tour } from "./components/tour/Tour";
 import { Workspace } from "./layout/Workspace";
@@ -70,6 +71,7 @@ export function App() {
     <div className="ffs-app bp5-dark">
       <OverlayToaster ref={setToaster} position="top-right" maxToasts={4} />
       <TopBar />
+      <ViewerBanner />
       <StepBar />
       <OfflineBanner />
       <JobBanner />
@@ -77,6 +79,7 @@ export function App() {
       <HelpDrawer />
       <Tour />
       <SaveDialogs />
+      <RunLocallyPage />
       <Workspace />
     </div>
   );

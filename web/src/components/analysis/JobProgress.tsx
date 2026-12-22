@@ -1,4 +1,5 @@
 import { Button, Callout, ProgressBar, Tag } from "@blueprintjs/core";
+import { api } from "../../api/client";
 import type { JobKind } from "../../api/types";
 import { useStore } from "../../store";
 
@@ -9,7 +10,7 @@ export function JobProgress({ kind }: { kind: JobKind }) {
   if (!running && job.status !== "error") return null;
   const cancel = async () => {
     try {
-      await fetch(`/api/jobs/${encodeURIComponent(job.job_id)}/cancel`, { method: "POST" });
+      await api.cancelJob(job.job_id);
     } catch {
       /* ignore */
     }

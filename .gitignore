@@ -22,6 +22,9 @@ results/summary/*.parquet
 # Node
 web/node_modules/
 web/dist/
+web/dist-viewer/
+web/.viewer-data/
+web/.viewer-serve/
 web/test-results/
 web/playwright-report/
 

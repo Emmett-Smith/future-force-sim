@@ -10,6 +10,7 @@ import { Empty, NeedsBackend, Section, Stat } from "../common";
 import { FigureCard } from "../help/ExportPng";
 import { HelpTip } from "../help/HelpTip";
 import { JobProgress } from "./JobProgress";
+import { ViewerLock } from "../shell/ViewerMode";
 
 const LOW = SERIES[1]; // param at low bound
 const HIGH = SERIES[0]; // param at high bound
@@ -164,7 +165,9 @@ export default function SensitivityPanel() {
               <NumericInput value={rpp} min={1} onValueChange={(v) => setRpp(v || 1)} style={{ width: 50 }} />
             </FormGroup>
           </div>
-          <Button intent="primary" icon="play" text="Launch" disabled={!d} onClick={() => void launch({ design_id: d, method, n_base: nBase, runs_per_point: rpp, coa_ids: "standard" })} />
+          <ViewerLock>
+            <Button intent="primary" icon="play" text="Launch" disabled={!d} onClick={() => void launch({ design_id: d, method, n_base: nBase, runs_per_point: rpp, coa_ids: "standard" })} />
+          </ViewerLock>
         </Section>
         <JobProgress kind="sensitivity" />
         {(r || saved.list.length > 0) && (

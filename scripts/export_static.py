@@ -49,7 +49,9 @@ FILE_EXTS = {"png", "csv", "md", "svg", "jpg", "jpeg", "yaml", "xlsx", "pptx", "
 
 # Studies copied into the snapshot (first existing production study becomes mc/latest).
 PRODUCTION_STUDIES = ("production_official_v4", "production_official_v3")
-EXTRA_STUDIES = ("translation_official", "opt_official_confirm")
+EXTRA_STUDIES = ("translation_official", "opt_official_v4_confirm", "opt_official_confirm")
+# Optimizer fronts, newest first (the first that exists becomes optimizer/latest).
+OPTIMIZER_RUNS = ("official_v4", "official")
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -233,8 +235,8 @@ def refresh_snapshot(src: Path = ROOT / "results", dst: Path = SNAPSHOT) -> None
     cp(f"mc/{prod}/summary.json", "mc/latest.json")
     for p in sorted((src / "sensitivity").glob("*.json")):
         cp(f"sensitivity/{p.name}")
-    off = src / "optimizer" / "official.json"
-    cp("optimizer/official.json", "optimizer/latest.json") if off.exists() else cp("optimizer/latest.json")
+    opt = next((o for o in OPTIMIZER_RUNS if (src / "optimizer" / f"{o}.json").exists()), None)
+    cp(f"optimizer/{opt}.json", "optimizer/latest.json") if opt else cp("optimizer/latest.json")
     for p in sorted((src / "optimizer" / "designs").glob("opt_official_*.yaml")):
         cp(f"optimizer/designs/{p.name}")
     for p in sorted((src / "adaptive_official").glob("*.json")):
@@ -245,7 +247,8 @@ def refresh_snapshot(src: Path = ROOT / "results", dst: Path = SNAPSHOT) -> None
     (dst / "README.md").write_text(
         "# Viewer snapshot (generated: `python scripts/export_static.py --refresh-snapshot`)\n\n"
         "A mini results root (same layout as results/) read by scripts/export_static.py through\n"
-        f"FFS_RESULTS_DIR so CI can build the GitHub Pages viewer. Production study: `{prod}`.\n"
+        f"FFS_RESULTS_DIR so CI can build the GitHub Pages viewer. Production study: `{prod}`;\n"
+        f"optimizer front: `{opt or 'latest'}`.\n"
         "Do not edit by hand.\n")
     total = sum(p.stat().st_size for p in dst.rglob("*") if p.is_file())
     print(f"snapshot: {dst.relative_to(ROOT)} ({total / 1e6:.2f} MB, production study {prod})")
@@ -317,9 +320,11 @@ def export_routes(ex: Exporter) -> dict[str, Any]:
     designs = ex.get("/api/designs", required=True) or []
     latest = ex.get("/api/mc/latest")
     opt = ex.get("/api/optimize/latest")
+    studies = ex.get("/api/mc/studies") or []
+    study_data = [ex.get(f"/api/mc/studies/{s['study']}") for s in studies]
     # designs the results refer to that are not in data/designs (optimizer output): export them too
     listed = {d["id"] for d in designs}
-    extra = [d["design_id"] for d in (latest or {}).get("designs", [])]
+    extra = [d["design_id"] for r in (latest, *study_data) for d in (r or {}).get("designs", [])]
     extra += [t for t in (opt or {}).get("top_designs", []) if isinstance(t, str)]
     ids = [d["id"] for d in designs] + sorted({x for x in extra if x and x not in listed})
     resolved: list[dict[str, Any]] = []
@@ -334,9 +339,6 @@ def export_routes(ex: Exporter) -> dict[str, Any]:
         ex.get(f"/api/export/{did}/evidence.md")
     ex.put("/api/jobs", [])
     ex.put("/api/mc/runs", [])  # ad-hoc API runs are local-only; the viewer lists the curated studies
-    studies = ex.get("/api/mc/studies") or []
-    for s in studies:
-        ex.get(f"/api/mc/studies/{s['study']}")
     ex.get("/api/sensitivity/latest")
     for s in ex.get("/api/sensitivity/saved") or []:
         name = s.get("name") if isinstance(s, dict) else None

@@ -34,10 +34,10 @@ const ANCHOR_LINES = "anchor-lines";
 
 /** Bundled Natural Earth (public domain) assets in web/public/basemap (work offline). */
 export const NE_URLS = {
-  region: "/basemap/ne_region.geojson",
-  theater: "/basemap/ne_theater.geojson",
-  landRegion: "/basemap/ne_land_region.geojson",
-  landTheater: "/basemap/ne_land_theater.geojson",
+  region: `${import.meta.env.BASE_URL}basemap/ne_region.geojson`,
+  theater: `${import.meta.env.BASE_URL}basemap/ne_theater.geojson`,
+  landRegion: `${import.meta.env.BASE_URL}basemap/ne_land_region.geojson`,
+  landTheater: `${import.meta.env.BASE_URL}basemap/ne_land_theater.geojson`,
 };
 
 function tileLayer(id: string, visible: boolean): maplibregl.LayerSpecification {

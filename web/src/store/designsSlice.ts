@@ -2,7 +2,8 @@ import type { StateCreator } from "zustand";
 import { api, ApiError, errMsg } from "../api/client";
 import type { ForceDesign } from "../api/types";
 import { cleanDesign } from "../lib/designYaml";
-import { toastError, toastSuccess } from "../lib/toast";
+import { VIEWER, VIEWER_TIP } from "../api/viewer";
+import { toastError, toastSuccess, toastWarn } from "../lib/toast";
 import type { AppState, DesignsSlice, SaveDialogState } from "./types";
 
 let validateTimer: ReturnType<typeof setTimeout> | null = null;
@@ -156,6 +157,14 @@ export const createDesignsSlice: StateCreator<AppState, [], [], DesignsSlice> = 
   validateBuilder: async () => {
     const b = get().builder;
     if (!b || get().backend !== "online") return;
+    if (VIEWER) {
+      // no backend to validate against: keep the saved design's summary, flag edits as unchecked
+      const prev = get().validation;
+      const note = "Viewer mode: edits are not re-validated or re-costed (run the simulator locally for live checks).";
+      if (get().builderDirty && !prev?.warnings.includes(note))
+        set({ validation: { valid: prev?.valid ?? true, errors: prev?.errors ?? [], warnings: [...(prev?.warnings ?? []), note], summary: prev?.summary ?? null } });
+      return;
+    }
     const seq = ++validateSeq;
     set({ validating: true });
     try {
@@ -177,6 +186,10 @@ export const createDesignsSlice: StateCreator<AppState, [], [], DesignsSlice> = 
   saveDesignInteractive: async (mode) => {
     const b = get().builder;
     if (!b) return null;
+    if (VIEWER) {
+      toastWarn(VIEWER_TIP);
+      return null;
+    }
     if (pendingSave) pendingSave(null); // a stale dialog is superseded
     const done = new Promise<string | null>((resolve) => (pendingSave = resolve));
     const openSaveAs = (error?: string) =>
