@@ -70,6 +70,7 @@ const ResultsPanel = lazy(() => import("../components/panels/ResultsPanel"));
 const ComparePanel = lazy(() => import("../components/panels/ComparePanel"));
 const WorstCaseRedPanel = lazy(() => import("../components/panels/WorstCaseRedPanel"));
 const TranslationLossPanel = lazy(() => import("../components/panels/TranslationLossPanel"));
+const FinalProductsPanel = lazy(() => import("../components/panels/FinalProductsPanel"));
 const ExpertParamsPanel = lazy(() => import("../components/panels/ExpertParamsPanel"));
 
 export const PANELS: PanelDef[] = [
@@ -87,6 +88,7 @@ export const PANELS: PanelDef[] = [
   { id: "pareto", title: "Pareto / Optimizer", icon: "scatter-plot", component: OptimizerPanel, presets: { analyst: "center" }, order: 40, help: "pareto" },
   { id: "worstred", title: "Worst-case Red", icon: "warning-sign", component: WorstCaseRedPanel, presets: { analyst: "center" }, order: 50, help: "worst_case_red" },
   { id: "translation", title: "Translation Loss", icon: "translate", component: TranslationLossPanel, presets: { analyst: "center" }, order: 60, help: "translation_loss" },
+  { id: "products", title: "Final products", icon: "box", component: FinalProductsPanel, presets: { analyst: "center" }, order: 70, help: "step_products" },
   // ---- right
   { id: "redcoa", title: "Red COAs", icon: "flag", component: RedCoaPanel, presets: { planner: "right" }, order: 30, help: "coa" },
   { id: "mc", title: "Monte Carlo detail", icon: "grouped-bar-chart", component: MonteCarloPanel, presets: { analyst: "right" }, order: 10, help: "mc" },

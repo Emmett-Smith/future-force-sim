@@ -9,7 +9,7 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { HelpContent } from "../components/help/HelpTip";
 import { Timeline } from "../components/Timeline";
 import { useStore } from "../store";
-import { PANELS, type PanelDef, type PresetId, type Zone } from "./panels";
+import { PANELS, panelById, type PanelDef, type PresetId, type Zone } from "./panels";
 
 const ZONES: Zone[] = ["left", "center", "right", "bottom"];
 const ZONE_LABEL: Record<Zone, string> = { left: "left dock", center: "center", right: "right dock", bottom: "bottom dock" };
@@ -95,8 +95,30 @@ function ZoneTabs({ preset, zone, panels }: { preset: PresetId; zone: Zone; pane
   );
 }
 
+/** Step 8 (Final products) is a reading view: the products panel full width, no docks. */
+function ProductsView() {
+  const Comp = panelById("products")!.component;
+  return (
+    <div className="ffs-body ffs-products-body" data-testid="workspace" data-preset="products">
+      <div className="ffs-zone ffs-zone-center" data-testid="zone-center">
+        <div className="ffs-zone-body" data-panel="products">
+          <Suspense fallback={fallback}>
+            <Comp />
+          </Suspense>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Workspace() {
+  const step = useStore((s) => s.step);
   const preset = useStore((s) => s.preset);
+  if (step === "products" && preset === "analyst") return <ProductsView />;
+  return <DockedWorkspace preset={preset} />;
+}
+
+function DockedWorkspace({ preset }: { preset: PresetId }) {
   const zones = usePanelsByZone(preset);
   const has = (z: Zone) => zones[z].length > 0;
   const showBottom = has("bottom") && preset !== "briefing";

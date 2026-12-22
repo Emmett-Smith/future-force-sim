@@ -73,3 +73,38 @@ def get_evidence(design_id: str) -> PlainTextResponse:
     if montecarlo.find_design_path(design_id) is None and export._find_design_stats(design_id) is None:
         raise HTTPException(404, f"unknown design {design_id}")
     return PlainTextResponse(export.evidence_markdown(design_id), media_type="text/markdown")
+
+
+# ---- Final products (step 8): the committed submission exports under exports/ -----------------
+_PRODUCT_EXT = {".md", ".png", ".pptx", ".xlsx", ".pdf", ".json", ".csv", ".mp4"}
+
+
+def _exports_dir():
+    from pathlib import Path
+
+    return Path(__file__).resolve().parents[2] / "exports"
+
+
+@router.get("/api/products")
+def list_products() -> list[dict]:
+    """Same rows as the viewer's data/exports/index.json: path (exports/...), design_id, name, bytes."""
+    root = _exports_dir()
+    rows = []
+    if root.is_dir():
+        for p in sorted(root.rglob("*")):
+            if not p.is_file() or p.suffix.lower() not in _PRODUCT_EXT or p.name.startswith("."):
+                continue
+            rel = p.relative_to(root.parent).as_posix()
+            parts = rel.split("/")
+            rows.append({"path": rel, "design_id": parts[1] if len(parts) > 2 else "", "name": p.name,
+                         "bytes": p.stat().st_size})
+    return rows
+
+
+@router.get("/api/products/file/{path:path}")
+def get_product(path: str) -> FileResponse:
+    root = _exports_dir().resolve()
+    p = (root / path).resolve()
+    if root not in p.parents or not p.is_file() or p.suffix.lower() not in _PRODUCT_EXT:
+        raise HTTPException(404, "not found")
+    return FileResponse(p, filename=p.name if p.suffix.lower() in (".pptx", ".xlsx", ".pdf") else None)

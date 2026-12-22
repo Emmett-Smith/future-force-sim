@@ -153,6 +153,7 @@ function useStepDone(): Record<StepId, boolean> {
     results: results && visited.includes("results"),
     compare: visited.includes("compare"),
     export: visited.includes("export"),
+    products: visited.includes("products"),
   };
 }
 

@@ -227,3 +227,18 @@ body { font-size: 12px; }
 .ffs-saved-replay.loaded { border-color: var(--green, #238551); }
 .ffs-saved-replay-text { flex: 1 1 auto; min-width: 0; }
 .ffs-saved-replay .ffs-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- step 8: Final products */
+.ffs-products { display: flex; flex-direction: column; gap: 10px; height: 100%; overflow: auto; }
+.ffs-products-head { display: flex; align-items: flex-end; gap: 12px; }
+.ffs-products-title { margin: 0 0 2px; font-size: 16px; }
+.ffs-products-cols { display: flex; gap: 14px; min-height: 0; flex: 1; }
+.ffs-products-list { flex: 0 0 250px; display: flex; flex-direction: column; gap: 2px; }
+.ffs-products-main { flex: 1; min-width: 0; }
+.ffs-products-doc { border: 1px solid var(--line, #2f343c); border-radius: 4px; padding: 10px 16px; margin-bottom: 12px; }
+.ffs-products-doc .ffs-markdown { max-width: 860px; }
+.ffs-products-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.ffs-products-thumb { display: flex; flex-direction: column; gap: 4px; text-decoration: none; }
+.ffs-products-thumb img { width: 100%; border: 1px solid var(--line, #2f343c); border-radius: 3px; background: #fff; }
+@media (max-width: 900px) { .ffs-products-cols { flex-direction: column; } .ffs-products-list { flex: none; } }
+.ffs-products-body .ffs-products { max-width: 1400px; margin: 0 auto; width: 100%; padding: 14px 20px; }

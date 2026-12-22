@@ -5,7 +5,7 @@
 import type { IconName } from "@blueprintjs/icons";
 import type { PresetId, Zone } from "./panels";
 
-export type StepId = "scenario" | "builder" | "map" | "run" | "results" | "compare" | "export";
+export type StepId = "scenario" | "builder" | "map" | "run" | "results" | "compare" | "export" | "products";
 
 export interface StepDef {
   id: StepId;
@@ -25,6 +25,7 @@ export const STEPS: StepDef[] = [
   { id: "results", n: 5, label: "Results", icon: "timeline-bar-chart", help: "step_results", preset: "analyst", focus: { center: "results", left: "run", right: "mc" } },
   { id: "compare", n: 6, label: "Compare", icon: "comparison", help: "step_compare", preset: "analyst", focus: { center: "compare" } },
   { id: "export", n: 7, label: "Export", icon: "export", help: "step_export", preset: "analyst", focus: { right: "export", center: "results" } },
+  { id: "products", n: 8, label: "Final products", icon: "box", help: "step_products", preset: "analyst", focus: { center: "products" } },
 ];
 
 export function stepById(id: StepId): StepDef {

@@ -356,6 +356,11 @@ export const HELP: Record<string, HelpEntry> = {
     what: "Put 2-4 designs side by side: scores, criteria, losses, cost and what is different in their composition.",
     group: "Workstation",
   },
+  step_products: {
+    term: "8. Final products",
+    what: "The submission package built from the simulator for each design: thesis and abstract drafts, CONOPS slides, the Decision Support Matrix workbook and anticipated judge questions. Read them here or download them.",
+    group: "Workstation",
+  },
   step_export: {
     term: "7. Export for CONOPS",
     what: "Download figures, the decision matrix and the evidence pack to paste into the Vanderbilt CONOPS shell.",
