@@ -109,9 +109,13 @@ class LoiteringSystem:
     def step(self, world: Any, dt: float) -> None:
         if world.t != self._budget_t:
             self._budget, self._budget_t = {}, world.t
+        world.blackboard["air.lm_inflight"] = ()
         if self.flights:
             due = [f for f in self.flights if f["t_arr"] <= world.t + 1e-9]
             self.flights = [f for f in self.flights if f["t_arr"] > world.t + 1e-9]
+            # in-flight munitions (aim point, shooter side, count) for AD saturation (A-EW-13), incl. this tick's arrivals
+            world.blackboard["air.lm_inflight"] = [(f["aim"][0], f["aim"][1], world.entities[f["sid"]].side, f["nsub"])
+                                                   for f in self.flights + due if f["sid"] in world.entities]
             for f in due:
                 self._arrive(world, f, dt)
         self._launch(world, dt)

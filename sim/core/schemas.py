@@ -888,6 +888,12 @@ class ModelParams(Strict):
                                 "Jamming degrades but rarely fully denies links", group="ew")
     jam_link_loss_threshold: float = P(0.35, "A-EW-03", "Link quality below which a remote system is 'lost link'", 0.2, 0.5,
                                        "Control links fail below a quality threshold", group="ew")
+    jam_burnthrough: float = P(0.0, "A-EW-12", "Link-budget burn-through: share of the jamming effect on a radio link that scales with (link length / link range)^2, so short links burn through and long links fail first (0 = uniform jamming, the v4 model; 1 = full link budget)", 0.0, 1.0,
+                               "Jam-to-signal ratio grows with the square of the transmitter distance (free-space link budget); excursion ew_link_budget. Notional magnitude", group="ew")
+    ad_saturation_k: float = P(0.0, "A-EW-13", "Air-defence saturation: an AD/C-UAS shooter's Pk is divided by 1 + k x (excess air threats in range / its tracking channels) (0 = off, the v4 model)", 0.0, 1.0,
+                               "Layered air defence loses effectiveness when more threats arrive than it can track (NEXT_STEPS realism item 7); excursion ad_saturation. Notional", group="ew")
+    ad_track_channels: float = P(4.0, "A-EW-14", "Simultaneous air tracks one AD/C-UAS platform can handle before saturation (used with A-EW-13)", 1.0, 8.0,
+                                 "Short-range systems engage one target at a time but track a few; notional", group="ew")
     gnss_denial_pk_mult: float = P(0.5, "A-EW-04", "Pk multiplier for GNSS-dependent weapons under full GNSS denial", 0.2, 0.9,
                                    "GNSS denial degrades guided effects without alt-PNT", group="ew")
     gnss_denial_speed_mult: float = P(0.85, "A-EW-05", "Speed multiplier for GNSS-dependent navigation under denial", 0.6, 1.0,

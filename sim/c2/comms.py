@@ -286,6 +286,7 @@ class CommsSystem:
         counter = int(round(t))
         thr = float(p.jam_link_loss_threshold)
         jam_e = float(p.jam_comms_effect)
+        burn = float(getattr(p, "jam_burnthrough", 0.0))
         hop = float(p.comms_hop_latency_s)
 
         status: dict[str, dict[str, Any]] = {}
@@ -380,7 +381,10 @@ class CommsSystem:
             rng = np.minimum(R[ia][:, None], R[ib][None, :]) * np.maximum(H[ia][:, None], H[ib][None, :])
             rng = np.maximum(rng, 1.0)
             q = (1.0 - c.range_fade * np.minimum(d / rng, 1.0) ** 2)
-            q = q * (1.0 - jam_e * np.maximum(J[ia][:, None], J[ib][None, :]))
+            jam = np.maximum(J[ia][:, None], J[ib][None, :])
+            if burn > 0.0:  # A-EW-12 link budget: short links burn through, long links fail first
+                jam = jam * ((1.0 - burn) + burn * np.minimum(d / rng, 1.0) ** 2)
+            q = q * (1.0 - jam_e * jam)
             q = q * np.minimum(CF[ia][:, None], CF[ib][None, :]) * DEG[ia][:, None] * DEG[ib][None, :]
             pk = pair_keys(np.broadcast_to(keys[ia][:, None], d.shape).ravel(),
                            np.broadcast_to(keys[ib][None, :], d.shape).ravel())

@@ -164,7 +164,43 @@ def _grounded_target(world: Any, e: Any, spec: Any) -> float:
     return 1.0
 
 
+_AD_KINDS = ("sam", "ad_gun", "c_uas_kinetic", "c_uas_ew")
+
+
+def _ad_saturation(world: Any, e: Any, spec: Any) -> float:
+    """A-EW-13/14: AD/C-UAS Pk falls when more enemy air platforms are within weapon range than the
+    shooter can track: Pk / (1 + k x max(0, n - channels) / channels). Off when k = 0 (default)."""
+    k = float(getattr(world.params, "ad_saturation_k", 0.0))
+    if k <= 0.0 or spec is None or getattr(getattr(spec, "kind", None), "value", None) not in _AD_KINDS:
+        return 1.0
+    cache = world.blackboard.setdefault("air.ad_sat_cache", {})
+    key = (e.id, spec.id, world.t)
+    v = cache.get(key)
+    if v is not None:
+        return v
+    if cache and next(iter(cache))[2] != world.t:
+        cache.clear()
+    r2 = float(spec.range_m) ** 2
+    x, y = e.pos.x, e.pos.y
+    n = 0
+    for o in world.entities.values():
+        if o.side is e.side or not o.alive or o.platform.domain is not Domain.AIR:
+            continue
+        if is_lm_stock(o):  # munitions waiting at their launch site are not threats yet
+            continue
+        if (o.pos.x - x) ** 2 + (o.pos.y - y) ** 2 <= r2:
+            n += int(o.health.count)
+    for fx, fy, fside, nsub in world.blackboard.get("air.lm_inflight", ()):
+        if fside is not e.side and (fx - x) ** 2 + (fy - y) ** 2 <= r2:
+            n += int(nsub)
+    ch = max(1.0, float(world.params.ad_track_channels) * max(1, int(e.health.count)))
+    v = 1.0 / (1.0 + k * max(0.0, n - ch) / ch)
+    cache[key] = v
+    return v
+
+
 def register_modifiers(world: Any) -> None:
+    world.modifiers.register(ModChannel.PK_SHOOTER, "air.ad_saturation", _ad_saturation)
     world.modifiers.register(ModChannel.DETECT_SENSOR, "air.availability", _avail_sensor)
     world.modifiers.register(ModChannel.PK_SHOOTER, "air.availability", _avail_weapon)
     world.modifiers.register(ModChannel.PK_TARGET, "air.grounded", _grounded_target)
