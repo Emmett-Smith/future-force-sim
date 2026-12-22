@@ -355,11 +355,24 @@ def export_routes(ex: Exporter) -> dict[str, Any]:
     return {"scenario": scen, "designs": resolved, "latest": latest}
 
 
-def pick_replay_designs(latest: dict[str, Any] | None, designs: list[dict[str, Any]], n: int) -> list[str]:
+# Replays shown on the site: the recommended design (hybrid_resilient, the only one that wins under both
+# Red calibrations), the best optimizer design on the recalibrated model, then the production ranking.
+REPLAY_FIRST = ["hybrid_resilient", "opt_official_v4_01"]
+
+
+def pick_replay_designs(latest: dict[str, Any] | None, designs: list[dict[str, Any]], n: int,
+                        first: list[str] | None = None) -> list[str]:
     known = {d["id"] for d in designs}
+    if not n:
+        return []
+    out = [d for d in (REPLAY_FIRST if first is None else first) if d in known]
     ranked = sorted((latest or {}).get("designs", []), key=lambda d: -(d.get("mean_total") or 0.0))
-    out = [d["design_id"] for d in ranked if d["design_id"] in known][:n]
-    if n and "baseline_balanced" in known and "baseline_balanced" not in out:
+    for d in ranked:
+        if len(out) >= n:
+            break
+        if d["design_id"] in known and d["design_id"] not in out:
+            out.append(d["design_id"])
+    if "baseline_balanced" in known and "baseline_balanced" not in out:
         out.append("baseline_balanced")  # the sample design the builder opens with
     return out
 
