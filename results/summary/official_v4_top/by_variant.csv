@@ -1,0 +1,15 @@
+design_id,variant,n,mean_total,std_total,ci_lo,ci_hi,p_win,mission_accomplishment,human_risk_survivability,resource_efficiency,speed_responsiveness,resilience,force_efficiency_scalability
+opt_official_v4_01,attrition_heavy,24,91.33,1.67,90.63,92.04,1.0,95.73,89.23,77.64,87.24,93.62,84.7
+opt_official_v4_01,baseline,24,92.32,0.74,92.0,92.63,1.0,97.2,89.39,79.72,89.54,92.19,83.2
+opt_official_v4_01,conservative_autonomy,24,91.2,1.94,90.38,92.02,1.0,96.15,90.04,79.28,89.1,88.16,79.24
+opt_official_v4_01,doctrine_generic,24,92.32,0.74,92.0,92.63,1.0,97.2,89.39,79.72,89.54,92.19,83.2
+opt_official_v4_01,ew_contested,24,92.3,0.75,91.98,92.62,1.0,97.2,89.41,79.63,89.54,92.15,83.1
+opt_official_v4_01,sensor_dominant,24,92.81,0.88,92.44,93.18,1.0,97.55,91.24,80.22,89.2,92.31,83.59
+opt_official_v4_01,translation_loss,24,92.53,0.95,92.13,92.93,1.0,97.55,89.56,80.17,90.74,91.19,82.18
+opt_official_v4_02,attrition_heavy,24,91.21,0.68,90.93,91.5,1.0,96.36,94.05,72.64,86.98,93.88,71.51
+opt_official_v4_02,baseline,24,92.01,0.71,91.7,92.31,1.0,97.39,94.58,74.69,89.46,92.52,69.06
+opt_official_v4_02,conservative_autonomy,24,88.92,2.92,87.68,90.15,0.958,94.62,89.34,71.41,89.99,88.87,63.6
+opt_official_v4_02,doctrine_generic,24,92.01,0.71,91.7,92.31,1.0,97.39,94.58,74.69,89.46,92.52,69.06
+opt_official_v4_02,ew_contested,24,92.01,0.72,91.71,92.32,1.0,97.39,94.59,74.78,89.46,92.47,69.09
+opt_official_v4_02,sensor_dominant,24,92.22,0.69,91.93,92.52,1.0,97.41,95.83,74.8,90.08,92.32,68.48
+opt_official_v4_02,translation_loss,24,91.79,0.66,91.51,92.06,1.0,97.11,94.59,74.7,90.14,92.33,66.49

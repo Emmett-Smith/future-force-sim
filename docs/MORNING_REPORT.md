@@ -58,7 +58,13 @@ mostly failing the "preserve combat power" and casualty measures against glide b
 - Quote absolute scores only as relative evidence. The ranking itself moved with a documented calibration change, and
   the judges' simulator will have its own Red behaviour.
 
-(The optimizer is being re-run on the recalibrated model; its results will be added below.)
+**Optimizer re-run on the recalibrated model** (6 generations × 10, seeded with the five designs incl.
+`opt_official_01`; full MC on the top 2, 7 variants × 8 COAs × 3 seeds, study `production_official_v4_top`):
+`opt_official_v4_01` 92.1 [91.9, 92.3], P(win) 1.00, robust, worst variant conservative_autonomy 91.2, worst COA the
+hasty attack 90.5, $672M; `opt_official_v4_02` 91.5, P(win) 0.99, $847M. Under the recalibrated Red the
+autonomy-heavy family is robust across every variant and COA we model, including degraded autonomy, which it was not
+in v3. The caveat moves to the calibration itself: these designs win because Red is slow and breaks early, which the
+validation sources support in direction but not in exact value.
 
 ### W3.0 FINAL official numbers (study `production_official_v3`, after the realism upgrades D-039..D-041 and the speed-score fix D-042)
 
