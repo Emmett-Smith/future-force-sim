@@ -1,6 +1,6 @@
 # THESIS DRAFT: Hybrid Resilient Defense (crewed core + uncrewed depth)
 
-> **DRAFT generated with AI assistance** by `scripts/draft_thesis.py` (Claude Code, Anthropic) from the simulator's data on 2026-12-20. The AI-use disclosure applies (Competitor Guide pp. 9-10; Submission Template p. 3; Student Code of Conduct section 3). This is scaffolding, not submission text: the team must rewrite every section in its own words, make the design decisions, and verify every number and citation against the files named below. Delete this header before submitting.
+> **DRAFT generated with AI assistance** by `scripts/draft_thesis.py` (Claude Code, Anthropic) from the simulator's data on 2026-12-21. The AI-use disclosure applies (Competitor Guide pp. 9-10; Submission Template p. 3; Student Code of Conduct section 3). This is scaffolding, not submission text: the team must rewrite every section in its own words, make the design decisions, and verify every number and citation against the files named below. Delete this header before submitting.
 
 **Required format (verify against the current official documents).**
 
@@ -22,16 +22,21 @@
 
 **Data this draft was built from** (re-run the script after any change):
 
-- Design `hybrid_resilient`, official layout `data/designs/oland_official/hybrid_resilient.yaml` (scenario `oland_official`).
+- Design `hybrid_resilient`, official layout `data/designs/oland_official/hybrid_resilient.yaml` (scenario `oland_official`); narrative framing `crewed_core`.
 - Monte Carlo study `production_official_v4`: `results/summary/official_v4/` (designs_summary, by_variant, by_coa); row label `hybrid_resilient`.
+- Previous calibration for the ranking check: `production_official_v3` (`results/summary/official_v3/`).
 - Worst-case Red: `results/adaptive_official/hybrid_resilient.json` (written 2026-12-20 23:08, during or after the production_official_v4 pipeline).
-- Sensitivity: `results/sensitivity/hybrid_resilient_oat.json`.
+- Sensitivity: `results/sensitivity/hybrid_resilient_oat.json` (design `hybrid_resilient`).
 - Decision points: `exports/hybrid_resilient/submission/submission_manifest.json` and the DSM workbook.
 - Fieldability: `data/fielding.yaml`; sources: `data/sources.yaml` (verified entries only); assumption ids: `ASSUMPTIONS.md`.
 
-> **DECISION FOR THE TEAM.** In study `production_official_v4`, `opt_official_01` (mean 91.8, P(win) 0.994) scores higher than `hybrid_resilient` (mean 74.2, P(win) 0.982) on both mean score and P(win). This draft argues for the design it was asked to draft; section 5 lists the arguments for and against. Decide which design you submit and say why, or regenerate with `--design <id>`.
+> **DECISION FOR THE TEAM.** In study `production_official_v4`, `opt_official_01` (mean 91.8, P(win) 0.994), `autonomy_max` (mean 83.7, P(win) 0.905), `sensor_strike_mesh` (mean 78.5, P(win) 0.946) score higher than `hybrid_resilient` (mean 74.2, P(win) 0.982) on mean score. Only `hybrid_resilient` is robust in both `production_official_v3` and `production_official_v4`; the higher scorers that were not robust before the recalibration depend on Red behaving as recalibrated, and before it they failed mainly under conservative autonomy (section 4, Table 4). This draft argues for the design it was asked to draft; section 5 lists the arguments for and against. Decide which design you submit and say why, or regenerate with `--design <id>`.
 
-> **Length check (generator):** 2103 words of body prose ≈ 7.6 double-spaced pages at ~275 words/page, plus 3 tables and 2 figures (≈0.3-0.6 page each): total ≈ 9.1-10.6 pages against the 5-10 page limit (references excluded). **Over the limit at the high end: cut prose or drop a figure.** Check the real page count in your word processor after formatting.
+**Generator notes:**
+
+- A later optimizer re-run on this calibration (results/summary/official_v4_top, study production_official_v4_top) found `opt_official_v4_01` 92.1 (P(win) 1.00), `opt_official_v4_02` 91.5 (P(win) 0.99). Not used in this draft's tables; cite it separately if you discuss the optimizer.
+
+> **Length check (generator):** 2263 words of body prose (instructions in [[...]] excluded; 60 words budgeted per paragraph the team still has to write) ≈ 8.2 double-spaced pages at ~275 words/page, plus 4 tables and 1 figures (≈0.3-0.6 page each): total ≈ 9.7-11.2 pages against the 5-10 page limit (references excluded). **Over the limit at the high end: cut prose, or drop Table 2 (CONOPS Slide 3 and the DSM carry it) or the figure.** Check the real page count in your word processor after formatting.
 
 ---
 
@@ -47,11 +52,11 @@
 
 ## 1. The mission and the problem
 
-Starting on 18 November 2026, Joint Force Next conducts an area defense centered on Camp Oland to deny the enemy advance and ensure friendly access to key terrain [1, p. 6]. The Camp is co-located with the Port of Oland (K2), Arnland's only deep-water port on its western coast, and our aviation flies from Oland Airport (K1) about five miles away; both are key terrain [1, pp. 4, 6], and the Port is the entry point for follow-on forces [1, pp. 6-7]. The end state: we hold the Camp and the Port with capability to spare, Torrike cannot break through and must retrograde, and civilian damage is limited [1, p. 7]. The judges score the same four things: key terrain, Red's offensive, Blue combat power and infrastructure [2, pp. 3-4].
+Starting on 18 November 2026, Joint Force Next conducts an area defense centered on Camp Oland to deny the enemy advance and ensure friendly access to key terrain [1, p. 6]. The Camp is co-located with the Port of Oland (K2), Arnland's only deep-water port on its western coast [1, p. 4], and our aviation flies from Oland Airport (K1) about five miles away; both are key terrain, and the Port is where additional forces will enter [1, p. 6]. The end state: we hold the Camp and the Port with capability to spare, Torrike cannot break through and must retrograde, and civilian damage is limited [1, p. 7]. The judges score the same four things: key terrain, Red's offensive, Blue combat power and infrastructure [2, pp. 3-4].
 
-The threat is the Torrike 1133 Mechanized Infantry Battalion, about 20 miles north of Oland and preparing to seize the Port [1, p. 5]. As we transcribed the task organisation and threat matrix [1, pp. 9-27], it has 46 units, including about 39 BMP-class infantry fighting vehicles, 11 T-90 tanks, engineers, artillery and FPV and ISR drones. Higher-echelon enablers add 15 Ka-52 helicopters, glide-bomb and missile strikes from protected airspace, 100 Geran-2 one-way attack drones, uncrewed vessels and cyber attacks on ports [1, pp. 6, 23-27]. Red's plan is a main effort down the eastern E20 avenue to the Port, a supporting effort down the west bank to the airport, and a reserve following the main effort [1, pp. 10-22]. We assume all enablers are approved, the harder case (A-SCN-33), and, as the package lists no Red jammers, test jamming only as a model variant (A-SCN-34).
+The threat is the Torrike 1133 Mechanized Infantry Battalion, about 20 miles north of Oland and preparing to seize the Port [1, p. 5]. In our transcription of its task organisation [1, pp. 9-27] it has 46 units, including about 39 BMP-class infantry fighting vehicles, 11 T-90 tanks, engineers, artillery and FPV and ISR drones. Higher-echelon enablers add 15 Ka-52 helicopters, glide-bomb and missile strikes from protected airspace, 100 Geran-2 one-way attack drones, uncrewed vessels and cyber attacks on ports [1, pp. 6, 23-27]. Red's plan is a main effort down the eastern E20 avenue to the Port, a supporting effort down the west bank to the airport, and a reserve following the main effort [1, pp. 10-22]. We assume all enablers are approved, the harder case (A-SCN-33), and, as the package lists no Red jammers, test jamming only as a model variant (A-SCN-34).
 
-Three constraints shape the design: lethal force only against positively identified Torrike forces under the Law of War [1, pp. 5-6] while protecting civilians and infrastructure [1, p. 7]; only systems fielded today or fieldable within five years [1, p. 3]; and a fast targeting cycle with synchronised human, crewed, uncrewed and autonomous decisions [1, p. 7]. The problem is to stop a mechanised battalion while drones and glide bombs strike the Camp, the Port and our positions, without putting people where the strikes land.
+Three constraints shape the design: lethal force only against positively identified Torrike forces under the Law of War [1, pp. 5-6], protecting civilians and infrastructure [1, p. 7]; systems fielded within five years [1, p. 3]; and a fast targeting cycle synchronising human, crewed, uncrewed and autonomous decisions [1, p. 7]. The problem is to stop a mechanised battalion while drones and glide bombs strike the Camp, the Port and our positions, without putting people where the strikes land.
 
 **Central claim.** [[Team: your claim in one or two sentences, e.g.: a crewed core on the decisive ground, wrapped in uncrewed layers that attrit Red before it reaches people, defeats the E20 main effort and keeps the Camp, Port and airport working.]]
 
@@ -76,11 +81,11 @@ The force has 576 platforms in 44 elements, plus 6 command and relay nodes. 138 
 
 **Crewed core.** Three mechanised infantry companies hold the avenues Red will use, the strongest on the E20 main-effort axis, with a tank and attack-helicopter reserve, artillery, rockets, mortars, city infantry and engineers. People are where judgment is needed: holding ground, counterattacking, and using lethal force near the city.
 
-**Uncrewed depth.** 59 ISR aircraft and 24 ISR ground robots watch the approaches. 16 armed UGVs hold the obstacle belts, and 272 loitering munitions and swarm packages strike in the rural engagement area, to find and hurt Red before it reaches crewed positions (authority levels: 214 autonomous within constraints, 179 crewed / human-directed, 174 human-on-the-loop, 3 human-in-the-loop).
+**Uncrewed depth.** 59 ISR aircraft and 24 ISR ground robots watch the approaches. 16 armed UGVs hold the obstacle belts, and 272 loitering munitions and 3 swarm packages strike in the rural engagement area, to find and hurt Red before it reaches crewed positions (authority levels: 214 autonomous within constraints, 179 crewed / human-directed, 174 human-on-the-loop, 3 human-in-the-loop).
 
-**Command and dependencies.** Command runs through three command posts (JFN Main CP (Camp Oland), TF Tactical CP, Alternate CP (Port)), connected by 3 relays (one on an aerostat) and 40 proliferated-LEO SATCOM terminals, with assured PNT. The heavy mortar platoon is in direct support of the forward companies; the 155 mm battery and rocket platoon are in general support (A-C2-08, A-C2-09). The critical dependency is the sensor-network-shooter chain, so every uncrewed element has a lost-link rule (hold, return to base, or keep engaging within ROE).
+**Command and dependencies.** Command runs through three command posts (JFN Main CP (Camp Oland), TF Tactical CP, Alternate CP (Port)), connected by 2 relays and 1 aerostat relay and 40 proliferated-LEO SATCOM terminals, with assured PNT. The heavy mortar platoon is in direct support of the forward companies; the 155 mm battery and rocket platoon are in general support (A-C2-08, A-C2-09). The critical dependency is the sensor-network-shooter chain, so every uncrewed element has a lost-link rule.
 
-**Rules for autonomy.** Every lethal engagement requires positive identification. No Blue indirect fire goes into urban areas, and the Port and power plant are no-strike areas. Pre-delegated autonomous engagement is allowed only in the rural engagement area (EA_EAST) (A-SCN-21): our reading of the package ROE and key tasks. DoD Directive 3000.09 sets U.S. policy on autonomy in weapon systems [3]. [[Team: map our authority levels to its definitions before citing it for anything specific.]]
+**Rules for autonomy.** Every lethal engagement requires positive identification. No Blue indirect fire goes into urban areas, and the Port and power plant are no-strike areas. Only the small loitering munitions and autonomous attack swarm packages are set to engage without a human link, and only inside the rural engagement area (EA_EAST). Every other uncrewed engagement needs a live link to a human operator; when the network degrades, the commander's pre-delegated decision DP 4 lets the other armed uncrewed systems engage autonomously in the same area. This is our reading of the package ROE (A-SCN-21). DoD Directive 3000.09 sets U.S. policy on autonomy in weapon systems [3]. [[Team: map our levels to its definitions.]]
 
 **How integration creates advantage.** [[Team: your paragraph. Suggested logic: uncrewed layers buy time and attrition; obstacles hold Red under observed fire; the crewed core and reserve decide the fight; air defense keeps the Camp, Port and airport working.]]
 
@@ -90,33 +95,32 @@ The force has 576 platforms in 44 elements, plus 6 command and relay nodes. 138 
 
 The operation has 3 phases, shown on CONOPS Slide 2: (1) screen and shape, from H-hour; (2) main defense, on contact at PL ALPHA (FLET) (DP 1); (3) counterattack and consolidate, when REDFOR stalls (DP 8).
 
-**Phase 1, screen and shape.** ISR aircraft, ground robots, space and passive RF sensors watch the three avenues; engineers prepare obstacle belts; air and counter-drone defenses cover the Camp, Port and airport. Fires and loitering munitions strike Red artillery, command posts and reconnaissance as soon as they are found (key task ii) [1, p. 7].
+**Phase 1, screen and shape.** Air, ground, space and passive RF sensors watch the three avenues; engineers prepare obstacle belts; air defenses cover the Camp, Port and airport; fires and loitering munitions strike Red artillery, command posts and reconnaissance as soon as they are found (key tasks i-ii) [1, p. 7].
 
-**Phase 2, main defense.** Defending platforms (counts in brackets) are concentrated at BP South 2 [20], BP Central 1 [10], Obstacle Site North [10], BP North 1 [8]. When Red crosses the forward line, the obstacle belt on its axis is activated and Red is held there under observed fire and uncrewed strike; the reserve is committed when the main effort crosses PL BRAVO.
+**Phase 2, main defense.** Defending platforms (counts in brackets) are concentrated at BP South 2 [20], BP Central 1 [10], Obstacle Site North [10], BP North 1 [8]. When Red crosses the forward line, the obstacle belt on its axis holds it under observed fire and uncrewed strike; the reserve is committed on the DP 2 trigger (Table 2).
 
-**Phase 3, counterattack and consolidate.** When Red's main effort stalls short of PL CHARLIE at or below its assessed break-point (A-RED-01, A-RED-02), the reserve counterattacks to restore the battle positions, and the uncrewed screen re-forms against a second attack. U.S. forces do not pursue beyond Arnland's borders [1, p. 5].
+**Phase 3, counterattack and consolidate.** When Red's main effort stalls short of PL CHARLIE at or below its assessed break-point (A-RED-01, A-RED-02), the reserve counterattacks to restore the battle positions and the uncrewed screen re-forms; there is no pursuit beyond Arnland's borders [1, p. 5].
 
-*Table 2. Decision points (numbers match the DSM workbook and the CONOPS Slide 2 markers).*
+*Table 2. Decision points (numbers match the DSM workbook and the CONOPS Slide 2 markers; the full If / And / Then, fallback and delays are in the DSM).*
 
-| DP | Decision | Trigger (If / And) | Who decides |
+| DP | Decision | Trigger (If) | Who decides |
 |---|---|---|---|
-| 1 | Commence Phase 2 (main defense) (required) | Blue sensors report REDFOR maneuver units crossing PL ALPHA (FLET). AND ISR identifies the REDFOR main-effort axis (expected: the Eastern avenue (E20)). | Human |
-| 2 | Commit the reserve (required) | Blue sensors report REDFOR maneuver units crossing PL BRAVO. AND The REDFOR force involved is at least 25% of its maneuver strength. | Human |
-| 3 | Withdraw (forward screen) (required) | Forward ISR UGV screen, G2 ISR UAS - North and G2 ISR UAS - South fall below 50% of starting strength. | Human |
-| 4 | Release autonomous engagement | Fewer than 70% of Blue nodes are connected to the command network (jamming, cyber or node losses). AND The condition has lasted at least 5 min. | Human on the loop |
-| 5 | Retask ISR to restore coverage | Blue ISR coverage of the rural Engagement Area (EA EAST) falls below 30%. AND The condition has lasted at least 5 min. | Human |
+| 1 | Commence Phase 2 (main defense) (required) | Blue sensors report REDFOR maneuver units crossing PL ALPHA (FLET). | Human |
+| 2 | Commit the reserve (required) | Blue sensors report REDFOR maneuver units crossing PL BRAVO. | Human |
+| 3 | Withdraw (forward screen) (required) | Forward ISR UGV screen, G2 ISR UAS - North and G2 ISR UAS - South fall below 50… | Human |
+| 4 | Release autonomous engagement | Fewer than 70% of Blue nodes are connected to the command network (jamming, cyb… | Human on the loop |
+| 5 | Retask ISR to restore coverage | Blue ISR coverage of the rural Engagement Area (EA EAST) falls below 30%. | Human |
 | 6 | Transfer command to the alternate CP | JFN Main CP (Camp) is destroyed or cyber-denied (no reports from it). | Human |
-| 7 | Activate the obstacle belt | Blue sensors report REDFOR maneuver units crossing PL ALPHA (FLET). AND The REDFOR force involved is at least 20% of its maneuver strength. | Human |
-| 8 | Commence Phase 3 (counterattack and consolidate) | The REDFOR main effort has stopped advancing short of PL CHARLIE (airport / northern suburbs). AND REDFOR is assessed at or below its break-point strength (losses about 30%). | Human |
+| 7 | Activate the obstacle belt | Blue sensors report REDFOR maneuver units crossing PL ALPHA (FLET). | Human |
+| 8 | Commence Phase 3 (counterattack and consolidate) | The REDFOR main effort has stopped advancing short of PL CHARLIE (airport / nor… | Human |
 
-Of the 8 decisions, 7 are human and 1 is human on the loop. People keep every decision that commits crewed forces or changes the phase; machine-speed authority is pre-delegated only when the network degrades, only in the rural engagement area, and is reversible. Every decision has a lost-comms default (DSM Fallback column). DPs 1 and 8 are team proposals that the simulator does not model as decisions.
+Of the 8 decisions, 7 are human and 1 is human on the loop. People keep every decision that commits crewed forces or changes the phase; extra machine authority is pre-delegated only for a degraded network, only in the rural engagement area, and is reversible. Every decision has a lost-comms default. DPs 1 and 8 are team proposals that the simulator does not model as decisions.
 
-**Adapting to events** (DSM branches):
+**Adapting to events:**
 
-- Red shifts west to the airport: the reserve and obstacle effort switch north.
+- Red shifts west to the airport: the DSM branches of DPs 2, 5, 7 switch the reserve, ISR and obstacle effort to the western avenue.
 - Main CP lost or cyber-denied: the alternate CP takes command (DP 6).
-- Sensor coverage falls: ISR is re-tasked (DP 5).
-- Early attack: the main-axis positions are occupied first.
+- Early attack before Blue is set: [[Team: no DSM row covers this (the hardest Red course of action in our runs); add one, or explain the default.]]
 
 <!-- Optional figures (the CONOPS already carries them; each costs ~0.5 page): submission/TeamName_CONOPS_20261220_slide1_force_design.png, submission/TeamName_CONOPS_20261220_slide2_concept.png -->
 
@@ -124,7 +128,7 @@ Of the 8 decisions, 7 are human and 1 is human on the loop. People keep every de
 
 ## 4. Evidence, assumptions and analysis
 
-**Method.** Without access to the judges' simulation, we built a Monte Carlo wargame model of the official scenario to compare designs, not to predict scores. Detection and kill probability tables and attrition coefficients give a representative abstraction in the tradition of Lanchester [4, sect. 27] and standard combat modelling [5]. Red follows the package plan or one of 7 variations (our assumptions). Runs are scored on our mirror of the Cycle 2 criteria [2, pp. 3-4] under 7 model variants that bracket how a different engine might behave. A win means Blue holds the Camp and Port and Red did not cross the city crossings before culminating (A-SCN-10).
+**Method.** We built a Monte Carlo wargame model of the official scenario to compare designs, not to predict the judges' scores. Detection and kill probability tables and attrition coefficients give a representative abstraction in the tradition of Lanchester [4, sect. 27] and standard combat modelling [5]. Red follows the package plan or one of 7 variations (our assumptions). Runs are scored on our mirror of the Cycle 2 criteria [2, pp. 3-4] under 7 model variants that bracket how a different engine might behave. A win means Blue holds the Camp and Port and Red did not cross the city crossings before culminating (A-SCN-10).
 
 **Results.** Study `production_official_v4` had 336 runs per design (7 variants x 8 Red courses of action x 6 seeds). The design's mean score was 74.2/100 (95% CI 73.3-75.0), and it won 98.2% of runs, with P(win) of at least 0.94 in every model variant. Its worst variant was attrition-heavy (66.6). The judges average three runs per design [2, p. 3]; the 10th percentile of our three-run averages is 64.8. Criterion scores: Mission 88, Human risk 33, Resources 41, Speed 88, Resilience 92, Force efficiency 61; human risk is weakest (156 Blue casualties per run).
 
@@ -134,17 +138,29 @@ The hardest Red courses of action were “Hasty attack at H+3 h before Blue is s
 
 **Does the advantage survive the judges' translation?** The judges may use generic parameters [2, p. 4]. Generic autonomy values changed our mean by -0.5 points; dropping the DS/GS doctrine, by +0.2. Conservative autonomy (lower uncrewed detection, kill probability and reliability) changed it by -3.9 points, with P(win) 0.94: the crewed core holds even if autonomy disappoints.
 
-**Which assumptions matter most.** In a one-at-a-time sensitivity analysis, the largest score swings came from A-AUT-02 (+4.0); A-RED-04 (-3.1); A-ATT-01 (+2.9); A-DET-04 (+2.3): uncrewed kill probability, Red air defense, overall lethality and visibility. [[Team: this analysis (18 Dec 2026) was run on the notional scenario before the official one was ingested; re-run it on the official scenario before quoting numbers.]] None of these parameters has a verified public benchmark; all are notional and logged in ASSUMPTIONS.md.
+**Which assumptions matter most.** A one-at-a-time sensitivity analysis ranked A-AUT-02, A-RED-04, A-ATT-01, A-DET-04 highest: uncrewed kill probability, Red air defense, overall lethality, visibility. All are notional and logged in ASSUMPTIONS.md. [[Team: this analysis (18 Dec 2026) was run on the notional scenario before the official one was ingested; re-run it on the official scenario before quoting swings.]]
 
-**How credible is the model?** An earlier official-scenario study had loss-exchange ratios inside or just below the range CSIS reports for Ukraine [6, pp. 2, 11] and doctrinal unopposed march rates [7, p. 218], but three magnitudes were optimistic: Red fought to heavier losses than break-point data support [8, pp. v-vi, 91][9, p. 8], opposed advance was faster than doctrine [7, p. 219], and loitering munitions killed more per launch than field reports suggest [9, p. 10]. All three were recalibrated before this study (D-044), but the comparison has not been repeated.
+**Does the ranking survive a change in calibration?** Between study `production_official_v3` (v3) and this one (v4), we recalibrated three magnitudes toward the published record (D-044): Red now culminates at about 30% losses instead of 45-50%, advances about four times more slowly through defended ground, and our loitering munitions are half as lethal against armour (plus two scoring refinements, D-043 and D-045). Table 4 shows the 6 designs scored in both. `hybrid_resilient` is the only design that was robust (P(win) at least 0.5 even in its worst model variant) in both calibrations: P(win) 0.84 in v3 and 0.98 in v4. `opt_official_01`, `autonomy_max` and `sensor_strike_mesh` score higher here (91.8, 83.7, 78.5) but were not robust in v3 (P(win) 0.74, 0.42, 0.35). Their lead depends on Red being slow and breaking early; in v3 they failed mainly under conservative autonomy (P(win) 0.23, 0.23, 0.19), which is still their weakest variant here. `baseline_balanced` and `legacy_heavy` lost robustness (P(win) 0.82 to 0.38, 0.86 to 0.58). We therefore use absolute scores only as relative evidence: the ranking moved with a documented calibration change, and the judges' simulator will have its own Red behaviour.
+
+*Table 4. The same designs under two calibrations (official layouts; v3 = `production_official_v3`, v4 = `production_official_v4`).*
+
+| Design | v3 mean / P(win) | v4 mean / P(win) | Robust v3 / v4 | Worst variant (v4) | Casualties per run (v4) |
+|---|---|---|---|---|---|
+| `opt_official_01` | 87.3 / 0.74 | 91.8 / 0.99 | no / yes | conservative autonomy | 9 |
+| `autonomy_max` | 67.0 / 0.42 | 83.7 / 0.90 | no / yes | conservative autonomy | 20 |
+| `sensor_strike_mesh` | 59.8 / 0.35 | 78.5 / 0.95 | no / yes | conservative autonomy | 54 |
+| `hybrid_resilient` (this design) | 71.6 / 0.84 | 74.2 / 0.98 | yes / yes | attrition-heavy | 156 |
+| `baseline_balanced` | 70.1 / 0.82 | 64.3 / 0.38 | yes / no | attrition-heavy | 257 |
+| `legacy_heavy` | 65.9 / 0.86 | 59.9 / 0.58 | yes / no | attrition-heavy | 445 |
+
+**How credible is the model?** Before that recalibration, an official-scenario study had loss-exchange ratios inside or just below the range CSIS reports for Ukraine [6, pp. 2, 11] and doctrinal unopposed march rates [7, p. 218]. The three recalibrated magnitudes were the ones that disagreed with break-point data [8, pp. v-vi, 91][9, p. 8], doctrinal opposed advance rates [7, p. 219] and field reports on drone lethality [9, p. 10]. The sources support the direction of each change, not its exact value, and the benchmark comparison has not yet been repeated on this study.
 
 **Established versus assumed.** Red's composition and capabilities are the package's established planning assumptions [1, p. 3]. The map scale and terrain (A-SCN-03, A-SCN-04), weather (A-SCN-20), objective weights (A-SCN-07), scoring anchors (A-SCN-23) and the 36-hour window (A-SCN-24) are ours, as are most Blue performance values (notional, each with a rationale).
 
-![Mean score and P(win) per design in our model (study production_official_v4). Notional parameters; relative evidence only.](thesis_figures/fig_designs.png)
-*Figure: Mean score and P(win) per design in our model (study production_official_v4). Notional parameters; relative evidence only.*
+<!-- Optional figure (Table 4 carries the same comparison; ~0.4 page): ![Mean score and P(win) per design in our model (study production_official_v4). Notional parameters; relative evidence only.](thesis_figures/fig_designs.png) -->
 
-![hybrid_resilient: score by Red course of action and by model variant (each point = 42-48 runs).](thesis_figures/fig_coa_variant.png)
-*Figure: hybrid_resilient: score by Red course of action and by model variant (each point = 42-48 runs).*
+![hybrid_resilient: score by Red course of action (42 runs each) and by model variant (48 runs each), study production_official_v4.](thesis_figures/fig_coa_variant.png)
+*Figure: hybrid_resilient: score by Red course of action (42 runs each) and by model variant (48 runs each), study production_official_v4.*
 
 > **Team: rewrite in your own words; verify every number.**
 
@@ -152,27 +168,28 @@ The hardest Red courses of action were “Hasty attack at H+3 h before Blue is s
 
 **Fieldability.** Of the 41 platform classes, 36 are in service today as a class and 5 are near-term: Assured / alternative PNT package (team judgement); Medium-range air defence launcher + radar [10]; Autonomous attack swarm package (contested) (team judgement); Armed medium UGV [11]; Autonomous resupply UGV (team judgement). None is beyond five years, as the package requires [1, p. 3]. The loitering munitions are classes in current production [12][13]. [[Team: justify the contested swarm package, or replace it with more loitering munitions and show the score change.]]
 
-**Resources.** The design costs $1,375M in our notional catalog and needs 754 personnel, mostly in the crewed core, so its resource and force-efficiency scores are middling (41 and 61). Sustainment (trucks, resupply UGVs, charging stations) sits at the Camp under the air-defense umbrella.
+**Resources.** The design costs $1,375M in our notional catalog and needs 754 personnel; its resource and force-efficiency scores are 41 and 61. Sustainment (trucks, resupply UGVs, charging stations) sits at the Camp under the air-defense umbrella.
 
 *Table 3. Main risks and how the design responds.*
 
 | Risk or vulnerability | Effect in our model | Response in the design |
 |---|---|---|
 | Glide-bomb, Geran-2 and FPV strikes on crewed positions and the Camp | 156 casualties per run; human-risk score 33 | Layered SHORAD, MRAD and C-UAS; dispersal; uncrewed systems forward [[team: more?]] |
-| Early attack on the main axis | worst-case Red score 72.0 | Main belt and strongest company on the E20; uncrewed screen gives warning |
-| Autonomy performs worse than assumed | score 71.9, P(win) 0.94 | Crewed core holds without the uncrewed layers |
+| Early attack on the main axis | worst-case Red score 72.0 | Main belt and strongest element on the E20; uncrewed screen gives warning |
+| Autonomy performs worse than assumed | score 71.9, P(win) 0.94 | The crewed core still wins most runs in the conservative-autonomy variant |
+| Red fights on longer and advances faster than in our recalibration | v3 calibration: P(win) 0.84, robust | Robust under both calibrations (Table 4) |
 | Network loss (jamming, cyber, CP destroyed) | resilience score 92 | Three CPs, relays, aerostat, pLEO SATCOM; lost-link rules; DP 6 |
 | Heavier attrition than we assume | attrition-heavy 66.6 | Reserve; prepared positions; obstacle belts |
 
-**Tradeoffs.** The main tradeoff is human risk against robustness. A crewed core holds ground in every model variant but puts people where Red's drones and glide bombs land; an uncrewed-heavy force risks fewer people and costs less but rests on unbenchmarked autonomy assumptions. Blue casualties in our model are also high by historical standards: in the earlier study, the median Blue loss in a win was in the upper tail of the historical data [8, p. 91]. Casualty figures should be read only as comparisons between designs.
+**Tradeoffs.** The main tradeoff is human risk against robustness. The crewed core held in every model variant (P(win) at least 0.94) but puts people where Red's drones and glide bombs land; an uncrewed-heavy force risks fewer people and costs less but rests on unbenchmarked autonomy assumptions and on how Red behaves. Our model's Blue casualties are high by historical standards [8, p. 91], so read them only as comparisons between designs.
 
-**A stronger alternative in our own model.** The optimizer-derived design `opt_official_01` (91% uncrewed, 396 personnel, $672M) scored 91.8 with P(win) 0.994 and 9 casualties per run. This design scored 74.2, 0.982 and 156. Two arguments favour submitting `hybrid_resilient` anyway: the optimizer searched this same model, so part of the margin is tuning to our own notional parameters (an earlier optimizer design lost about 7 points between search and full Monte Carlo); and it stakes the mission on uncrewed effectiveness, our least-evidenced parameters. Against: it also scored well under translation loss and conservative autonomy here, so the second argument rests on our parameter brackets, not on an observed failure. [[Team: decide and say why.]]
+**Higher-scoring alternatives in our own model.** `opt_official_01` (91% uncrewed, 396 personnel, $672M) scored 91.8 with P(win) 0.994 and 9 casualties per run, against 74.2, 0.982 and 156 for this design; `autonomy_max` and `sensor_strike_mesh` also scored higher (Table 4). Arguments for submitting `hybrid_resilient` anyway: under the v3 calibration `opt_official_01` was not robust (P(win) 0.74, 0.23 under conservative autonomy) while this design was, so its lead depends on Red behaving as recalibrated; and the optimizer searched this same model, so part of its margin is tuning to our own notional parameters (an earlier optimizer design lost about 7 points between search and full Monte Carlo). Against: here `opt_official_01` wins 99% of runs, even under conservative autonomy, and the recalibration moved the model toward the published record. [[Team: decide and say why.]]
 
 > **Team: rewrite in your own words; verify every number.**
 
 ## 6. Conclusion
 
-The design puts crewed strength where Red's main effort will go, lets uncrewed layers do much of the attrition before Red reaches people, and keeps humans on the decisions that matter. In our model it won 98% of 336 runs; its weaknesses are casualties from air and drone strikes and the need to read Red's main axis early. The conclusion depends on the package's Red plan holding, on the uncrewed layers performing at least at our conservative-autonomy level, and on the force being in position before an early attack. [[Team: final synthesis in your words.]]
+The design puts crewed strength where Red's main effort will go, lets uncrewed layers attrit Red before it reaches people, and keeps humans on the decisions that matter. In our model it won 98% of 336 runs and was the only design robust under both calibrations; its weaknesses are casualties from air and drone strikes and the need to read Red's main axis early. The conclusion depends on the package's Red plan holding and on the force being in position before an early attack. [[Team: final synthesis in your words.]]
 
 > **Team: rewrite in your own words; verify every number.**
 

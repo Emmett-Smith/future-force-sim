@@ -37,7 +37,7 @@ COAs × 6 seeds = 336 runs per design.
 | `opt_official_01` (optimizer, autonomy-heavy) | **91.8** [91.6, 91.9] | **0.99** | yes | **91.0** | **9** | **$672M** | 92.2 → 91.2 | 87.3 → 91.8 |
 | autonomy_max (official layout) | 83.7 [82.8, 84.7] | 0.90 | yes | 77.9 | 20 | $1,248M | | 67.0 → 83.7 |
 | sensor_strike_mesh | 78.5 [77.6, 79.5] | 0.95 | yes | 72.7 | 54 | $1,203M | | 59.8 → 78.5 |
-| hybrid_resilient (official layout) | 74.2 [73.3, 75.1] | **0.98** | yes | 64.8 | 156 | $1,375M | 81.3 → 72.0 (H+3 h hasty, E20) | 71.6 → 74.2 |
+| hybrid_resilient (official layout) | 74.2 [73.3, 75.1] | **0.98** | yes | 64.8 | 156 | $1,375M | 81.3 → 72.0 (H+3 h deliberate attack, E20) | 71.6 → 74.2 |
 | baseline_balanced (official layout) | 64.3 [63.3, 65.4] | 0.38 | no | 56.8 | 257 | $1,320M | 57.4 → 56.3 | 70.1 → 64.3 |
 | legacy_heavy | 59.9 [58.9, 60.9] | 0.58 | no | 53.5 | 445 | $1,151M | 55.9 → 52.8 | 65.9 → 59.9 |
 
