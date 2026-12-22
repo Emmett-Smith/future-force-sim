@@ -148,6 +148,7 @@ export const createRunSlice: StateCreator<AppState, [], [], RunSlice> = (set, ge
         const frames = await api.runFrames(runId);
         if (get().runId !== runId) return;
         set({ frames, playhead: frames.length ? frames[0].t : 0, runPhase: "done", runProgress: 1 });
+        get().setActiveTab("planner", "bottom", "story"); // show the "What happened" story of the saved battle
         await get().loadRunArtifacts(runId);
       } catch (e) {
         set({ runPhase: "error", runError: errMsg(e) });

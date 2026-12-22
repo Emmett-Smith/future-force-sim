@@ -356,6 +356,11 @@ export const HELP: Record<string, HelpEntry> = {
     what: "Put 2-4 designs side by side: scores, criteria, losses, cost and what is different in their composition.",
     group: "Workstation",
   },
+  story: {
+    term: "What happened",
+    what: "A short plain-English story of the loaded battle, in chapters: who destroyed what, when Red culminated, which decisions fired. Click a line to jump the map there, or Watch to play a chapter.",
+    group: "Workstation",
+  },
   step_products: {
     term: "8. Final products",
     what: "The submission package built from the simulator for each design: thesis and abstract drafts, CONOPS slides, the Decision Support Matrix workbook and anticipated judge questions. Read them here or download them.",

@@ -1,17 +1,14 @@
-import { Button, Card, Checkbox, Classes, HTMLTable, Icon, Tag } from "@blueprintjs/core";
+import { Card, Checkbox, Icon, Tag } from "@blueprintjs/core";
 import type { Layer } from "@deck.gl/core";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import maplibregl from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api/client";
 import type { EntityFrame } from "../../api/types";
-import { AUTONOMY_LABEL } from "../../api/types";
 import { EFFECT_COLORS, EFFECT_LABELS, STATUS } from "../../lib/colors";
 import { fmtDPlus } from "../../lib/format";
 import { makeProjector } from "../../lib/geo";
 import { entitiesAt, frameIndexAt, trailsAt } from "../../lib/replay";
-import { sidcFor } from "../../lib/sidc";
-import { symbolUrl } from "../../lib/symbols";
 import { useStore } from "../../store";
 import { findAdaptiveCoa } from "../../store/runSlice";
 import { LAYER_KEYS, type LayerKey } from "../../store/types";
@@ -20,6 +17,7 @@ import { CLUSTER_MAX_ZOOM, buildDynamicLayers, buildStaticLayers, staticLabels, 
 import { NE_URLS, buildBaseStyle, useNaturalEarth, usePackageMap, useTerrainLayer, useTileBasemap } from "./basemap";
 import { BasemapControl } from "./BasemapControl";
 import { MapLegend } from "./MapLegend";
+import { UnitCard } from "./UnitCard";
 import { metresPerPixel } from "../../lib/basemaps";
 import { iconPixels } from "../../lib/declutter";
 import { buildGeorefPointLayers, useGeorefImages, useMapPick } from "./georefMap";
@@ -104,76 +102,6 @@ function LayerControl() {
           </div>
         </div>
       )}
-    </Card>
-  );
-}
-
-function UnitDrawer({ entity, onClose }: { entity: EntityFrame; onClose: () => void }) {
-  const platform = useStore((s) => s.catalogById[entity.platform]);
-  const sym = sidcFor(entity);
-  const frac = entity.initial ? entity.count / entity.initial : 0;
-  return (
-    <Card className="ffs-map-card ffs-unit-drawer" elevation={3} data-testid="unit-drawer">
-      <div className="ffs-drawer-head">
-        <img src={symbolUrl(entity)} alt="" height={30} />
-        <div>
-          <div className="ffs-drawer-title">{entity.name}</div>
-          <div className={Classes.TEXT_MUTED}>{sym.label}</div>
-        </div>
-        <Button minimal small icon="cross" onClick={onClose} />
-      </div>
-      <HTMLTable compact className="ffs-kv">
-        <tbody>
-          <tr>
-            <td>Platform</td>
-            <td>{platform?.name ?? entity.platform}</td>
-          </tr>
-          <tr>
-            <td>Side</td>
-            <td>
-              <Tag minimal intent={entity.side === "blue" ? "primary" : "danger"}>{entity.side}</Tag>
-            </td>
-          </tr>
-          <tr>
-            <td>Strength</td>
-            <td className="num">
-              {entity.count}/{entity.initial} ({Math.round(frac * 100)}%)
-            </td>
-          </tr>
-          <tr>
-            <td>Status</td>
-            <td>{entity.status}</td>
-          </tr>
-          <tr>
-            <td>Autonomy</td>
-            <td>{entity.autonomy ? AUTONOMY_LABEL[entity.autonomy as keyof typeof AUTONOMY_LABEL] ?? entity.autonomy : "—"}</td>
-          </tr>
-          <tr>
-            <td>Connected</td>
-            <td>{entity.connected ? <Tag minimal intent="success">yes</Tag> : <Tag minimal intent="warning">lost link</Tag>}</td>
-          </tr>
-          <tr>
-            <td>Crewed</td>
-            <td>{entity.crewed ? "crewed" : "uncrewed"}</td>
-          </tr>
-          <tr>
-            <td>Position</td>
-            <td className="num">
-              {(entity.x / 1000).toFixed(1)} E, {(entity.y / 1000).toFixed(1)} N km
-            </td>
-          </tr>
-          <tr>
-            <td>Unit / id</td>
-            <td className="num">{entity.unit_id} / {entity.id}</td>
-          </tr>
-          {platform && (
-            <tr>
-              <td>Unit cost</td>
-              <td className="num">${(platform.unit_cost_usd / 1e6).toFixed(2)}M</td>
-            </tr>
-          )}
-        </tbody>
-      </HTMLTable>
     </Card>
   );
 }
@@ -276,8 +204,8 @@ export default function MapView() {
     map.on("load", onZoom);
     mapRef.current = map;
     overlayRef.current = overlay;
-    if (import.meta.env.DEV) {
-      // test hook (dev server only): screen positions of the individually drawn unit icons
+    if (import.meta.env.DEV || new URLSearchParams(window.location.search).has("ffsdebug")) {
+      // test hook (dev server, or ?ffsdebug in any build): screen positions of the individually drawn unit icons
       (window as unknown as Record<string, unknown>).__ffsMapDebug = {
         map,
         renderedUnits: (layerId = "units") => {
@@ -492,7 +420,7 @@ export default function MapView() {
           )}
         </div>
       )}
-      {selected && <UnitDrawer entity={selected} onClose={() => selectEntity(null)} />}
+      {selected && <UnitCard entity={selected} onClose={() => selectEntity(null)} />}
     </div>
   );
 }

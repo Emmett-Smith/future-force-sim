@@ -242,3 +242,28 @@ body { font-size: 12px; }
 .ffs-products-thumb img { width: 100%; border: 1px solid var(--line, #2f343c); border-radius: 3px; background: #fff; }
 @media (max-width: 900px) { .ffs-products-cols { flex-direction: column; } .ffs-products-list { flex: none; } }
 .ffs-products-body .ffs-products { max-width: 1400px; margin: 0 auto; width: 100%; padding: 14px 20px; }
+
+/* ---- unit info card (click a unit) */
+.ffs-unit-card { width: 340px; max-height: calc(100% - 24px); overflow: auto; }
+.ffs-unit-section { margin: 8px 0; }
+.ffs-unit-h { display: flex; align-items: center; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted, #8f99a8); margin-bottom: 3px; }
+.ffs-unit-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ffs-unit-bar { height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+.ffs-unit-bar i { display: block; height: 100%; }
+.ffs-unit-why { margin: 2px 0; line-height: 1.4; }
+.ffs-unit-act { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font-size: 12px; line-height: 1.35; padding: 3px 4px; border-radius: 3px; cursor: pointer; }
+.ffs-unit-act:hover { background: rgba(76,144,240,0.12); }
+
+/* ---- "What happened" story */
+.ffs-story { overflow: auto; height: 100%; }
+.ffs-story-headline { font-size: 15px; font-weight: 700; }
+.ffs-story-lede { margin: 6px 0 10px; line-height: 1.45; max-width: 980px; }
+.ffs-story-chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px; }
+.ffs-story-ch { border: 1px solid var(--line, #2f343c); border-radius: 4px; padding: 8px 10px; }
+.ffs-story-ch.here { border-color: #4c90f0; box-shadow: 0 0 0 1px rgba(76,144,240,0.35) inset; }
+.ffs-story-ch-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.ffs-story-n { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; align-items: center; justify-content: center; background: #2d72d2; color: #fff; font-size: 11px; font-weight: 700; }
+.ffs-story-p { margin: 3px 0; font-size: 12.5px; line-height: 1.4; }
+.ffs-story-m { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font-size: 12px; padding: 3px 4px; border-radius: 3px; cursor: pointer; line-height: 1.35; }
+.ffs-story-m:hover { background: rgba(76,144,240,0.12); }
+.ffs-story-tag { margin-right: 2px; }

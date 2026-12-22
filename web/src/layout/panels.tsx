@@ -64,6 +64,7 @@ const DecisionSupportPanel = lazy(() => import("../components/analysis/DecisionS
 const ExportPanel = lazy(() => import("../components/analysis/ExportPanel"));
 const EventLog = lazy(() => import("../components/EventLog"));
 const AarPanel = lazy(() => import("../components/AarPanel"));
+const StoryPanel = lazy(() => import("../components/StoryPanel"));
 const ScenarioPanel = lazy(() => import("../components/panels/ScenarioPanel"));
 const RunPanel = lazy(() => import("../components/panels/RunPanel"));
 const ResultsPanel = lazy(() => import("../components/panels/ResultsPanel"));
@@ -100,6 +101,7 @@ export const PANELS: PanelDef[] = [
   { id: "profile", title: "Side Profile", icon: "timeline-area-chart", component: ProfileView, presets: { spaceew: "bottom", planner: "bottom" }, order: 15, help: "side_profile" },
   // ---- bottom
   { id: "events", title: "Event Log", icon: "list", component: EventLog, presets: { planner: "bottom", spaceew: "bottom" }, order: 10, help: "event_log" },
+  { id: "story", title: "What happened", icon: "book", component: StoryPanel, presets: { planner: "bottom" }, order: 12, help: "story" },
   { id: "aar", title: "AAR", icon: "manual", component: AarPanel, presets: { planner: "bottom" }, order: 20, help: "aar" },
 ];
 
