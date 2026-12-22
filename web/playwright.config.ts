@@ -30,7 +30,7 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1600, height: 950 } } }],
   webServer: EXTERNAL ? undefined : [
     {
-      command: "../.venv/bin/python -m uvicorn sim.api.app:app --host 127.0.0.1 --port 8010",
+      command: ".venv/bin/python -m uvicorn sim.api.app:app --host 127.0.0.1 --port 8010",
       cwd: "..",
       url: "http://127.0.0.1:8010/api/health",
       reuseExistingServer: true,

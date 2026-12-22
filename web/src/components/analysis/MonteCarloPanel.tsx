@@ -51,7 +51,8 @@ function LaunchForm() {
   const [busy, setBusy] = useState(false);
   const chosen = sel.length ? sel : builderSourceId ? [builderSourceId] : designs.slice(0, 1).map((d) => d.id);
   const nCoa = coaMode === "standard" ? 1 : coaMode === "all" ? coas.length : coaPick.length;
-  const nVar = varMode === "all" ? variants.length : varPick.length;
+  const nEns = variants.filter((v) => !v.excursion).length;
+  const nVar = varMode === "all" ? nEns : varPick.length;
   const total = chosen.length * nCoa * nVar * n;
   const toggle = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
@@ -78,7 +79,7 @@ function LaunchForm() {
           </FormGroup>
           <FormGroup label="Variants" className="ffs-fg">
             <HTMLSelect value={varMode} onChange={(e) => setVarMode(e.target.value as typeof varMode)}>
-              <option value="all">all ({variants.length})</option>
+              <option value="all">all ({nEns})</option>
               <option value="pick">pick…</option>
             </HTMLSelect>
           </FormGroup>

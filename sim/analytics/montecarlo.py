@@ -87,7 +87,9 @@ def resolve_variants(variants: str | Sequence[str]) -> list[str]:
 
     if isinstance(variants, str):
         if variants == "all":
-            return list(load_variants())
+            return [k for k, v in load_variants().items() if not v.excursion]
+        if variants == "excursions":
+            return ["baseline"] + [k for k, v in load_variants().items() if v.excursion]
         return [v.strip() for v in variants.split(",") if v.strip()]
     return list(variants)
 

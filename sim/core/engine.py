@@ -35,6 +35,22 @@ from sim.fidelity.ensemble import apply_coa_overrides, params_for
 _DIRTY_PHASES = (Phase.MOVEMENT, Phase.DAMAGE, Phase.LOGISTICS)
 
 
+def _with_red_ew_excursion(oob: Any, params: Any) -> Any:
+    """A-EW-11 (excursion red_ew): add n Red jammers to an OOB that has no EW element."""
+    n = int(round(float(getattr(params, "red_ew_jammers", 0.0))))
+    if n <= 0 or any(u.role == "ew" for u in oob.units):
+        return oob
+    from sim.core.schemas import PositionRef, RedUnit
+
+    hq = next((u for u in oob.units if u.role == "hq"), None)
+    start = hq.start if hq else oob.units[0].start
+    unit = RedUnit(id="R_EW_EXC", name=f"EW excursion: {n} jammers (assumption, not in the package)",
+                   platform="red_ew_vehicle", quantity=n, role="ew", echelon="platoon",
+                   parent=hq.id if hq else None, start=PositionRef.model_validate(start.model_dump()), enabler=True,
+                   notes="A-EW-11 excursion")
+    return oob.model_copy(update={"units": [*oob.units, unit]})
+
+
 def build_world(spec: RunSpec, design: ForceDesign | dict | None = None, providers: list[str] | None = None,
                 *, strict: bool = True, catalog: dict[str, Any] | None = None) -> World:
     """Build a ready-to-run world. ``strict=False`` skips unknown platform ids / invalid catalog
@@ -45,7 +61,7 @@ def build_world(spec: RunSpec, design: ForceDesign | dict | None = None, provide
     if spec.coa_id not in coas:
         raise KeyError(f"unknown Red COA {spec.coa_id!r}; known: {sorted(coas)}")
     coa = apply_coa_overrides(coas[spec.coa_id], spec.coa_overrides)
-    oob = get_red_oob(scenario)
+    oob = _with_red_ew_excursion(get_red_oob(scenario), params)
     if design is None:
         design = get_design(spec.design_id, spec.scenario_id)
     elif isinstance(design, dict):

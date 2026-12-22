@@ -808,6 +808,8 @@ export interface Variant {
   description: string;
   rationale: string;
   overrides: Record<string, number | boolean>;
+  /** calibration excursion: only run when picked, never part of "all" */
+  excursion?: boolean;
 }
 
 /** Georeferenced map-image overlay (sim/api/routes_georef.py; planning aid, not in schema.py). */

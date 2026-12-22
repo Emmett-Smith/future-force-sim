@@ -41,3 +41,36 @@ variants:
     description: "Fire-support command relationships have no effect: no DS priority/speed-up and no GS coordination delay (as before D-037)."
     rationale: "A judges' engine may not model support relationships. Its sign shows whether a design gains (DS-heavy) or loses (GS-heavy) from the doctrine we model (D-043)."
     overrides: {ds_latency_mult: 1.0, gs_coord_latency_s: 0.0}
+  # ---- Calibration excursions (D-048): run only when named (--variants excursions); never part of "all",
+  # so robustness / worst-variant results are unchanged. Each moves one VALIDATION.md §6 item toward the
+  # cited doctrine or data; values are still notional.
+  - id: night_halving
+    name: "Excursion: opposed advance halved at night"
+    description: "Red's deployed and assault speed is halved at night (A-RED-12 = 0.5)."
+    rationale: "ATP 5-0.2-1 Table D-5 notes: opposed rates are reduced by half at night (VALIDATION.md §4.4, §6.2)."
+    excursion: true
+    overrides: {night_opposed_speed_mult: 0.5}
+  - id: stochastic_breakpoints
+    name: "Excursion: stochastic Red break-points"
+    description: "Battalion and company break-points drawn per run around 0.7 with sd 0.07 (A-RED-11), so some attacks quit at ~23% losses and some fight to ~37%."
+    rationale: "Helmbold (RAND R-772) calls fixed casualty break-points suspect; VALIDATION.md §6.1 asks for a stochastic break-point."
+    excursion: true
+    overrides: {red_breakpoint_sd: 0.07}
+  - id: red_ew
+    name: "Excursion: Red has an EW platoon"
+    description: "Three Red jammers (red_ew_vehicle) follow the main axis and jam Blue radios, drone links and GNSS (A-EW-11 = 3). The official package lists no Red EW: this is an assumption."
+    rationale: "VALIDATION.md §6.3: give the official Red an EW element in one excursion so that network dependence is tested against real emitters, not only the ew_contested multipliers."
+    excursion: true
+    overrides: {red_ew_jammers: 3}
+  - id: prepared_doctrine
+    name: "Excursion: preparation takes 16 h"
+    description: "Blue positions need 16 h (not 4 h) to become fully prepared (A-ATT-04 = 16)."
+    rationale: "ATP 5-0.2-1 p.219: a defence is 'prepared' after at least 24 hours; VALIDATION.md §6.4 asks to move A-ATT-04 toward 8-24 h."
+    excursion: true
+    overrides: {prepare_time_h: 16}
+  - id: calibrated_all
+    name: "Excursion: all four calibration changes together"
+    description: "Night halving, stochastic break-points, a Red EW platoon and 16 h preparation at once."
+    rationale: "Shows whether the design ranking survives the full set of doctrine-direction changes."
+    excursion: true
+    overrides: {night_opposed_speed_mult: 0.5, red_breakpoint_sd: 0.07, red_ew_jammers: 3, prepare_time_h: 16}

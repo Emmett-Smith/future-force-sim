@@ -801,8 +801,8 @@ class ModelParams(Strict):
                               "Area-fire attrition highly scenario dependent", group="attrition")
     prepared_defense_mult: float = P(0.5, "A-ATT-03", "Pk multiplier vs. fully prepared (dug-in) defenders", 0.3, 0.8,
                                      "Prepared positions reduce exposure; classic defender advantage", group="attrition")
-    prepare_time_h: float = P(4.0, "A-ATT-04", "Hours in position to reach full preparation", 2, 8,
-                              "Time to dig in / camouflage a company position", group="attrition")
+    prepare_time_h: float = P(4.0, "A-ATT-04", "Hours in position to reach full preparation", 2, 24,
+                              "Time to dig in / camouflage a company position; ATP 5-0.2-1 p.219 calls a defence prepared after >=24 h (bracket widened 22 Dec; excursion prepared_doctrine uses 16 h)", group="attrition")
     urban_defender_mult: float = P(0.6, "A-ATT-05", "Pk multiplier vs. defenders in urban terrain", 0.4, 0.9,
                                    "Urban cover favours the defender", group="attrition")
     unobserved_fire_mult: float = P(0.35, "A-ATT-06", "Pk multiplier when firing on stale (not current) tracks", 0.1, 0.6,
@@ -820,6 +820,10 @@ class ModelParams(Strict):
                                    "Recalibrated D-044: ~30% losses. Direction from SRC_RAND_R772_HELMBOLD_1971 (median battle: larger side lost <12.5%) and SRC_RUSI_TACTICAL_2025 (assault units rotated at ~30%); exact value notional", group="red")
     red_force_breakpoint: float = P(0.7, "A-RED-02", "Red battalion culminates when maneuver combat power falls below this fraction", 0.5, 0.85,
                                     "Recalibrated D-044: battalion culminates at ~30% loss of maneuver combat power (was 45%; VALIDATION.md showed Red fighting to ~57% losses). Direction from SRC_RAND_R772_HELMBOLD_1971 / SRC_RUSI_TACTICAL_2025; value notional", group="red")
+    red_breakpoint_sd: float = P(0.0, "A-RED-11", "Std. dev. of the per-run Red battalion break-point and per-company break-points (drawn once per run around A-RED-01/02, clipped to 0.5-0.9; 0 = deterministic)", 0.0, 0.1,
+                                 "SRC_RAND_R772_HELMBOLD_1971 calls fixed break-points suspect; a spread of +-7 points (~25-35% losses) represents unit-to-unit variation. Off by default so v4 results stay comparable; excursion stochastic_breakpoints", group="red")
+    night_opposed_speed_mult: float = P(1.0, "A-RED-12", "Multiplier on Red deployed (approach) and assault speed at night (1 = no night effect)", 0.5, 1.0,
+                                        "SRC_ATP_5_0_2_1_2020 Table D-5 notes: opposed rates are reduced by half at night. Off by default so v4 results stay comparable; excursion night_halving uses 0.5", group="red")
     red_culm_suppression_weight: float = P(0.3, "A-RED-07", "Weight of suppression in Red break-points: effective strength = surviving strength x (1 - w x mean suppression) for company and battalion culmination (0 = losses only)", 0.0, 0.6,
                                            "Attacks culminate from shock and suppression as well as losses; kept below the 0.5 Pk/speed effect so losses still dominate", group="red")
     red_adapt_stall_min: float = P(60.0, "A-RED-08", "Red re-plans once (COA adapt_on_stall) when its main-effort lead has advanced less than 500 m for this many minutes after H-hour (not counting consolidation on an objective)", 30.0, 180.0,
@@ -876,6 +880,8 @@ class ModelParams(Strict):
     uxs_default_mtbf_h: float = P(100.0, "A-AUT-06", "MTBF (operating hours) for an uncrewed platform whose catalog entry gives none", 30, 300,
                                   "Mid-range of the catalog's notional uncrewed MTBF entries (40-200 h); fallback only", group="autonomy")
     # ---- EW / cyber / space ----------------------------------------------------------
+    red_ew_jammers: float = P(0.0, "A-EW-11", "Red EW excursion: number of red_ew_vehicle jammers added to an OOB that has no EW element (they follow the main axis like the notional EW platoon)", 0.0, 6.0,
+                              "The official package lists no Red jammers (no_red_ew); VALIDATION.md §6.3 asks for one excursion where Red has EW so ew_contested bites. Assumption, not package content; excursion red_ew uses 3", group="cyber_ew")
     ew_intensity_mult: float = P(1.0, "A-EW-01", "Scales the intensity of all jamming zones", 0.5, 2.0,
                                  "Adversary EW capability is uncertain and contested", group="ew")
     jam_comms_effect: float = P(0.6, "A-EW-02", "Link-quality reduction at jamming intensity 1.0", 0.3, 0.9,
@@ -957,6 +963,8 @@ class Variant(Strict):
     name: str
     description: str
     rationale: str
+    #: calibration excursion: run only when named, never part of "all" (the robustness ensemble)
+    excursion: bool = False
     overrides: dict[str, float | bool] = Field(default_factory=dict)
 
     @field_validator("overrides")

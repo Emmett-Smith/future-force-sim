@@ -38,7 +38,7 @@ export default function RunPanel() {
   const [busy, setBusy] = useState(false);
 
   const nCoa = coaMode === "all" ? Math.max(1, coas.length) : 1;
-  const nVar = varMode === "all" ? Math.max(1, variants.length) : 1;
+  const nVar = varMode === "all" ? Math.max(1, variants.filter((v) => !v.excursion).length) : 1;
   const total = nCoa * nVar * seeds;
   const minutes = Math.max(0.5, total / RUNS_PER_MIN);
   const running = job && (job.status === "running" || job.status === "queued");

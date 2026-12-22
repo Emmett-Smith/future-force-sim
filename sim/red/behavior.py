@@ -335,6 +335,12 @@ class RedBehaviorSystem:
             raise ValueError(f"COA {self.coa.id}: unknown main axis {self.main}")
         bp = self.coa.breakpoint if self.coa.breakpoint is not None else world.params.red_force_breakpoint
         self.force_bp = float(bp)
+        # A-RED-11: per-run spread of break-points (0 = deterministic, the default)
+        self.bp_sd = float(getattr(world.params, "red_breakpoint_sd", 0.0))
+        self._unit_bp: dict[str, float] = {}
+        if self.bp_sd > 0:
+            g = world.rng.stream("red.breakpoint", "battalion")
+            self.force_bp = float(min(0.9, max(0.5, g.normal(self.force_bp, self.bp_sd))))
         self.consolidate_s = max(doc.consolidate_min_s,
                                  doc.consolidate_seize_mult * float(getattr(world.params, "seize_time_s", 1800.0)))
         # bridges on each route: (bridge id, s, pos)
@@ -491,6 +497,16 @@ class RedBehaviorSystem:
             return tuple(self.objs[oid].pos)  # type: ignore[return-value]
         return self.routes[el.route_id].end if el.route_id else None
 
+    def _company_bp(self, world: Any, el_id: str) -> float:
+        base = float(world.params.red_unit_breakpoint)
+        if self.bp_sd <= 0:
+            return base
+        bp = self._unit_bp.get(el_id)
+        if bp is None:
+            g = world.rng.stream("red.breakpoint", el_id)
+            bp = self._unit_bp[el_id] = float(min(0.9, max(0.5, g.normal(base, self.bp_sd))))
+        return bp
+
     def _el_params(self, el: Element) -> dict[str, Any]:
         return {"element": el.id, "group": el.group, "role": el.kind, "formation": el.state,
                 "objective": self._cur_obj(el), "depart_t": el.depart_t if el.depart_t < INF else None}
@@ -619,7 +635,7 @@ class RedBehaviorSystem:
             strength = n / el.initial_count
             supp = sum(e.health.suppression * e.health.count for e in ms) / n
             eff = strength * (1.0 - self.supp_w * supp)
-            if eff < world.params.red_unit_breakpoint:
+            if eff < self._company_bp(world, el.id):
                 el.culminated = True
                 emit(world, EventType.UNIT_CULMINATED, side=Side.RED, actor=el.id,
                      strength=strength, effective=round(eff, 4), suppression=round(supp, 4),

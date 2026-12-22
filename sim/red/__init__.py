@@ -14,7 +14,14 @@ def _speed(world: Any, e: Any, spec: Any) -> float:
     if e.side is not Side.RED:
         return 1.0
     st = e.state.get("red")
-    return float(st.get("speed_factor", 1.0)) if st else 1.0
+    if not st:
+        return 1.0
+    f = float(st.get("speed_factor", 1.0))
+    if world is not None and st.get("formation") in ("approach", "assault"):
+        night = float(getattr(world.params, "night_opposed_speed_mult", 1.0))
+        if night != 1.0 and bool(getattr(getattr(world, "env", None), "is_night", False)):
+            f *= night  # A-RED-12: opposed rates halved at night (ATP 5-0.2-1 Table D-5)
+    return f
 
 
 def _detect(world: Any, e: Any, spec: Any) -> float:

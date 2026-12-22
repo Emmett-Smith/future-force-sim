@@ -108,7 +108,9 @@ def test_run_study_summary(root):
     d = res.designs[0]
     from sim.core.schemas import load_variants
 
-    assert d.n == 2 * len(load_variants()) * 4 and set(d.by_variant) == set(load_variants())
+    ens = {k for k, v in load_variants().items() if not v.excursion}  # calibration excursions are not in "all"
+    assert d.n == 2 * len(ens) * 4 and set(d.by_variant) == ens
+    assert mc.resolve_variants("excursions")[0] == "baseline" and "night_halving" in mc.resolve_variants("excursions")
     assert d.ci95[0] <= d.mean_total <= d.ci95[1]
     assert 0 <= d.p_win <= 1 and d.worst_variant in d.by_variant
     assert d.extras["design_degraded_ratio"] is not None and d.extras["design_scaling_score"] is not None
