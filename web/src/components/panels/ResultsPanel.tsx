@@ -4,6 +4,7 @@ import type { DesignMCStats, MCResults } from "../../api/types";
 import { CYCLE2_NAMES } from "../../api/types";
 import { SUBMETRIC_LABEL } from "../../content/help";
 import { fmtNum, fmtPct, fmtUsd } from "../../lib/format";
+import { adviseDesign } from "../../lib/advisor";
 import { conditionScore, MISSION_CONDITIONS, summarize, type Summary } from "../../lib/summary";
 import { useStore } from "../../store";
 import { NeedsBackend } from "../common";
@@ -12,6 +13,7 @@ import { HelpTip } from "../help/HelpTip";
 import { CoaBars, CriteriaBars, ScoreHistogram } from "./charts";
 import { McSourcePicker, RunMetaLine } from "./McSourcePicker";
 import { useMcSource } from "./useMcSource";
+import { WhatIf } from "./WhatIf";
 
 const VERDICT: Record<Summary["verdict"], { label: string; icon: "shield" | "warning-sign" | "error"; cls: string }> = {
   strong: { label: "Strong", icon: "shield", cls: "good" },
@@ -100,6 +102,30 @@ function TechDetail({ d, mc }: { d: DesignMCStats; mc: MCResults }) {
   );
 }
 
+const SEV = { 3: { label: "fix first", intent: "danger" }, 2: { label: "worth fixing", intent: "warning" }, 1: { label: "nice to have", intent: "none" } } as const;
+
+function DesignTips({ d }: { d: DesignMCStats }) {
+  const coas = useStore((s) => s.coas);
+  const tips = useMemo(() => adviseDesign(d, coas), [d, coas]);
+  return (
+    <FigureCard title={`Design tips · ${d.design_id}`} subtitle="Plain-English suggestions from this design's weakest results (Red plans, model variants, criteria)" help="design_tips" testId="design-tips">
+      <ol className="ffs-tips">
+        {tips.map((t, i) => (
+          <li key={i} className={`ffs-tip sev${t.severity}`}>
+            <div className="ffs-tip-head">
+              <b>{t.title}</b> <Tag minimal intent={SEV[t.severity].intent}>{SEV[t.severity].label}</Tag>
+            </div>
+            <div className="ffs-small ffs-muted">{t.why}</div>
+            <div className="ffs-small">
+              <b>Try:</b> {t.try}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </FigureCard>
+  );
+}
+
 export function ResultsBody({ mc, designId }: { mc: MCResults; designId: string }) {
   const coas = useStore((s) => s.coas);
   const scenario = useStore((s) => s.scenario);
@@ -131,6 +157,8 @@ export function ResultsBody({ mc, designId }: { mc: MCResults; designId: string 
           <Kpi label="Force cost" value={fmtUsd(d.cost_usd)} sub={d.robust && mc.variants.length > 1 ? "robust across variants" : undefined} help="cost" />
         </div>
       </FigureCard>
+      <DesignTips d={d} />
+      <WhatIf designId={d.design_id} />
       <FigureCard title="Mission Accomplishment conditions" subtitle="Model proxies for the four conditions in the Evaluation Framework (share of runs / normalised 0–100%)" help="mission_accomplishment" testId="fig-conditions">
         <Conditions d={d} />
       </FigureCard>

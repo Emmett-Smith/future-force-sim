@@ -356,6 +356,18 @@ export const HELP: Record<string, HelpEntry> = {
     what: "Put 2-4 designs side by side: scores, criteria, losses, cost and what is different in their composition.",
     group: "Workstation",
   },
+  design_tips: {
+    term: "Design tips",
+    what: "Suggestions generated from the weakest parts of this design's Monte Carlo results: the hardest Red plan, the model variant that hurts most, low-scoring criteria, and how much the judges' 3-run average could swing.",
+    why: "Rules of thumb, not proof: change the design, then run the analysis again to see if it helped.",
+    group: "Analysis",
+  },
+  what_if: {
+    term: "What-if sliders",
+    what: "Move an assumption (drone effectiveness, when Red gives up, obstacle strength, ...) and see the score estimate change instantly. The estimate comes from the sensitivity study: each assumption was run at its low and high value, and the slider interpolates between them, adding the effects together.",
+    why: "Quick intuition for which assumptions the result depends on. Combined effects are approximate: confirm with a full run.",
+    group: "Analysis",
+  },
   story: {
     term: "What happened",
     what: "A short plain-English story of the loaded battle, in chapters: who destroyed what, when Red culminated, which decisions fired. Click a line to jump the map there, or Watch to play a chapter.",

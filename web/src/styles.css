@@ -267,3 +267,13 @@ body { font-size: 12px; }
 .ffs-story-m { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font-size: 12px; padding: 3px 4px; border-radius: 3px; cursor: pointer; line-height: 1.35; }
 .ffs-story-m:hover { background: rgba(76,144,240,0.12); }
 .ffs-story-tag { margin-right: 2px; }
+
+/* ---- design tips + what-if sliders (Results) */
+.ffs-tips { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.ffs-tip-head { display: flex; align-items: center; gap: 6px; margin-bottom: 1px; }
+.ffs-tip .ffs-small { line-height: 1.4; }
+.ffs-whatif-top { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+.ffs-whatif-score { min-width: 130px; }
+.ffs-whatif-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 22px; }
+.ffs-whatif-label { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.ffs-whatif-ends { display: flex; justify-content: space-between; font-size: 10.5px; margin-top: -6px; }
