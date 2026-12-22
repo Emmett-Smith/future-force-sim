@@ -19,9 +19,6 @@ exports), the map and 3D globe, and a few precomputed battle replays. Running, s
 there. It is rebuilt on every push to master by `.github/workflows/pages.yml` (`scripts/build_viewer.sh` =
 `scripts/export_static.py` + `VITE_VIEWER=1` Vite build) from the committed snapshot in
 `results/summary/viewer_snapshot` (refresh it after a new study with `python scripts/export_static.py --refresh-snapshot`).
-Team submission drafts (thesis and abstract drafts, CONOPS decks, DSM workbooks, anticipated questions under
-`exports/<design>/`) are neither committed nor published; generate them locally with `scripts/export_submission.py`
-and `scripts/draft_thesis.py`.
 
 ## Run it on your own computer (no Node)
 ```bash

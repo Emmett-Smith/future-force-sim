@@ -35,9 +35,3 @@ logs/
 
 # Agent worktrees
 .claude/worktrees/
-
-# Team submission drafts stay local (unreleased; the repo and the Pages viewer are public)
-exports/*/thesis_draft.md
-exports/*/abstract_draft.md
-exports/*/submission/
-exports/*/anticipated_questions.md
