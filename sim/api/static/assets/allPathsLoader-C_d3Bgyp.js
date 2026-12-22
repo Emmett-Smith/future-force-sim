@@ -1,1 +1,0 @@
-import{y as n,z as i,_ as s}from"./blueprint-DPvvAZxo.js";var c=function(e,a){return n(void 0,void 0,void 0,function(){var t;return i(this,function(r){switch(r.label){case 0:return[4,s(()=>import("./blueprint-DPvvAZxo.js").then(o=>o.a5),[])];case 1:return t=r.sent().getIconPaths,[2,t(e,a)]}})})};export{c as allPathsLoader};
