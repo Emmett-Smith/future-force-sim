@@ -1,0 +1,6 @@
+design,platforms_usd_m,ammunition_usd_m,total_usd_m,people,largest_round_cost,fits_1b,fits_1.5b,fits_2b,fits_1000_people,fits_1500_people,fits_2000_people
+opt_official_v4_01,672,63,735,396,mrad_sam,True,True,True,True,True,True
+autonomy_max,1248,53,1301,294,ugv_atgm,False,True,True,True,True,True
+sensor_strike_mesh,1203,69,1272,430,mrad_sam,False,True,True,True,True,True
+hybrid_resilient,1375,102,1476,754,ifv_atgm,False,True,True,True,True,True
+baseline_balanced,1320,96,1416,750,ifv_atgm,False,True,True,True,True,True

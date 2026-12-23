@@ -26,6 +26,19 @@ def _score(args):
     return score_run(r).total
 
 
+def _sweep_starts(design: str, n: int, standard):
+    """The design's worst sweep scenarios as starting plans (their swarm and jammer settings are not part of a plan)."""
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from scenario_sweep import draw
+
+    s = json.loads((ROOT / "results" / "summary" / "scenario_sweep" / "summary.json").read_text())
+    plans = draw(s["scenarios"], s["lhs_seed"])
+    return [type(standard).model_validate({**standard.model_dump(), **plans[i]["coa"], "id": f"sweep-{i:04d}", "name": f"Sweep scenario {i}"})
+            for i in s["designs"][design]["worst_scenarios"][:n]]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--designs", default="baseline_balanced,legacy_heavy,autonomy_max,sensor_strike_mesh")
@@ -34,6 +47,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--out", default=None, help="sub-directory of results/ (default: adaptive or adaptive_<scenario>)")
+    ap.add_argument("--from-sweep", type=int, default=0,
+                    help="also start from the design's N worst plans in the scenario sweep (results/summary/scenario_sweep)")
     a = ap.parse_args()
     from sim.core.schemas import load_coas, load_scenario
     from sim.red.adaptive import search_worst_coa
@@ -57,7 +72,10 @@ def main() -> None:
                 return sum(vals) / len(vals)
 
             std = evaluate(coas[scen.standard_coa])
-            res = search_worst_coa(evaluate, [c for c in coas.values() if not c.excursion], budget=a.budget, seed=a.seed)
+            base = [c for c in coas.values() if not c.excursion]
+            if a.from_sweep:
+                base += _sweep_starts(d, a.from_sweep, coas[scen.standard_coa])
+            res = search_worst_coa(evaluate, base, budget=a.budget, seed=a.seed)
             worst = res.coa.model_dump(mode="json")
             rec = {"design": d, "standard_coa": scen.standard_coa, "standard_score": std,
                    "worst_score": res.score, "worst_coa": worst, "evaluations": calls[0],
