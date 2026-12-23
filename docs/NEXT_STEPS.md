@@ -126,3 +126,4 @@ Order: the two fixes first, then A, then B in order, then the remaining calibrat
 - Red EW: DONE as a fix and re-run (D-051). A sourced long-range or airborne jammer is still untested; the current 10 km one rarely reaches Blue.
 - Full fog of war: each side acts on perceived positions and false tracks.
 - More independent Red plans: `official_southbank` is the same battle as `official_standard` in 86% of v4 baseline runs (VALIDATION.md §7).
+- Geran-2 swarms: DONE as optional excursions (D-052, VALIDATION.md §6.2). Not done, on hold: damage to the port and civilian areas, Red radio silence, a simple mode on the site.

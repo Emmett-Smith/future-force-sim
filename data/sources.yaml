@@ -650,6 +650,47 @@ sources:
       artillery. p. 17: Ukrainian brigades report "approximately 50% of their casualties are taken
       in the rear from Russian FPVs, artillery and glide bombs".
 
+  - id: SRC_CSIS_SHAHED_COST_2025
+    title: "Calculating the Cost-Effectiveness of Russia's Drone Strikes (CSIS Commentary)"
+    author: Hollenbeck, Neil; Altaf, Muhammed Hamza; Avila, Faith; Ramirez, Javier; Sharma, Anurag; Jensen, Benjamin
+    publisher: Center for Strategic and International Studies
+    year: 2025
+    url: https://www.csis.org/analysis/calculating-cost-effectiveness-russias-drone-strikes
+    kind: report
+    verified: true
+    accessed: '2026-12-22'
+    notes: >-
+      Opening section read through a web search excerpt of the page (February 19, 2025), not the full
+      text. "each Shahed is estimated to cost $35,000 per drone"; 2,000 km range, 40 kg payload; Shaheds
+      "only hit their target less than 10 percent of the time". Used for A-OWA-07 and A-OWA-08.
+
+  - id: SRC_CSIS_MISSILETHREAT_SHAHED
+    title: "Shahed-131 and -136 (Missile Threat, CSIS Missile Defense Project)"
+    author: null
+    publisher: Center for Strategic and International Studies
+    year: 2026
+    url: https://missilethreat.csis.org/missile/shahed-131-and-136/
+    kind: web
+    verified: true
+    accessed: '2026-12-22'
+    notes: >-
+      At-a-glance table read through a web search excerpt (page last updated June 2, 2026): Shahed-136
+      = Geran-2, 180 km/h, range 1,000 to 2,500 km, payload 20 to 50 kg, weight 200 kg.
+
+  - id: SRC_BARLOW_REILLY_SHAHED_2024
+    title: "New Forms of Mass and Attrition: A Case Study of Russian Employment of Shahed Drones in Ukraine"
+    author: Barlow, Aaron; Reilly, Patrick
+    publisher: War Quants
+    year: 2024
+    url: https://www.warquants.com/p/new-forms-of-mass-and-attrition
+    kind: web
+    verified: true
+    accessed: '2026-12-22'
+    notes: >-
+      Opening section read through a web search excerpt (November 29, 2024). Cumulative Shahed shoot-down
+      rate of 85.6% from September 2022 through September 2024 (dataset by Petro Ivaniuk); production cost
+      estimates $20,000 to $50,000. A newsletter, not peer reviewed.
+
   - id: SRC_CSIS_BATTLEFIELD_WOES_2025
     title: "Russia's Battlefield Woes in Ukraine (CSIS Brief)"
     author: Jones, Seth G.; McCabe, Riley

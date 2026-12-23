@@ -407,6 +407,58 @@ ranking. A longer-range or airborne jammer has not been tested, so the EW limita
 realism changes we tried." Do not quote the individual point changes as predictions. Three
 seeds per cell is enough for the ranking, not for fine differences.
 
+### 6.2 Geran-2 / Shahed-136 swarms against the port (study `geran_swarms`, 22 Dec 2026)
+
+An optional excursion, off by default (D-052). It changes no design, no baseline setting and no v4
+result: 40 re-run baseline battles gave the same event log and score as before, event for event.
+
+**Setup.** The package gives Red 100 Geran-2s and describes swarms of 20 to 30 at 185 km/h (p.26). They
+fly at 100 m to the port (half of each wave) and its fuel, power and comms sites. Two versions:
+`geran_swarm` sends four waves of 25, two hours apart, from 3 h before H-hour. `geran_surge` is a stress
+test: waves of 30 (30, 30, 30, 10), 30 minutes apart. 240 runs = 5 designs × 2 versions × 8 Red COAs × 3
+seeds. Average per battle, 100 drones launched:
+
+| Design | Shot down (2 h apart) | Interceptor cost | Cost ratio | Shot down (30 min apart) | Leakers | Hits | Interceptor cost | Cost ratio |
+|---|---|---|---|---|---|---|---|---|
+| opt_official_v4_01 | 100 | $55.7M | 16:1 | 99.1 | 0.9 | 0.6 | $52.8M | 15:1 |
+| autonomy_max | 100 | $42.6M | 12:1 | 70.6 | **29.4** | **18.3** | $25.6M | 7:1 |
+| sensor_strike_mesh | 100 | $55.7M | 16:1 | 95.8 | 4.2 | 3.0 | $45.7M | 13:1 |
+| hybrid_resilient | 100 | $55.6M | 16:1 | 99.2 | 0.8 | 0.5 | $49.1M | 14:1 |
+| baseline_balanced | 100 | $55.6M | 16:1 | 98.9 | 1.1 | 0.8 | $49.4M | 14:1 |
+
+Cost ratio = Blue interceptor cost / Red drone cost at $35,000 per drone ($3.5M for 100). At $20,000 per
+drone multiply it by 1.75; at $50,000 by 0.7. So across the published price range Blue spends about 9 to
+28 times what Red does with waves 2 h apart. Table: `results/summary/geran_swarms/swarm_summary.csv`.
+
+**What it says.**
+
+- **Every design stops spaced waves, at a bad price.** Most shots are $450,000 medium-range missiles,
+  because those reach furthest and fire first.
+- **Magazine depth decides the surge.** `autonomy_max` has one medium-range launcher with 15 rounds; the
+  others have two or three. With 30 minutes between waves it runs dry and about 3 in 10 drones get through,
+  in every run.
+- **The likely fix is cheap shots, not more missiles.** More guns, RF jammers and low-cost interceptors placed so
+  they fire first should improve both numbers. This is untested: no design was changed.
+- **The Cycle 2 score barely moves** (between −0.8 and +0.2 points), because damage to the port is not
+  modelled. Do not read that as "the swarm does not matter".
+
+**How far to trust it.** The spaced-wave result is optimistic. Shoot-down of Shaheds in Ukraine was 85.6%
+from September 2022 to September 2024 (Barlow and Reilly 2024), over a whole country and not one defended
+port. Launchers here reload fully in two hours, all air defence sits next to the targets, and there are no
+decoys. In single test battles, tripling the time per engagement or cutting Pk by 40% let 18 to 19 drones
+through `autonomy_max` and none through `opt_official_v4_01` or `hybrid_resilient`.
+
+**Assumptions** (all notional unless a source is named; ids A-OWA-01 to 08 in `sim/core/schemas.py`):
+
+| Item | Value | Basis |
+|---|---|---|
+| Speed, range, swarm size | 185 km/h, 1,000+ km, 20 to 30 | Scenario Package p.26. CSIS Missile Threat gives 180 km/h and 1,000 to 2,500 km |
+| Drone cost | $35,000 (range $20,000 to $50,000) | CSIS, Feb 2025; range from Barlow and Reilly 2024 |
+| A leaker hits its target | 65% | CSIS: Shaheds hit "less than 10 percent of the time" overall. With about 85% shot down, that is at most about two thirds of the leakers |
+| Interceptor costs | $450,000 medium-range missile, $400,000 short-range missile, $100,000 counter-drone interceptor, $2,000 gun burst, $0 RF | Notional catalog values, unchanged. The interceptor figure matches the roughly $100,000 publicly reported for Coyote Block 2 |
+| Fire rate in a raid | one shot per channel per 60 s, 4 channels per launcher; guns and RF one channel, four times faster | Notional. The catalog's hourly rates are sustained averages |
+| Low flight | radar horizon × 0.5 for terrain | Notional |
+
 ---
 
 ## 7. Known limitations that affect validity

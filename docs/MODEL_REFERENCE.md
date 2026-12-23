@@ -110,9 +110,24 @@ A track not re-detected for `track_timeout_s` is dropped [A-DET-07]; a track old
 
 ### 5. Damage and suppression
 Losses are applied once per tick: count never increases or goes below 0; personnel lost =
-`round(personnel × killed / count)` unless given explicitly. Suppression rises by
-`suppression_per_loss × killed / count` [A-ATT-07] (max 1) and recovers by `suppression_recovery_per_h` per hour [A-ATT-08].
-Suppression halves combat power and Pk at full value and slows movement (`× (1 − 0.5 s)`).
+`round(personnel × killed / count)` unless given explicitly.
+
+**Suppression** `s` (0 = fresh, 1 = pinned) is the temporary loss of effectiveness of a unit under
+fire, whether or not the fire kills anyone (NEXT_STEPS P1 realism item 5):
+
+* *Incoming fire.* Every aimed or area engagement reports the **expected** fraction of the target
+  unit it would kill, `F = 1 − exp(−shots × Pk_eff / n)` (aimed) or `1 − exp(−rounds × a_lethal / A_unit)`
+  (area) -- the same probabilities the kill draw uses, so a miss suppresses as much as a hit.
+* *Shock per tick.* `x = suppression_per_fire × ΣF` [A-ATT-09, 3.0] `+ suppression_per_loss × killed / count`
+  [A-ATT-07, 0.25] and `s ← 1 − (1 − s) × exp(−x)` (rises fast, saturates at 1). Example: fire that
+  would kill 10 % of a company in a minute takes a fresh company to `s ≈ 0.26`. Expended one-way
+  munitions do not suppress their own launcher.
+* *Recovery.* `s ← max(0, min(s × 2^(−dt/half_life), s − suppression_recovery_per_h × dt))`: half-life
+  `suppression_half_life_min` [A-ATT-10, 10 min], with the slow linear floor [A-ATT-08, 0.6/h]
+  finishing off small residues.
+* *Effects.* Own Pk × `(1 − 0.5 s)`, speed × `(1 − 0.5 s)`, objective-control combat power ×
+  `(1 − 0.5 s)`; Red break-points use effective strength `strength × (1 − red_culm_suppression_weight × s)`
+  [A-RED-07, 0.3] (`docs/model_notes/red.md` §3). A `Suppressed` event is logged when `s` rises through 0.5.
 
 ### 6. Movement
 Speed = (road speed on road cells, otherwise cross-country speed) × land-cover factor × SPEED modifiers
@@ -310,13 +325,43 @@ priority order:
 5. `sync`: in a deliberate attack, an APPROACH element waits while it is more than 2 km ahead of
    the slowest other attacking axis, for at most 30 min per phase line.
 
-**Break-points.** An element below `params.red_unit_breakpoint` strength becomes CULMINATED and
-emits one `UNIT_CULMINATED` (actor = element id, data `strength`, `unit`, `level="company"`).
-When the battalion's maneuver combat power, Σ count × combat_value with the reserve included,
-falls below `coa.breakpoint` (or `params.red_force_breakpoint`) × initial, Red emits **exactly one**
-`UNIT_CULMINATED` with `actor="RED_FORCE"` (data `strength`, `level="force"`, `breakpoint`) and
-sets `blackboard["red.culminated_t"]`. Every maneuver element then withdraws 4 km along its axis
-(mission WITHDRAW, status WITHDRAWING) and stays CULMINATED.
+**Break-points (losses and suppression).** With `w = params.red_culm_suppression_weight` [A-RED-07,
+0.3] and `s` the suppression of each platform (0..1, `docs/model_notes/core.md` §5), an element whose
+*effective* strength `(alive / initial) × (1 − w × s_mean)` falls below `params.red_unit_breakpoint`
+becomes CULMINATED and emits one `UNIT_CULMINATED` (actor = element id, data `strength`, `effective`,
+`suppression`, `unit`, `level="company"`). When the battalion's effective maneuver combat power,
+Σ count × combat_value × (1 − w × s) with the reserve included, falls below `coa.breakpoint` (or
+`params.red_force_breakpoint`) × initial, Red emits **exactly one** `UNIT_CULMINATED` with
+`actor="RED_FORCE"` (data `strength` = effective fraction, `losses_only`, `level="force"`, `breakpoint`)
+and sets `blackboard["red.culminated_t"]`. Every maneuver element then withdraws 4 km along its axis
+(mission WITHDRAW, status WITHDRAWING) and stays CULMINATED. Plain words: a unit that is pinned down
+*and* bleeding breaks earlier than one that is only bleeding; suppression alone cannot break a
+unit while `w < 0.5` (`w = 0` restores the losses-only rule).
+
+**In-run adaptation** (`coa.adapt_on_stall`, default `true`; NEXT_STEPS P1 realism item 9). Red
+re-plans **once**, after H-hour and before culmination, when either
+* *stall*: the main-effort lead has gained less than 500 m (RD-37) in `red_adapt_stall_min`
+  [A-RED-08, 60 min] (time consolidating on an objective counts as progress), or
+* *strength*: battalion effective strength < force break-point + `red_adapt_strength_margin`
+  [A-RED-09, 0.10].
+
+The re-plan (a) reinforces success: candidate axes are land routes where Red still has live, attacking
+elements; among those within 2 km (RD-39) of the deepest penetration it picks the one with the
+weakest *observed* Blue (Σ count × combat_value of Blue ground units Red tracks within 3 km (RD-38) of
+the route ahead of its lead), then the deepest -- possibly the current main axis; (b) if the axis
+changes, old main-effort elements become supporting and supporting elements on the new axis become
+the main effort (followers, fires, EW and strike aim points follow); (c) commits the reserve to that
+axis at once if still uncommitted; (d) raises EW and UAS intensity by `red_adapt_intensity_boost`
+[A-RED-10, +0.25, capped at 1]. One NOTE (`kind="red_replan"`, data `trigger`, `from_axis`,
+`to_axis`, `strength`, `observed_blue`, `reserve_committed`) and `blackboard["red.replan"]` record it.
+Set `adapt_on_stall: false` in a COA to reproduce the scripted plan.
+
+Observed effect (official scenario, 6 seeds, suppression on): close to neutral for most designs
+(−0.2 to +0.6 points) because the strength trigger fires shortly before culmination and mainly
+commits the reserve ~0.5 h early. The exception is autonomy_max_official vs official_hasty, about
++8 points *for Blue*: there the early commitment feeds the reserve into the defence and the
+battalion culminates sooner. The stall trigger rarely fires on the official map because the main
+effort keeps advancing until it culminates.
 
 **Reserve commitment** (`coa.commit_reserve_on`):
 * `main_axis_success` (default): when any attacking element crosses PL CHARLIE.
@@ -377,7 +422,8 @@ otherwise `target_xy`, `radius_m` and `params` are updated in place every taskin
   * Otherwise Red waits up to 1 h on the main axis (immediately on other axes), then reroutes to
     the nearest axis with intact bridges (NOTE event).
 * **Blackboard status.** `blackboard["red.state"]` holds the force-culminated flag, the reserve
-  commitment, the main-axis lead position and each element's state.
+  commitment, the main-axis lead position, the current main axis, the re-plan flag (`adapted`) and
+  each element's state.
 
 ### 5. Adaptive worst-case Red (`sim/red/adaptive.py`)
 * `search_worst_coa(evaluate, base, budget=, seed=)` is a (μ+λ) evolutionary search. Each
@@ -400,7 +446,11 @@ otherwise `target_xy`, `radius_m` and `params` are updated in place every taskin
 ### 6. Doctrine constants
 `sim/red/doctrine.py` lists RD-01…RD-34 (all notional), the rows to add to ASSUMPTIONS.md.
 Global knobs used: `red_unit_breakpoint` (A-RED-01), `red_force_breakpoint` (A-RED-02),
-`red_uas_mult` (A-RED-03), `red_speed_mult` (A-RED-06, via core), `seize_time_s` (A-OBJ-02).
+`red_uas_mult` (A-RED-03), `red_speed_mult` (A-RED-06, via core), `seize_time_s` (A-OBJ-02),
+`red_culm_suppression_weight` (A-RED-07), `red_adapt_stall_min` (A-RED-08),
+`red_adapt_strength_margin` (A-RED-09), `red_adapt_intensity_boost` (A-RED-10). New doctrine
+constants RD-37 `adapt_progress_m` (500 m), RD-38 `adapt_corridor_m` (3 km), RD-39
+`adapt_depth_tie_m` (2 km). COA field `adapt_on_stall` (default true).
 
 ## 4. Land domain
 
@@ -590,6 +640,15 @@ AIR-01 orbit radius 1500 m (800–3000 m); AIR-02 re-plan transit when the orbit
 > 500 m; AIR-03 helicopter stand-off 0.6 × A2G range; AIR-04 re-target radius 2 km; AIR-05 at
 most one munition in flight per target platform; AIR-06 RF-defeat Pk × 0.3 against no-link or
 autonomous munitions; 6 orbit waypoints; arrival tolerance 150 m.
+
+### Geran-2 swarm excursion (D-052, off by default)
+
+With `owa_swarm_size` > 0 (variants `geran_swarm`, `geran_surge`) the Geran-2 stock flies in waves at fixed port
+infrastructure instead of leaving one at a time against tracked units. Each group flies straight at cruise speed in 10 s
+steps. Blue finds it with the standard per-look detection equation inside the terrain-masked radar horizon, then every
+air-defence channel in range fires once per engagement cycle until its magazine is empty. Drones that arrive hit with
+probability `owa_hit_prob`. Counts and costs go to `owa.*` in the run metrics. Hits do not change the score. Equations and
+assumptions: `sim/domains/air/swarm.py`; results: VALIDATION.md §6.2.
 
 ## 6. Maritime domain
 
@@ -839,8 +898,29 @@ also transfer command explicitly (`relocate_c2` to another node, after a 10 min 
    `t_shared = t0 + latency + c2_processing_s` (TRACK_SHARED event).
 3. A different shooter must be connected and the track must have reached it (`+ its latency`).
 4. The shooter's engagement decision takes `world.decision_latency` (by autonomy level: human-directed
-   180 s, HITL 90 s, HOTL 20 s, autonomous 5 s), x operator load for HITL.
+   180 s, HITL 90 s, HOTL 20 s, autonomous 5 s), x operator load (below).
 Own detections skip steps 2-3. Red shares tracks with a fixed 120 s latency (x2 if its HQ is lost).
+
+**Operator load** (modifier `c2.operator_load`, recomputed after every comms refresh):
+* *Engagement-approval queue* [A-C2-21]: 8 concurrent HITL approvals per main CP, 4 per other CP;
+  demand = connected HITL/human-directed armed uncrewed platforms with a track in weapon range;
+  `approval_load = max(1, demand / capacity)`.
+* *Span of control* [A-C2-31..33] (NEXT_STEPS P1 realism item 3): operators =
+  `operator_crew_frac` (0.25) x surviving crew of every working CP (main/tac CP, fires cell, ship; crew
+  from the platform catalog, so CP casualties or a cyber-denied CP shrink the pool). One operator
+  supervises `uxs_per_operator` (4) HITL or human-directed uncrewed systems; a HOTL system counts
+  `hotl_supervision_weight` (0.5), an autonomous one 0. Supervised = alive, connected Blue uncrewed
+  platforms in operation (not reserve, not grounded), excluding single-use munitions in the magazine
+  (their human burden is the approval queue), space/reach-back services and passive sensor nodes.
+  `supervision_load = max(1, weighted supervised / (operators x uxs_per_operator))`.
+* *Effect*: HITL/human-directed uncrewed decision latency x `max(approval_load, supervision_load)`
+  (the same saturated operators, so not multiplied); HOTL x `supervision_load`; autonomous and crewed
+  unaffected. Tracks reported by supervised uncrewed sensors wait `c2_processing_s x supervision_load`
+  before they are shared (step 2). One NOTE (`kind="operator_overload"`) is logged the first time the
+  pool is overloaded; `RunMetrics.extra["c2.supervision_load_max"]` records the peak.
+* Example: a design with the standard three CPs (40 + 12 + 12 crew) has 16 operators, i.e. capacity for
+  64 HITL-equivalent systems (128 HOTL). The optimizer's opt_official_01 (114 HOTL quads, 24 HOTL armed
+  UGVs, 24 HOTL resupply UGVs, 15 HITL ISR UGVs, ...) peaks at about x2.
 
 ### 4. Authority, ROE and lost link
 * Crewed platforms always hold engagement authority. Uncrewed operate at min(level, ROE maximum).
@@ -961,37 +1041,13 @@ the budget and personnel caps by trimming the largest contributor by 10%. Every 
 (variant, COA, seed) cells. The objectives are to maximise the robust score `mean - lam x std`, minimise cost, and minimise mean Blue
 casualties. The top designs are saved as YAML, with evidence JSON and an optional confirmation MC.
 
-### Scoring profile `eval_framework_2026` and five-year fieldability (analytics, 2026-12-20)
-**Why.** The official Submission & Evaluation Framework (SRC_FF_EVAL_FRAMEWORK pp. 3-4) defines Cycle 2 Mission
-Accomplishment (50%) as "the degree to which the four victory conditions are achieved". A scenario selects this profile with
-`scoring_profile: eval_framework_2026`. If the field is left empty, the original profile is used and its numbers do not change.
-The six criterion weights (50/15/10/10/10/5) are the same in both profiles.
-
-**Mission Accomplishment = 25% for each condition.** The framework does not rank the conditions, so equal weights add nothing it does not say.
-Each condition is a 0-1 score built only from measures the engine already records. `ramp` is a linear ramp between two anchors.
-* *Retain key terrain* = 0.4 x time-averaged Blue control of Camp Oland and the Port (half weight each) + 0.6 x whether each is
-  Blue-held at the end (half each).
-* *Defeat the Red offensive* = 0.30 x (1 - Red penetration fraction) ["no breakthrough"] + 0.20 x (1 - weighted share of
-  objectives Red holds at the end) ["objectives not seized"] + 0.25 x Red culmination (1 if Red culminated before PL DELTA,
-  partial credit otherwise) + 0.25 x ramp(Red combat power left: 50% or less -> 1, 100% -> 0) ["unable to continue"].
-* *Preserve sufficient Blue combat power* = ramp(Blue combat power left: 40% or less -> 0, 75% or more -> 1).
-* *Preserve mission-critical infrastructure* = 0.35 x port throughput fraction + 0.25 x fraction of time the Camp-Port line
-  of communication is open + 0.40 x time-averaged Blue control of the other designated infrastructure objectives (power,
-  airfield, bridge, comms). This is multiplied by (1 - 0.5 x civilian-harm index) when a run records one. No current
-  domain records a civilian-harm index, so no penalty is applied and the score notes say so.
-
-**Other criteria.** The published working measure for Human Risk names personnel "casualties/exposure". This profile adds
-`personnel_exposure` = ramp(personnel deployed forward of the Port: 0 -> 1, personnel cap -> 0) at 10% inside Human Risk. The
-casualty weight drops from 50% to 40% to make room. The default sub-metrics already cover the working measures for Resources,
-Speed, Resilience and Force efficiency, so those are unchanged. Every component weight and anchor is notional and lives in
-`sim/analytics/scoring.yaml: profiles`.
-
-**Re-scoring stored studies.** Run `python -m sim.analytics.rescore --study <study>`. It rebuilds each run's measures from the
-stored row, re-scores them under every profile, and summarises with the normal Monte Carlo statistics. Under the default profile it
-reproduces the stored totals exactly.
-
-**Five-year fieldability (hard constraint).** The Scenario Package (SRC_FF_SCENARIO_PACKAGE p. 3) asks for existing systems and
-technologies "that could reasonably be fielded within the next five years". `data/fielding.yaml` gives every Blue platform one of
-three statuses: `fielded`, `near_term` (fieldable by end-2031) or `beyond_5yr`. Each entry has a rationale and either a verified source or
-`assumption: true`. The design validator reports an error for any `beyond_5yr` platform. It reports a warning for a Blue platform
-missing from the register, or for a `contested` entry. The optimizer's add-on menu only offers `fielded` and `near_term` platforms.
+### Scoring profiles and re-scoring (2026-12-20)
+* `scoring.yaml: profiles.eval_framework_2026` gives the four official Mission Accomplishment conditions (SRC_FF_EVAL_FRAMEWORK
+  pp. 3-4) at 0.25 each, and adds `personnel_exposure` to Human Risk. The formulas are in the scoring.yaml comments and in
+  MODEL_REFERENCE §10. `ScenarioSpec.scoring_profile` selects the profile (None = default, unchanged).
+  Precedence: explicit `profile=` argument, then a profile already applied to `config`, then the scenario field.
+* `python -m sim.analytics.rescore --study S` re-scores stored runs from their metric columns. It writes
+  `results/summary/rescore_<S>.csv/json`.
+* Five-year fieldability: `data/fielding.yaml` is checked in `sim/core/design_tools.validate_design`, and
+  `optimizer.build_menu` filters on it. The optimizer also skips seed designs that use `beyond_5yr` platforms.
+  `apply_genome` now resets lost-link `autonomous_engage_within_roe` to `hold` whenever it lowers an element below AUTONOMOUS.

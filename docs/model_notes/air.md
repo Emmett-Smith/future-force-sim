@@ -102,3 +102,12 @@ AIR-01 orbit radius 1500 m (800–3000 m); AIR-02 re-plan transit when the orbit
 > 500 m; AIR-03 helicopter stand-off 0.6 × A2G range; AIR-04 re-target radius 2 km; AIR-05 at
 most one munition in flight per target platform; AIR-06 RF-defeat Pk × 0.3 against no-link or
 autonomous munitions; 6 orbit waypoints; arrival tolerance 150 m.
+
+## Geran-2 swarm excursion (D-052, off by default)
+
+With `owa_swarm_size` > 0 (variants `geran_swarm`, `geran_surge`) the Geran-2 stock flies in waves at fixed port
+infrastructure instead of leaving one at a time against tracked units. Each group flies straight at cruise speed in 10 s
+steps. Blue finds it with the standard per-look detection equation inside the terrain-masked radar horizon, then every
+air-defence channel in range fires once per engagement cycle until its magazine is empty. Drones that arrive hit with
+probability `owa_hit_prob`. Counts and costs go to `owa.*` in the run metrics. Hits do not change the score. Equations and
+assumptions: `sim/domains/air/swarm.py`; results: VALIDATION.md §6.2.
