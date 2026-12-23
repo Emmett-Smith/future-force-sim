@@ -352,61 +352,58 @@ aggregate mode, no failures. The excursion baseline matches the published v4 run
 102 shared design/COA/seed cells, so the new code did not move any v4 number.
 
 Mean score, and change from baseline on paired seeds. **Bold** = the 95% interval excludes zero
-(bootstrap over the 8 COAs). Tables: `results/summary/calibration_excursions/`.
+(bootstrap over the 8 COAs). † = re-run after the jammer fix (D-051, study `calibration_excursions_ew2`,
+360 runs, same seeds). Tables: `results/summary/calibration_excursions/` and `..._ew2/`.
 
 | Setting | opt_official_v4_01 | autonomy_max | sensor_strike_mesh | hybrid_resilient | baseline_balanced |
 |---|---|---|---|---|---|
 | Baseline (score) | 92.1 | 85.4 | 81.7 | 75.7 | 67.1 |
 | Opposed advance halved at night | **+0.2** | **+1.9** | **+0.9** | **+1.0** | −0.2 |
 | Stochastic Red break-points | **−0.9** | **−2.3** | **−4.4** | **−5.6** | **−2.4** |
-| Red EW platoon (3 jammers) | −0.0 | +0.1 | **−4.6** | **+2.4** | **−6.6** |
+| Red EW platoon (3 jammers)† | **−1.0** | **−1.3** | **−3.2** | −1.5 | **−2.0** |
 | 16 h preparation | **−0.2** | −0.2 | **−0.1** | **−2.0** | **−2.0** |
-| All four together | **−1.2** | **−1.7** | **−7.9** | **−5.4** | **−8.2** |
-| Red EW + link budget | −0.0 | +0.1 | **−4.6** | **+2.4** | **−7.0** |
+| All four together† | **−2.4** | **−7.9** | **−7.7** | **−9.5** | **−9.8** |
+| Red EW + link budget† | **−1.0** | **−1.3** | **−3.4** | −1.2 | **−1.7** |
 | Air-defence saturation (stress) | 0.0 | −0.1 | **−0.4** | **−0.8** | −1.9 |
 
 **What holds.**
 
-- The optimizer design is first and `autonomy_max` second in every setting. The optimizer design is
-  first against every Red COA in every setting, and wins all 192 of its runs. `baseline_balanced`
-  is last in every setting.
-- `hybrid_resilient` and `sensor_strike_mesh` trade third and fourth place in the two Red EW rows. Do
-  not claim an order between those two.
-- `hybrid_resilient` still wins 99% of its runs. Its score falls most when Red's break-points vary,
-  because some attacks then press on longer and Blue takes more casualties.
+- **All five designs keep the same order in every setting:** `opt_official_v4_01`, `autonomy_max`,
+  `sensor_strike_mesh`, `hybrid_resilient`, `baseline_balanced`. The first version of the Red EW
+  excursion swapped third and fourth place. That was an artefact of the jammers' behaviour (below).
+- The optimizer design is first against every Red COA in every setting, and wins all 192 of its runs.
+- `hybrid_resilient` still wins 99% of its runs, but it loses 9.5 points with all four changes
+  together. `baseline_balanced` wins only 29% in that setting.
 
 **What moved toward the literature, and what did not.**
 
 - Night halving slows the PL BRAVO to PL CHARLIE leg from a median 2.3 h to 2.8 h.
 - Stochastic break-points are centred on the same mean, so they do **not** close the "Red loses too
   much" gap in §4.2. Red's median combat-power loss rises from 0.50 to 0.56, most likely because the attacks
-  that press on lose more. All four changes together give 0.57. This is still a relative model.
-- Median culmination moves from 1.2 h after H-hour to 2.1 h with all four changes.
+  that press on lose more. All four changes together give 0.54. This is still a relative model.
+- Median culmination moves from 1.2 h after H-hour to 2.2 h with all four changes.
 
-**The Red EW rows do not show robustness to jamming.** Blue communications uptime is the same with
-and without the jammers (median 0.93). The jammers start with the Red HQ 22 km
-behind the front, radiate from the start and drive forward at once, so they are within 1 km of the
-front line after an hour. Blue detects them in about a minute and starts firing artillery and
-rockets at them half an hour in, more than 5 h before H-hour. In a check on the standard COA (5 designs
-× 3 seeds, 22 Dec), `opt_official_v4_01`, `autonomy_max` and `hybrid_resilient` destroyed them
-within about 1 h every time. Rerunning with every electronic effect set to zero kept most of the
-loss for the two designs it hurts, and a bit under half of the gain for `hybrid_resilient`:
+**The Red EW rows do not show robustness to heavy jamming.** In the first version the jammers drove
+forward and radiated from the start, so Blue shelled them hours before the attack. Now they wait
+silent with the main effort until the preparatory fires, then follow it and jam (A-EW-15, D-051). They
+jam on time, but they rarely reach anyone: a 10 km ground jammer 3 km behind the lead company stays
+out of range of Blue units that fight at stand-off. In three instrumented battles only one Blue unit
+per battle came inside its radio-jamming radius. Setting every electronic effect to zero leaves the
+result almost unchanged (standard COA, 3 seeds):
 
-| Design (standard COA, 3 seeds) | Change with Red EW | Same, electronic effects off |
+| Design | Change with Red EW | Same, electronic effects off |
 |---|---|---|
-| opt_official_v4_01 | +0.1 | −0.1 |
-| autonomy_max | −0.1 | −0.1 |
-| sensor_strike_mesh | −3.4 | −2.3 |
-| hybrid_resilient | +3.4 | +1.5 |
-| baseline_balanced | −8.8 | −7.6 |
+| opt_official_v4_01 | −1.1 | −1.5 |
+| autonomy_max | −0.5 | −0.5 |
+| sensor_strike_mesh | −2.4 | −2.4 |
+| hybrid_resilient | 0.0 | 0.0 |
+| baseline_balanced | 0.0 | +0.9 |
 
-So these rows largely measure three extra high-value targets near the front drawing Blue fires, not
-jamming. The link-budget row is almost the same as the Red EW row for the same reason. To test
-jamming properly, keep the jammers back and silent until the preparatory fires, then re-run
-`red_ew`, `ew_link_budget` and `calibrated_all` (360 runs). Until then the EW limitation in §7
-stands.
+So the small losses come from three more vehicles for Blue to find and shoot during the attack, not
+from jamming. What can be said: short-range ground jammers moving with the attack do not change the
+ranking. A longer-range or airborne jammer has not been tested, so the EW limitation in §7 stands.
 
-**How to quote this.** "The top two designs kept their rank under all seven calibration and
+**How to quote this.** "Our designs kept the same order under all seven calibration and
 realism changes we tried." Do not quote the individual point changes as predictions. Three
 seeds per cell is enough for the ranking, not for fine differences.
 
@@ -440,7 +437,7 @@ seeds per cell is enough for the ranking, not for fine differences.
 - **Red without EW in the official OOB** (D-032). The ew_contested variant changes Blue comms,
   SATCOM and cyber, but there are no Red jamming zones for it to scale, so the "EW-contested"
   robustness claim is weaker on the official scenario than on the notional one. The `red_ew` excursion does
-  not fix this yet (§6.1).
+  not settle this: its short-range jammers rarely reach Blue (§6.1).
 - **Stand-off enablers** (Su-34 FAB, Su-57) are fires points in sanctuary, not aircraft (D-032),
   and are assumed approved in the standard case.
 - **Scripted Red with one re-plan** (D-041). Adaptive worst-case Red searches COA parameters, not

@@ -1,0 +1,16 @@
+design_id,variant,n,mean_total,std_total,ci_lo,ci_hi,p_win,mission_accomplishment,human_risk_survivability,resource_efficiency,speed_responsiveness,resilience,force_efficiency_scalability
+opt_official_v4_01,calibrated_all,24,89.73,2.91,88.5,90.95,1.0,95.87,85.41,71.2,86.08,84.39,96.31
+opt_official_v4_01,ew_link_budget,24,91.1,1.12,90.62,91.57,1.0,97.15,87.69,74.8,88.07,83.68,94.23
+opt_official_v4_01,red_ew,24,91.09,1.12,90.62,91.56,1.0,97.15,87.69,74.8,88.07,83.64,94.23
+autonomy_max,calibrated_all,24,77.5,13.4,71.84,83.16,0.917,85.57,74.19,48.97,85.63,77.79,47.03
+autonomy_max,ew_link_budget,24,84.08,7.46,80.93,87.23,0.958,93.41,85.4,52.53,85.49,83.08,49.01
+autonomy_max,red_ew,24,84.07,7.48,80.91,87.22,0.958,93.41,85.41,52.53,85.48,83.01,48.97
+sensor_strike_mesh,calibrated_all,24,74.06,13.17,68.5,79.62,0.958,87.6,47.35,51.46,66.05,87.61,52.91
+sensor_strike_mesh,ew_link_budget,24,78.3,8.11,74.88,81.73,0.958,92.39,56.35,54.55,66.84,89.19,51.93
+sensor_strike_mesh,red_ew,24,78.5,7.65,75.27,81.73,0.958,92.74,56.35,54.57,66.84,89.21,52.3
+hybrid_resilient,calibrated_all,24,66.15,7.92,62.8,69.49,1.0,80.44,20.13,34.96,87.05,87.21,39.74
+hybrid_resilient,ew_link_budget,24,74.52,6.95,71.59,77.46,1.0,91.03,34.18,43.91,89.96,84.55,40.79
+hybrid_resilient,red_ew,24,74.21,7.52,71.03,77.38,1.0,90.45,34.38,43.49,89.96,84.54,40.55
+baseline_balanced,calibrated_all,24,57.33,6.22,54.7,59.96,0.292,67.34,15.11,26.57,84.39,84.93,36.1
+baseline_balanced,ew_link_budget,24,65.37,8.06,61.97,68.78,0.667,79.43,19.67,37.76,86.67,84.08,37.06
+baseline_balanced,red_ew,24,65.08,8.28,61.59,68.58,0.667,78.94,19.52,37.69,86.58,84.09,37.06

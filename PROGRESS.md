@@ -6,7 +6,7 @@
 ## Wave 4 status — 2026-12-22 20:20
 - DONE: A (Pages viewer), B1..B10, calibration and realism excursions with results (D-048..D-050, VALIDATION.md §6.1),
   click-through help tooltips; browser suites pass (main, views, basemap, viewer).
-- OPEN: see the end of docs/NEXT_STEPS.md (Red EW excursion fix + 360-run re-run on mains power; fog of war).
+- OPEN: see the end of docs/NEXT_STEPS.md (long-range jammer; fog of war). Red EW fix and 360-run re-run done (D-051).
 
 ## Wave 4 queue (see docs/NEXT_STEPS.md "Wave 4") — 2026-12-20 22:20
 - DONE: D-043 translation split, D-044 recalibration (break-points 0.7, Red approach/assault speeds quartered, Blue LM
