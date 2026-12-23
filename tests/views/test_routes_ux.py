@@ -37,6 +37,7 @@ def test_get_saved_sensitivity_and_path_safety(client) -> None:
 
 
 def test_routes_are_read_only(client) -> None:
-    """Invariant: no write verbs on the helper routes."""
-    assert client.post("/api/sensitivity/saved/d1_oat").status_code == 405
-    assert client.delete("/api/sensitivity/saved/d1_oat").status_code == 405
+    """Invariant: no write verbs on the helper routes. 405, or 404 when the prebuilt frontend is served from the
+    same app (D-047): its catch-all answers unknown method + path pairs."""
+    assert client.post("/api/sensitivity/saved/d1_oat").status_code in (404, 405)
+    assert client.delete("/api/sensitivity/saved/d1_oat").status_code in (404, 405)
