@@ -442,6 +442,41 @@ platforms:
     provenance:
       default: {notional: true, rationale: "Representative kinetic C-UAS fire unit; SRC_RTX_COYOTE is qualitative only, so radar range, interceptor range/Pk/load-out and cost are notional"}
 
+  - id: blue_cuas_interceptor_drone
+    name: "Low-cost interceptor-drone launcher (Merops-class, notional)"
+    side: blue
+    description: "Truck-launched small interceptor drones against one-way attack drones. Same engagement range and hit chance as the simulator's Coyote-class launcher, with more and much cheaper rounds. Not used by any saved design."
+    domain: land
+    category: c_uas
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 4
+    speed_road_kph: 80
+    speed_xc_kph: 35
+    signature: 1.2
+    combat_value: 0.1
+    unit_cost_usd: 3000000
+    sensors:
+      - {kind: air_radar, range_m: 15000, pd: 0.8, scan_interval_s: 5, min_alt_target_m: 5, detects: [air]}
+    weapons:
+      - id: interceptor_drone
+        kind: c_uas_kinetic
+        range_m: 10000
+        shots_per_hour: 12
+        ammo: 24
+        pk: {air_small: 0.5, air_medium: 0.5}
+        cost_per_shot_usd: 15000
+    comms_range_m: 20000
+    autonomy_levels: [human_directed]
+    default_autonomy: human_directed
+    reliability_mtbf_h: 150
+    tags: [c_uas, emitter, not_in_optimizer_menu]
+    provenance:
+      default: {notional: true, rationale: "Range, sensor and hit chance copied from blue_cuas_kinetic; 24 ready rounds, launcher price and crew are team assumptions"}
+      fields:
+        weapons.interceptor_drone.cost_per_shot_usd: {source: SRC_BI_MEROPS_2026, note: "Army Secretary, 16 Apr 2026: about $15,000 apiece"}
+
   - id: blue_cuas_rf
     name: "RF-defeat C-UAS team (notional)"
     side: blue

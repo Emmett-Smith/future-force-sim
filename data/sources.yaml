@@ -505,6 +505,33 @@ sources:
     accessed: '2026-12-18'
     notes: Retrieved directly (July 23, 2020). SHORAD/IFPC force-structure plans (background only).
 
+  - id: SRC_BI_MEROPS_2026
+    title: "The US Army has been surging cheap interceptor drone purchases to flip the cost war with Iran's Shaheds"
+    author: Epstein, Jake
+    publisher: Business Insider
+    year: 2026
+    url: https://www.businessinsider.com/us-army-buying-cheap-interceptor-drones-flip-cost-war-iran-2026-4
+    kind: web
+    verified: true
+    accessed: '2026-12-23'
+    notes: >-
+      Opening section read through a web search excerpt (17 April 2026). Army Secretary Dan Driscoll to the House
+      Appropriations Committee: the Army bought 13,000 Merops interceptor drones; "about $15,000 apiece right now".
+      No range or hit rate is given, so those stay assumptions.
+
+  - id: SRC_ARMY_COYOTE_2024
+    title: "Army announces rapid acquisition authority contract for Coyote Interceptors"
+    author: null
+    publisher: U.S. Army Public Affairs
+    year: 2024
+    url: https://www.army.mil/article/273625/army_announces_rapid_acquisition_authority_contract_for_coyote_interceptors
+    kind: web
+    verified: true
+    accessed: '2026-12-23'
+    notes: >-
+      Release text read through a web search excerpt (9 February 2024): $75 million for 600 Coyote 2C interceptors,
+      so about $125,000 each. The simulator's Coyote-class shot stays at its notional $100,000.
+
   - id: SRC_RTX_COYOTE
     title: Coyote C-UAS (product page)
     author: null

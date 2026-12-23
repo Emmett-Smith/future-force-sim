@@ -60,3 +60,25 @@ def test_targets_resolve_for_the_official_scenario():
     t = load_targets(w.scenario)
     assert {s["id"] for s in t} == {"port", "fuel", "power", "comms"}
     assert sum(s["weight"] for s in t) == pytest.approx(1.0)
+
+
+def test_costly_missiles_wait_when_told_to():
+    asis, held = _run("geran_swarm", 4.0), _run("geran_swarm", 4.0, owa_costly_hold_km=5.0)
+    assert held.metrics.extra["owa.shots_sam"] < asis.metrics.extra["owa.shots_sam"]
+    assert held.metrics.extra["owa.interceptor_cost_usd"] < asis.metrics.extra["owa.interceptor_cost_usd"]
+
+
+def test_low_cost_interceptor_launcher_is_optional():
+    from pathlib import Path
+
+    from sim.core.catalog import get_catalog
+    from sim.core.contracts import WeaponKind
+
+    p = get_catalog()["blue_cuas_interceptor_drone"]
+    w = next(w for w in p.weapons if w.kind is WeaponKind.C_UAS_KINETIC)
+    assert w.cost_per_shot_usd == 15000
+    designs = Path(__file__).resolve().parents[2] / "data" / "designs"
+    assert not any("blue_cuas_interceptor_drone" in f.read_text() for f in designs.rglob("*.yaml"))
+    from sim.analytics.optimizer import build_menu
+
+    assert all(m["platform"] != p.id for m in build_menu(get_catalog(), 1.5e9))

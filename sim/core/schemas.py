@@ -911,6 +911,8 @@ class ModelParams(Strict):
                             "CSIS (Feb 2025): Shaheds hit their target less than 10% of the time overall; with roughly 85% shot down that is at most about two thirds of the leakers", group="air")
     owa_unit_cost_usd: float = P(35000.0, "A-OWA-08", "Cost of one Geran-2 for the cost exchange (USD)", 20000.0, 50000.0,
                                  "CSIS (Feb 2025) estimates $35,000 per Shahed; published estimates run $20,000 to $50,000", group="air")
+    owa_costly_hold_km: float = P(0.0, "A-OWA-09", "Cheap shots first: interceptors that cost more than the drone hold fire until a Geran-2 group is this close to its target (km); 0 = everything fires as soon as it can", 0.0, 15.0,
+                                  "A firing rule Blue could choose; 5 km leaves missiles about 100 s to catch what the cheap layer missed. Notional", group="air")
     red_ew_hold: float = P(0.0, "A-EW-15", "Red EW emission control: 1 = Red jammers wait silent in the main effort's assembly area until the preparatory fires, then follow the lead company and jam once it is within jamming radius; 0 = they start with the battalion HQ and move and jam from the start", 0.0, 1.0,
                            "Jammers that radiate early are located and hit long before the attack (VALIDATION.md §6.1); a planned attack protects them until needed. Used by the Red EW excursions; notional", group="ew")
     ew_intensity_mult: float = P(1.0, "A-EW-01", "Scales the intensity of all jamming zones", 0.5, 2.0,

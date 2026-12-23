@@ -71,6 +71,10 @@ platforms:
     status: fielded
     rationale: "Radar-cued interceptor-drone C-UAS (Coyote with KuRFS in Army LIDS) in service"
     source: SRC_RTX_COYOTE
+  blue_cuas_interceptor_drone:
+    status: fielded
+    rationale: "Army bought 13,000 Merops interceptor drones in spring 2026 and made it a formal program"
+    source: SRC_BI_MEROPS_2026
   blue_cuas_rf:
     status: fielded
     rationale: "RF detect-and-defeat C-UAS systems are among current DoD C-UAS programmes"

@@ -200,6 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--study", default="scenario_sweep")
     ap.add_argument("--report-only", action="store_true")
+    ap.add_argument("--part", default=None, help="i/n: run only every n-th scenario starting at i, without a report (GitHub study workflow)")
     a = ap.parse_args(argv)
     from sim.analytics import montecarlo as mc
     from sim.core.catalog import get_scenario
@@ -212,11 +213,16 @@ def main(argv: list[str] | None = None) -> int:
     if not a.report_only:
         todo = specs([d for d in a.designs.split(",") if d], scen, [a.seed0 + i for i in range(a.runs)],
                      get_scenario(sid).standard_coa, a.lhs_seed)
+        if a.part:
+            i, n = map(int, a.part.split("/"))
+            todo = [t for t in todo if int(t.tag.rsplit(":", 1)[1]) % n == i]
         rep = mc.execute(todo, study=a.study, workers=a.workers, flush_every=1,
                          on_progress=lambda k, n: print(f"  progress {k}/{n}", flush=True))
         print(f"ran {rep.n_done}, resumed {rep.n_skipped}, failed {rep.n_failed}, {rep.wall_s:.0f} s")
         if rep.errors:
             print(rep.errors[0]["error"], file=sys.stderr)
+        if a.part:
+            return 1 if rep.errors else 0
     report(a.study, scen, a.lhs_seed)
     return 0
 

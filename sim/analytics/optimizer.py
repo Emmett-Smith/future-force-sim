@@ -129,7 +129,7 @@ def build_menu(catalog: dict[str, Any], budget_cap: float, max_items: int = 12,
     for p in catalog.values():
         if getattr(p, "side", "any") == "red" or not p.id.startswith("blue_") or p.category not in MENU_CATS:
             continue
-        if not menu_fieldable(p.id, fielding):
+        if "not_in_optimizer_menu" in p.tags or not menu_fieldable(p.id, fielding):  # keeps saved searches repeatable
             continue
         if p.unit_cost_usd <= 0:
             continue

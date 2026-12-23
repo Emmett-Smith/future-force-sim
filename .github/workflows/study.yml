@@ -1,0 +1,50 @@
+# Runs the scenario sweep (scripts/scenario_sweep.py) on GitHub's runners instead of a laptop. Manual only.
+# Each part runs a share of the scenarios and uploads its result rows; download them with
+#   gh run download <run id> -D results/mc/<study>/parts
+# and then: FF_SCENARIO=official python scripts/scenario_sweep.py --study <study> --report-only
+name: study
+
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: Arguments for scripts/scenario_sweep.py
+        default: "--scenarios 200 --runs 3"
+      study:
+        description: Study name
+        default: scenario_sweep
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python -e .
+          mkdir -p results/optimizer/designs
+          cp results/summary/viewer_snapshot/optimizer/designs/*.yaml results/optimizer/designs/
+      - name: Run this part
+        env:
+          FF_SCENARIO: official
+          ARGS: ${{ inputs.args }}
+          STUDY: ${{ inputs.study }}
+          PART: ${{ matrix.part }}
+        run: .venv/bin/python scripts/scenario_sweep.py $ARGS --study "$STUDY" --part "$PART/10" --workers 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: results/mc/${{ inputs.study }}/parts/*.parquet
+          if-no-files-found: error

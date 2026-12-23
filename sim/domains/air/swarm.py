@@ -20,6 +20,8 @@ Plain-language model:
   ``owa_engage_cycle_s`` (guns and RF jammers four times as often, on one channel), until its magazine is
   empty. The sustained hourly rates used elsewhere in the model would let almost no shots off in the few
   minutes a wave is in range.
+* **Firing order.** By default whatever reaches furthest fires first, which is the costliest missile. With
+  ``owa_costly_hold_km`` > 0 rounds that cost more than the drone wait until the group is that close to its target.
 * **Pk.** Catalog Pk against ``air_medium`` x ``pk_mult`` x the PK_SHOOTER modifiers. RF defeat works on the
   satellite-navigation and not on a control link, so it gets the same x 0.3 as in ``air.loitering`` (AIR-06).
 * **Leakers.** A drone that arrives hits with probability ``owa_hit_prob``. Hits are counted per site; they do not
@@ -194,10 +196,13 @@ class SwarmSystem:
     def _defend(self, world: Any, shooters: list, dt: float, log: dict) -> None:
         p = world.params
         cyc, ch = float(p.owa_engage_cycle_s), float(p.ad_track_channels)
+        hold_m = float(p.owa_costly_hold_km) * 1000.0
         rng = world.rng.stream("air.swarm", "defence")
         for e, ws, pk0, reach in shooters:
             live = [(math.hypot(g["x"] - e.pos.x, g["y"] - e.pos.y), g) for g in self.groups if g["n"] > 0 and g["seen"]]
             live = [(r, g) for r, g in live if r <= reach]
+            if hold_m > 0 and float(ws.spec.cost_per_shot_usd or 0.0) > float(p.owa_unit_cost_usd):
+                live = [(r, g) for r, g in live if g["d"] <= hold_m]  # costly rounds wait for the last few km
             key = (e.id, ws.spec.id)
             if not live or not self._has_round(ws):
                 self.credit.pop(key, None)
