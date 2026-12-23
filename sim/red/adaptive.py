@@ -114,16 +114,38 @@ def _company(unit_id: str) -> str:
     return unit_id.rsplit("_", 1)[0]
 
 
-def _repair_assignments(assign: dict[str, str], main: str, feint: bool) -> dict[str, str]:
-    """Somebody must be on the main route, and only a plan with a feint can assign one."""
-    out = {u: ("reserve" if g == "feint" and not feint else g) for u, g in assign.items()}
+def _repair_assignments(assign: dict[str, str], main: str, feint: str | None,
+                        reach: dict[str, list[str]] | None = None) -> dict[str, str]:
+    """Somebody must be on the main route, only a plan with a feint can assign one, and (``reach``: company -> routes)
+    no company may be sent to a route it could only get to by driving through Blue's defence."""
+
+    def ok(u: str, route: str | None) -> bool:
+        return reach is None or _company(u) not in reach or route in reach[_company(u)]
+
+    out = {}
+    for u, g in assign.items():
+        if g == "feint":
+            g = "feint" if feint and ok(u, feint) else "reserve"
+        elif g != "reserve" and not ok(u, g):
+            g = main if ok(u, main) else reach[_company(u)][0]  # its own nearest route
+        if g == "reserve" and not ok(u, main):  # a reserve is committed to the main route, so it must reach it
+            g = reach[_company(u)][0]
+        out[u] = g
     if out and main not in out.values():
-        first = min(_company(u) for u in out)
+        first = min((_company(u) for u in out if ok(u, main)), default=min(_company(u) for u in out))
         out = {u: (main if _company(u) == first else g) for u, g in out.items()}
     return out
 
 
-def coa_from_genome(g: dict[str, Any], coa_id: str, name: str | None = None) -> RedCOA:
+def _reserve_route(g: dict[str, Any], assign: dict[str, str], reach: dict[str, list[str]] | None) -> dict[str, Any]:
+    """Drop a planned reserve route that a reserve company could not reach."""
+    rr = g.get("reserve_route")
+    bad = rr and reach and any(v == "reserve" and rr not in reach.get(_company(u), [rr]) for u, v in assign.items())
+    return {"reserve_route": None if bad else rr}
+
+
+def coa_from_genome(g: dict[str, Any], coa_id: str, name: str | None = None,
+                    reach: dict[str, list[str]] | None = None) -> RedCOA:
     """Repair constraints and build a validated RedCOA."""
     main = g["main_axis"]
     feint = g.get("feint")
@@ -131,11 +153,13 @@ def coa_from_genome(g: dict[str, Any], coa_id: str, name: str | None = None) -> 
         feint = None
     r = _clip("reserve_fraction", g["reserve_fraction"])
     f = _clip("feint_fraction", feint["fraction"]) if feint else 0.0
-    assign = _repair_assignments(dict(g.get("assignments") or {}), main, feint is not None)
+    assign = _repair_assignments(dict(g.get("assignments") or {}), main, feint["route"] if feint else None, reach)
     if r + f > MAX_RESERVE_PLUS_FEINT:
         k = MAX_RESERVE_PLUS_FEINT / (r + f)
         r, f = r * k, f * k
     w = {k: max(0.0, float(v)) for k, v in g["weights"].items()}
+    for r_ in set(assign.values()) - {"reserve", "feint"}:
+        w.setdefault(r_, 0.1)
     w[main] = max(w.get(main, 0.0), max(w.values(), default=0.0), 1e-6)
     # main axis must strictly hold the largest share
     others = {k: v for k, v in w.items() if k != main}
@@ -175,6 +199,7 @@ def coa_from_genome(g: dict[str, Any], coa_id: str, name: str | None = None) -> 
         "commit_reserve_on": g.get("commit_reserve_on", "main_axis_success"),
         "assignments": assign,
         **{k: g[k] for k in KEEP if k in g},
+        **_reserve_route(g, assign, reach),
         "tags": ["adaptive"],
     }
     return RedCOA.model_validate(data)
@@ -271,6 +296,7 @@ def search_worst_coa(
     mu: int = 6,
     lam: int = 12,
     p_mut: float = 0.3,
+    reach: dict[str, list[str]] | None = None,
 ) -> AdaptiveResult:
     """(mu+lambda) evolutionary search minimising ``evaluate`` (Blue score) over RedCOAs."""
     if not base:
@@ -310,7 +336,7 @@ def search_worst_coa(
     while len(pop) < mu and n_eval < budget and tries < 50 * mu:
         tries += 1
         g = ops.mutate(genome_from_coa(base[int(rng.integers(len(base)))]))
-        c = coa_from_genome(g, f"adaptive-{uid:04d}")
+        c = coa_from_genome(g, f"adaptive-{uid:04d}", reach=reach)
         s = ev(c)
         if s is not None:
             pop.append((s, uid, g, c))
@@ -331,7 +357,7 @@ def search_worst_coa(
             p1 = pick()
             g = ops.crossover(p1[2], pick()[2]) if rng.random() < 0.5 else p1[2]
             g = ops.mutate(g)
-            c = coa_from_genome(g, f"adaptive-{uid:04d}")
+            c = coa_from_genome(g, f"adaptive-{uid:04d}", reach=reach)
             before = n_eval
             s = ev(c)
             if s is None:

@@ -211,6 +211,38 @@ def test_sweep_draws_valid_plans_that_cover_every_factor(sweep):
         assert {f[f"en_{k}"] for f in scen} == {"on_time", "late", "refused"}
 
 
+def test_no_company_is_sent_through_blues_defence(sweep):
+    """D-054: the first sweep sent the eastern company to the airport by way of the city."""
+    from sim.red.adaptive import _company
+
+    plans = [f["coa"] for f in sweep.draw(200, 53)]
+    seen: list[RedCOA] = []
+    search_worst_coa(lambda c: seen.append(c) or 0.0, [c for c in COAS.values() if not c.excursion], budget=150, seed=5, reach=sweep.REACH)
+    plans += [c.model_dump() for c in seen if c.id.startswith("adaptive")]
+    for c in plans:
+        for u, g in c["assignments"].items():
+            route = c["feint"]["route"] if g == "feint" else (c["main_axis"] if g == "reserve" else g)
+            assert route in sweep.REACH[_company(u)], (u, g, c["main_axis"])
+        assert c["main_axis"] in c["assignments"].values()
+    # and the marches themselves: nobody is south of the front line outside the corridor of its own route
+    for main in sweep.MAIN:
+        f = next(f for f in sweep.draw(200, 53) if f["main"] == main and not f["feint"])
+        routes = {r.id: r for r in SCEN.routes}
+
+        def watch(w, routes=routes, main=main):
+            for v in w.blackboard["red.elements"].values():
+                for m in v["members"]:
+                    e = w.entities.get(m)
+                    if e and e.alive and v["route"] and e.pos.y < 20000 and not w.blackboard["red.state"]["force_culminated"]:
+                        pts = np.array(routes[v["route"]].points)
+                        a, b = pts[:-1], pts[1:]
+                        q = np.array([e.pos.x, e.pos.y])
+                        t = np.clip(((q - a) * (b - a)).sum(1) / ((b - a) ** 2).sum(1), 0, 1)
+                        assert np.hypot(*(q - (a + t[:, None] * (b - a))).T).min() < 4000, (main, v["unit"], v["route"], e.pos)
+
+        _go(f["start_h"] + 1.5, f["coa"], params=f["params"], design="autonomy_max", watch=watch)
+
+
 def test_sweep_scenarios_run(sweep):
     for f in sweep.draw(4, 7):
         r = run(RunSpec(design_id="autonomy_max", coa_id="official_standard", seed=1, scenario_id=SID, duration_h=8.0,

@@ -26,6 +26,15 @@ def _score(args):
     return score_run(r).total
 
 
+def _reach(sid: str):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from scenario_sweep import REACH
+
+    return REACH if sid == "oland_official" else None
+
+
 def _sweep_starts(design: str, n: int, standard):
     """The design's worst sweep scenarios as starting plans (their swarm and jammer settings are not part of a plan)."""
     import sys
@@ -75,7 +84,7 @@ def main() -> None:
             base = [c for c in coas.values() if not c.excursion]
             if a.from_sweep:
                 base += _sweep_starts(d, a.from_sweep, coas[scen.standard_coa])
-            res = search_worst_coa(evaluate, base, budget=a.budget, seed=a.seed)
+            res = search_worst_coa(evaluate, base, budget=a.budget, seed=a.seed, reach=_reach(sid))
             worst = res.coa.model_dump(mode="json")
             rec = {"design": d, "standard_coa": scen.standard_coa, "standard_score": std,
                    "worst_score": res.score, "worst_coa": worst, "evaluations": calls[0],

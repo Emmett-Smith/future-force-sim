@@ -31,7 +31,11 @@ COMPANIES = {c: [f"R_{c}_{k}" for k in ("IFV", "TK", "PLOW")] for c in ("ME", "S
 MAIN = ["AA_SOUTH", "AA_NORTH", "AA_CENTRAL", "AA_SOUTHBANK"]
 MAIN_OBJ = {"AA_SOUTH": "OBJ_PORT", "AA_NORTH": "OBJ_AIRPORT", "AA_CENTRAL": "OBJ_CROSSINGS", "AA_SOUTHBANK": "OBJ_CAMP"}
 OBJS = ["OBJ_PORT", "OBJ_CAMP", "OBJ_AIRPORT", "OBJ_CROSSINGS"]
-SECOND = ["AA_NORTH", "AA_SOUTH", "AA_CENTRAL"]
+#: Routes each company can reach from its own assembly area without driving through Blue's defence. The main effort
+#: starts in the far east and SE1 in the west (package pp.11-13), so sending ME to the airport would route it down E20
+#: and through the city. The first version of this sweep did that (D-054).
+REACH = {"R_ME": ["AA_SOUTH", "AA_SOUTHBANK"], "R_SE1": ["AA_NORTH", "AA_CENTRAL"],
+         "R_SE2": ["AA_SOUTH", "AA_SOUTHBANK", "AA_NORTH", "AA_CENTRAL"]}
 ENABLERS = {  # package pp.17-22
     "helicopters": ["R_E1_KA52"], "jets": ["R_E2_SU57", "R_E2_SU34"], "undersea_drones": ["R_E3_UUV"],
     "attack_boats": ["R_E4_ASV"], "long_artillery": ["R_E5_2S43", "R_E5_2S44"], "geran": ["R_E6_GERAN"]}
@@ -52,26 +56,29 @@ def _span(u: float, lo: float, hi: float) -> float:
 def scenario_from_unit(u: dict[str, float]) -> dict[str, Any]:
     """One Latin hypercube row (values 0..1) -> readable factors plus ``coa`` and ``params`` overrides."""
     main = _pick(u["main"], MAIN)
-    second = _pick(u["second"], [r for r in SECOND if r != main])
+    east = main in REACH["R_ME"]
+    lead, other = ("ME", "SE1") if east else ("SE1", "ME")
+    second = _pick(u["second"], REACH[f"R_{other}"])
     feint = u["feint"] < 0.25  # one plan in four
-    third = u["third_forward"] < 0.33  # one in three commits everything forward
+    se2 = "third_route" if u["third_forward"] < 0.25 else ("mass" if u["third_forward"] < 0.5 else "reserve")
+    third = se2 != "reserve"  # half of the plans commit everything forward: a third route, or massed on the main one
     h = _span(u["start_h"], 2.0, 24.0)
     f: dict[str, Any] = {
         "start_h": h, "night_start": h < 7.6 or h > 15.25,  # sunrise 07:35, sunset 15:15 (18 Nov, MODEL_REFERENCE)
-        "main": main, "second": second, "feint": feint, "all_forward": third, "attack": "hasty" if u["hasty"] < 0.5 else "deliberate",
+        "main": main, "second": second, "feint": feint, "se2": se2, "attack": "hasty" if u["hasty"] < 0.5 else "deliberate",
         "prep_h": _span(u["prep_h"], 0.0, 3.0), "speed": _span(u["speed"], 0.8, 1.25),
         "drones": _span(u["drones"], 0.0, 1.0), "cyber": _span(u["cyber"], 0.0, 1.0), "sea": _span(u["sea"], 0.0, 1.0),
         "jammers": _pick(u["jammers"], [0, 1, 2, 3]), "jam_intensity": _span(u["jam_intensity"], 0.0, 1.0),
         "swarm_size": 0 if u["swarm_size"] < 0.5 else int(round(_span(2 * u["swarm_size"] - 1, 20, 30))),
         "swarm": u["swarm_size"] >= 0.5, "swarm_gap_h": _span(u["swarm_gap_h"], 0.5, 3.0), "helo_delay_h": _span(u["helo_delay_h"], 0.0, 4.0),
         "red_fires": _span(u["red_fires"], 1.0, 1.3)}
-    third_route = next(r for r in ("AA_CENTRAL", "AA_NORTH", "AA_SOUTH") if r not in (main, second))
-    groups = {"ME": main, "SE1": "feint" if feint else second, "SE2": third_route if third else "reserve"}
+    third_route = main if se2 == "mass" else next(r for r in ("AA_CENTRAL", "AA_NORTH") if r not in (main, second))
+    groups = {lead: main, other: "feint" if feint else second, "SE2": third_route if third else "reserve"}
     split = {main: 0.4}
     if not feint:
         split[second] = 0.3
     if third:
-        split[third_route] = 0.3
+        split[third_route] = round(split.get(third_route, 0.0) + 0.3, 3)
     rem = 1.0 - sum(split.values())  # reserve and feint share; companies are assigned whole, below
     if sum(split.values()) < 0.5:
         split[main] = 0.6
