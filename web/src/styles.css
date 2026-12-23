@@ -291,3 +291,6 @@ body { font-size: 12px; }
 .ffs-story-top { display: flex; align-items: center; gap: 10px; }
 .ffs-products-video { margin-bottom: 12px; }
 .ffs-products-video video { width: 100%; max-width: 860px; border: 1px solid var(--line, #2f343c); border-radius: 4px; background: #000; }
+
+/* step/tab help tooltips never block the controls they cover */
+.ffs-click-through, .ffs-click-through * { pointer-events: none !important; }

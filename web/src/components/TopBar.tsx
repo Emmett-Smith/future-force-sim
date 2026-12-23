@@ -172,7 +172,7 @@ export function StepBar() {
           return (
             <li key={s.id} className="ffs-step-li">
               {i > 0 && <span className={`ffs-step-sep ${done[STEPS[i - 1].id] ? "done" : ""}`} />}
-              <Tooltip content={<HelpContent k={s.help} />} placement="bottom" hoverOpenDelay={400}>
+              <Tooltip content={<HelpContent k={s.help} />} placement="bottom" hoverOpenDelay={400} portalClassName="ffs-click-through">
                 <button
                   type="button"
                   className={`ffs-step ${current ? "current" : ""} ${done[s.id] ? "done" : ""}`}

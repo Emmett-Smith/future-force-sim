@@ -12,8 +12,8 @@ export default defineConfig({
   testDir: "./tests",
   testMatch: /.*\.spec\.ts/,
   // the WebGL-heavy map/globe specs have their own configs (software GL flags): tests/views.config.ts,
-  // tests/basemap.config.ts
-  testIgnore: /(views|basemap)\.spec\.ts/,
+  // tests/basemap.config.ts; viewer.spec.ts needs the static viewer build (tests/viewer.config.ts)
+  testIgnore: /(views|basemap|viewer)\.spec\.ts/,
   timeout: 15 * 60_000,
   expect: { timeout: 30_000 },
   fullyParallel: false,

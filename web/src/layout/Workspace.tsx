@@ -63,7 +63,7 @@ function ZoneTabs({ preset, zone, panels }: { preset: PresetId; zone: Zone; pane
         <div className="ffs-ztabs" role="tablist">
           {panels.map((p) => (
             <ContextMenu key={p.id} content={<DockMenu preset={preset} panel={p} zone={zone} />}>
-              <Tooltip content={p.help ? <HelpContent k={p.help} /> : p.title} placement="bottom" hoverOpenDelay={700} disabled={!p.help}>
+              <Tooltip content={p.help ? <HelpContent k={p.help} /> : p.title} placement="bottom" hoverOpenDelay={700} disabled={!p.help} portalClassName="ffs-click-through">
                 <button
                   type="button"
                   role="tab"
