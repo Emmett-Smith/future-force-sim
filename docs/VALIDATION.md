@@ -464,36 +464,28 @@ through `autonomy_max` and none through `opt_official_v4_01` or `hybrid_resilien
 From Avani's "gaps and fixes" list (D-053). Everything is optional and off by default: 40 re-run baseline
 battles gave the same event log and score as the published ones.
 
-**Scenario sweep** (`scripts/scenario_sweep.py`, `results/summary/scenario_sweep/`). 200 Red plans drawn by Latin
+**Correction (D-054).** The first version of this section, on 23 December, said the airport was a shared weak spot and
+gave large worst-plan drops. Both were wrong. The sweep and the search sent Red's eastern company to the airport by
+driving through Blue's own defence, and in the battles replayed the airport fell to one scout vehicle standing there
+unopposed. Companies may now only use routes they can reach from their own side of the front.
+
+**Scenario sweep** (`scripts/scenario_sweep.py`, `results/summary/scenario_sweep_v2/`). 200 Red plans drawn by Latin
 hypercube over start hour, main effort, second route, attack style, opening fires, speed, reserve, feint, drones,
 cyber, sea, jammers, swarms, helicopter delay and approval of each enabler. 3 designs × 3 seeds = 1,800 battles.
 
-| Design | Average | Worst 10% of scenarios | Lowest scenario | Scenarios won | Main effort at the airport vs other scenarios |
+| Design | Average | Worst 10% of scenarios | Lowest scenario | Scenarios won | Airport lost, when it is Red's main effort |
 |---|---|---|---|---|---|
-| opt_official_v4_01 | 90.9 | 85.3 | 82.8 | 100% | −5.0 |
-| autonomy_max | 87.1 | 80.3 | 74.9 | 100% | −3.1 |
-| hybrid_resilient | 80.3 | 73.2 | 64.6 | 100% | −3.8 |
+| opt_official_v4_01 | 92.1 | 90.2 | 88.4 | 100% | 3% of battles |
+| autonomy_max | 88.0 | 83.2 | 74.9 | 100% | 5% of battles |
+| hybrid_resilient | 81.0 | 75.3 | 64.6 | 100% | 3% of battles |
 
-- **The shared weak spot is the western route to the airport.** When Red's main effort goes there it gets 58 to 70%
-  of the way to the Camp (9 to 26% otherwise), and Blue holds the airport about three quarters of the time. All three
-  layouts are weighted to the eastern route.
-- The average is a little above the standard plan for some designs because most sweep scenarios take some of Red's
-  enablers away. Compare designs within the sweep, not with other studies.
-- The factor table (`factors.csv`) is a screen, not proof of cause: it compares averages, one factor at a time.
+- No route is a clear weak spot. An early start (before about 9 h) and approved helicopters and Geran-2s cost most.
+- None of the three designs stations troops at the airport. The scenario package calls it key terrain that must be
+  retained (p. 6), so that is a gap to answer for, whatever the score.
+- The averages are a little above the standard plan for some designs because most sweep scenarios take some of Red's
+  enablers away. Compare designs within the sweep, not with other studies. The factor table is a screen, not proof.
 
-**Worst plan per design** (`results/summary/worst_plan_search/`). The search now allows night starts (2 to 24 h, was
-2 to 12), keeps each company's task (it used to drop `assignments`) and starts from the sweep's worst cases. 250
-tries × 4 seeds, against 17 tries before. A search picks lucky results, so the plans were re-run on 24 new seeds:
-
-| Design | Standard plan | Worst plan found | Won | Same plan starting at 6 h |
-|---|---|---|---|---|
-| opt_official_v4_01 | 92.2 | 84.5 | 100% | 89.4 |
-| autonomy_max | 86.9 | 67.9 | 96% | 85.4 |
-| hybrid_resilient | 78.7 | 71.3 | 96% | 77.0 |
-
-- **All three worst plans attack at 2 h, the earliest start allowed.** Moved to 6 h, the same plans cost at most 3
-  points. The designs depend on having several hours to get ready and to strike Red's assembly areas.
-- The start hour is not in the package. State how much warning the plan assumes.
+**Worst plan per design.** The first results are withdrawn; the corrected search is running.
 
 **Combined night attack** (`official_night_combined` with `combined_threat`: ground attack at 20:00, four waves of 25
 Geran-2s, three jammers). Compared with the same night attack without swarms and jammers, 24 seeds:

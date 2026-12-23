@@ -1,0 +1,284 @@
+{
+  "study": "scenario_sweep_v2",
+  "lhs_seed": 53,
+  "scenarios": 200,
+  "runs": 1800,
+  "designs": {
+    "autonomy_max": {
+      "mean": 87.99,
+      "worst_10pct_mean": 83.2,
+      "min": 74.9,
+      "share_won": 1.0,
+      "p_win_runs": 0.995,
+      "ranked_first": 0.0,
+      "worst_scenarios": [
+        176,
+        196,
+        45,
+        152,
+        143,
+        55,
+        162,
+        38,
+        86,
+        81,
+        44,
+        72,
+        20,
+        197,
+        65,
+        64,
+        70,
+        8,
+        139,
+        10
+      ],
+      "worst_factors": [
+        {
+          "factor": "night_start",
+          "setting": "True",
+          "n": 131,
+          "mean": 87.61,
+          "diff_vs_rest": -1.11,
+          "se": 0.22,
+          "share_of_worst": 1.0,
+          "share_of_all": 0.66
+        },
+        {
+          "factor": "start_h",
+          "setting": "2.102 to 9.318",
+          "n": 67,
+          "mean": 86.92,
+          "diff_vs_rest": -1.62,
+          "se": 0.36,
+          "share_of_worst": 0.85,
+          "share_of_all": 0.34
+        },
+        {
+          "factor": "en_helicopters",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 87.68,
+          "diff_vs_rest": -0.79,
+          "se": 0.25,
+          "share_of_worst": 0.85,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "en_geran",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 87.71,
+          "diff_vs_rest": -0.71,
+          "se": 0.25,
+          "share_of_worst": 0.7,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "se2",
+          "setting": "reserve",
+          "n": 100,
+          "mean": 87.6,
+          "diff_vs_rest": -0.79,
+          "se": 0.28,
+          "share_of_worst": 0.75,
+          "share_of_all": 0.5
+        },
+        {
+          "factor": "feint",
+          "setting": "False",
+          "n": 150,
+          "mean": 87.84,
+          "diff_vs_rest": -0.59,
+          "se": 0.23,
+          "share_of_worst": 0.9,
+          "share_of_all": 0.75
+        }
+      ]
+    },
+    "hybrid_resilient": {
+      "mean": 80.95,
+      "worst_10pct_mean": 75.32,
+      "min": 64.57,
+      "share_won": 1.0,
+      "p_win_runs": 1.0,
+      "ranked_first": 0.0,
+      "worst_scenarios": [
+        176,
+        143,
+        162,
+        38,
+        75,
+        25,
+        81,
+        108,
+        113,
+        115,
+        15,
+        196,
+        6,
+        135,
+        140,
+        100,
+        59,
+        142,
+        54,
+        41
+      ],
+      "worst_factors": [
+        {
+          "factor": "second",
+          "setting": "AA_NORTH",
+          "n": 51,
+          "mean": 79.57,
+          "diff_vs_rest": -1.85,
+          "se": 0.45,
+          "share_of_worst": 0.45,
+          "share_of_all": 0.26
+        },
+        {
+          "factor": "main",
+          "setting": "AA_SOUTH",
+          "n": 50,
+          "mean": 79.56,
+          "diff_vs_rest": -1.85,
+          "se": 0.48,
+          "share_of_worst": 0.4,
+          "share_of_all": 0.25
+        },
+        {
+          "factor": "main",
+          "setting": "AA_SOUTHBANK",
+          "n": 50,
+          "mean": 79.78,
+          "diff_vs_rest": -1.56,
+          "se": 0.41,
+          "share_of_worst": 0.45,
+          "share_of_all": 0.25
+        },
+        {
+          "factor": "second",
+          "setting": "AA_CENTRAL",
+          "n": 49,
+          "mean": 79.77,
+          "diff_vs_rest": -1.56,
+          "se": 0.44,
+          "share_of_worst": 0.4,
+          "share_of_all": 0.24
+        },
+        {
+          "factor": "en_helicopters",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 80.55,
+          "diff_vs_rest": -1.01,
+          "se": 0.36,
+          "share_of_worst": 0.8,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "se2",
+          "setting": "reserve",
+          "n": 100,
+          "mean": 80.44,
+          "diff_vs_rest": -1.03,
+          "se": 0.39,
+          "share_of_worst": 0.5,
+          "share_of_all": 0.5
+        }
+      ]
+    },
+    "opt_official_v4_01": {
+      "mean": 92.1,
+      "worst_10pct_mean": 90.16,
+      "min": 88.43,
+      "share_won": 1.0,
+      "p_win_runs": 0.997,
+      "ranked_first": 1.0,
+      "worst_scenarios": [
+        81,
+        104,
+        79,
+        86,
+        55,
+        80,
+        115,
+        138,
+        92,
+        176,
+        44,
+        117,
+        38,
+        196,
+        198,
+        159,
+        29,
+        20,
+        143,
+        175
+      ],
+      "worst_factors": [
+        {
+          "factor": "start_h",
+          "setting": "2.102 to 9.318",
+          "n": 67,
+          "mean": 91.69,
+          "diff_vs_rest": -0.62,
+          "se": 0.15,
+          "share_of_worst": 0.8,
+          "share_of_all": 0.34
+        },
+        {
+          "factor": "swarm",
+          "setting": "True",
+          "n": 100,
+          "mean": 91.84,
+          "diff_vs_rest": -0.52,
+          "se": 0.13,
+          "share_of_worst": 0.65,
+          "share_of_all": 0.5
+        },
+        {
+          "factor": "enablers_missing",
+          "setting": "0 to 2",
+          "n": 112,
+          "mean": 91.88,
+          "diff_vs_rest": -0.51,
+          "se": 0.14,
+          "share_of_worst": 0.55,
+          "share_of_all": 0.56
+        },
+        {
+          "factor": "en_helicopters",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 91.93,
+          "diff_vs_rest": -0.43,
+          "se": 0.13,
+          "share_of_worst": 0.75,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "reserve_delay_h",
+          "setting": "0.759 to 2.867",
+          "n": 11,
+          "mean": 91.53,
+          "diff_vs_rest": -0.6,
+          "se": 0.19,
+          "share_of_worst": 0.1,
+          "share_of_all": 0.06
+        },
+        {
+          "factor": "en_geran",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 91.94,
+          "diff_vs_rest": -0.41,
+          "se": 0.13,
+          "share_of_worst": 0.85,
+          "share_of_all": 0.6
+        }
+      ]
+    }
+  }
+}

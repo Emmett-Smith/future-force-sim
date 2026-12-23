@@ -132,5 +132,4 @@ Order: the two fixes first, then A, then B in order, then the remaining calibrat
 - **Needs Emmett's yes (paused 22 Dec):** port and infrastructure damage feeding the score; civilians and misidentification.
 - **New model behaviour, not started:** Special Forces behind the lines and rear security, Red slowed by headquarters or signal losses, cyber that reaches tracks, orders and the port, contest for the air, low-cost US attack drones, camouflage and decoys, 30 kW lasers (needs weather limits), casualty-evacuation robots.
 - **Needs a source or an answer first:** long-range jamming; armed or mine-laying underwater drones (pages 19 and 26 of the package conflict: ask the organizers).
-- **Design ideas from the results, not tried:** more weight on the airport route; readiness for an attack at 2 h; cheap interceptors in a real design. Confirm any change on a fresh sweep (`--lhs-seed 54`).
 - Re-optimise at $1.0 and $2.0 billion.

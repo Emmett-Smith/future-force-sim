@@ -42,7 +42,7 @@ def _sweep_starts(design: str, n: int, standard):
     sys.path.insert(0, str(ROOT / "scripts"))
     from scenario_sweep import draw
 
-    s = json.loads((ROOT / "results" / "summary" / "scenario_sweep" / "summary.json").read_text())
+    s = json.loads((ROOT / "results" / "summary" / "scenario_sweep_v2" / "summary.json").read_text())
     plans = draw(s["scenarios"], s["lhs_seed"])
     return [type(standard).model_validate({**standard.model_dump(), **plans[i]["coa"], "id": f"sweep-{i:04d}", "name": f"Sweep scenario {i}"})
             for i in s["designs"][design]["worst_scenarios"][:n]]
@@ -57,7 +57,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--out", default=None, help="sub-directory of results/ (default: adaptive or adaptive_<scenario>)")
     ap.add_argument("--from-sweep", type=int, default=0,
-                    help="also start from the design's N worst plans in the scenario sweep (results/summary/scenario_sweep)")
+                    help="also start from the design's N worst plans in the scenario sweep (results/summary/scenario_sweep_v2)")
     a = ap.parse_args()
     from sim.core.schemas import load_coas, load_scenario
     from sim.red.adaptive import search_worst_coa
