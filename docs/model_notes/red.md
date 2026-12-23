@@ -186,3 +186,12 @@ Global knobs used: `red_unit_breakpoint` (A-RED-01), `red_force_breakpoint` (A-R
 `red_adapt_strength_margin` (A-RED-09), `red_adapt_intensity_boost` (A-RED-10). New doctrine
 constants RD-37 `adapt_progress_m` (500 m), RD-38 `adapt_corridor_m` (3 km), RD-39
 `adapt_depth_tie_m` (2 km). COA field `adapt_on_stall` (default true).
+
+## Optional plan settings (D-053, defaults change nothing)
+
+* `enabler_arrivals_h`: enabler unit (or `all`) -> hour it becomes available. `null` = refused: the unit is removed. Late
+  units wait in reserve with no mission and sensors off, then are tasked at their hour.
+* `helo_delay_h`, `helo_axis`: when the attack helicopters are committed after H-hour, and which route's lead they support.
+* `reserve_route`: the reserve goes to this route instead of the one its commitment rule would choose.
+* `assignments` may name `feint`: that company marches on the feint route and stops at the feint limit phase line.
+* `excursion: true`: the plan runs only when named and is left out of "all".

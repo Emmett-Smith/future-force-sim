@@ -459,6 +459,80 @@ through `autonomy_max` and none through `opt_official_v4_01` or `hybrid_resilien
 | Fire rate in a raid | one shot per channel per 60 s, 4 channels per launcher; guns and RF one channel, four times faster | Notional. The catalog's hourly rates are sustained averages |
 | Low flight | radar horizon × 0.5 for terrain | Notional |
 
+### 6.3 Team gap list: scenario sweep, worst plans, night attack, cheap interceptors (23 Dec 2026)
+
+From Avani's "gaps and fixes" list (D-053). Everything is optional and off by default: 40 re-run baseline
+battles gave the same event log and score as the published ones.
+
+**Scenario sweep** (`scripts/scenario_sweep.py`, `results/summary/scenario_sweep/`). 200 Red plans drawn by Latin
+hypercube over start hour, main effort, second route, attack style, opening fires, speed, reserve, feint, drones,
+cyber, sea, jammers, swarms, helicopter delay and approval of each enabler. 3 designs × 3 seeds = 1,800 battles.
+
+| Design | Average | Worst 10% of scenarios | Lowest scenario | Scenarios won | Main effort at the airport vs other scenarios |
+|---|---|---|---|---|---|
+| opt_official_v4_01 | 90.9 | 85.3 | 82.8 | 100% | −5.0 |
+| autonomy_max | 87.1 | 80.3 | 74.9 | 100% | −3.1 |
+| hybrid_resilient | 80.3 | 73.2 | 64.6 | 100% | −3.8 |
+
+- **The shared weak spot is the western route to the airport.** When Red's main effort goes there it gets 58 to 70%
+  of the way to the Camp (9 to 26% otherwise), and Blue holds the airport about three quarters of the time. All three
+  layouts are weighted to the eastern route.
+- The average is a little above the standard plan for some designs because most sweep scenarios take some of Red's
+  enablers away. Compare designs within the sweep, not with other studies.
+- The factor table (`factors.csv`) is a screen, not proof of cause: it compares averages, one factor at a time.
+
+**Worst plan per design** (`results/summary/worst_plan_search/`). The search now allows night starts (2 to 24 h, was
+2 to 12), keeps each company's task (it used to drop `assignments`) and starts from the sweep's worst cases. 250
+tries × 4 seeds, against 17 tries before. A search picks lucky results, so the plans were re-run on 24 new seeds:
+
+| Design | Standard plan | Worst plan found | Won | Same plan starting at 6 h |
+|---|---|---|---|---|
+| opt_official_v4_01 | 92.2 | 84.5 | 100% | 89.4 |
+| autonomy_max | 86.9 | 67.9 | 96% | 85.4 |
+| hybrid_resilient | 78.7 | 71.3 | 96% | 77.0 |
+
+- **All three worst plans attack at 2 h, the earliest start allowed.** Moved to 6 h, the same plans cost at most 3
+  points. The designs depend on having several hours to get ready and to strike Red's assembly areas.
+- The start hour is not in the package. State how much warning the plan assumes.
+
+**Combined night attack** (`official_night_combined` with `combined_threat`: ground attack at 20:00, four waves of 25
+Geran-2s, three jammers). Compared with the same night attack without swarms and jammers, 24 seeds:
+opt_official_v4_01 −1.0 (±0.4), hybrid_resilient −0.7 (±0.7), autonomy_max −4.5 (±4.8, not clearly different from
+zero; it lost 3 of 24 battles against 2 without them, and about 14 of 100 drones got through). The plan is not part of "all 8 Red plans",
+so study averages stay comparable.
+
+**Donovia sends more support** (`donovia_support`: Red fires and drones +30%): no clear change for any of five designs
+(−0.7 to +0.1 points, 6 seeds).
+
+**Cheap interceptor drones** (`scripts/cheap_interceptors.py`, `results/summary/geran_swarms/cheap_interceptors.csv`,
+3 seeds, standard plan). A new optional launcher, `blue_cuas_interceptor_drone`, copies the Coyote-class launcher's
+range and hit chance with 24 rounds at $15,000. No saved design uses it.
+
+| Case | Cost ratio, waves 2 h apart | Cost ratio, 30 min apart | Drones through autonomy_max, 30 min apart |
+|---|---|---|---|
+| Designs as they are | 12 to 16:1 | 7 to 15:1 | 29 of 100 |
+| Hold missiles until drones are 5 km from the target | 9 to 13:1 | 7 to 12:1 | 29 of 100 |
+| Swap the 5 or 6 Coyote-class launchers for the cheap one, and hold | about 5:1 | 4 to 6:1 | **3 of 100** |
+
+Holding missiles without cheap rounds behind it is a bad trade: sensor_strike_mesh went from 3 to 25 leakers. The
+hit chance of the cheap drone is assumed equal to the Coyote-class one, which is generous until a source says so.
+
+**Budget and people** (`scripts/cost_check.py`, `results/summary/cost_check.csv`). The $1.5 billion and 1,500-person
+limits are team assumptions; neither the package nor the guide sets one.
+
+| Design | Platforms | One ammunition load | Total | People |
+|---|---|---|---|---|
+| opt_official_v4_01 | $672M | $63M | $735M | 396 |
+| autonomy_max | $1,248M | $53M | $1,301M | 294 |
+| sensor_strike_mesh | $1,203M | $69M | $1,272M | 430 |
+| hybrid_resilient | $1,375M | $102M | $1,476M | 754 |
+| baseline_balanced | $1,320M | $96M | $1,416M | 750 |
+
+All fit $1.5 billion with ammunition included; hybrid_resilient only just. At $1.0 billion only the optimizer design
+fits. The people limit never binds, even at 1,000. Public prices checked: Merops about $15,000 (Army Secretary, April
+2026), Coyote 2C $125,000 ($75 million for 600, Army, February 2024) against $100,000 in the catalog. Re-optimising at
+$1.0 and $2.0 billion has not been done.
+
 ---
 
 ## 7. Known limitations that affect validity

@@ -1,0 +1,10 @@
+design_id,tag,n,mean,sd,win,cas,pen,camp,port,air
+autonomy_max,standard,24,86.9,1.87,1.0,6.0,0.18,1.0,1.0,1.0
+autonomy_max,worst,24,67.87,6.1,0.96,86.79,0.86,1.0,1.0,1.0
+autonomy_max,worst_at_6h,24,85.37,5.09,1.0,6.5,0.41,1.0,1.0,1.0
+hybrid_resilient,standard,24,78.73,3.83,1.0,77.46,0.35,1.0,1.0,1.0
+hybrid_resilient,worst,24,71.27,7.01,0.96,168.08,0.57,1.0,1.0,1.0
+hybrid_resilient,worst_at_6h,24,76.98,3.86,1.0,93.17,0.44,1.0,1.0,1.0
+opt_official_v4_01,standard,24,92.24,0.97,1.0,6.62,0.08,1.0,1.0,1.0
+opt_official_v4_01,worst,24,84.47,5.77,1.0,14.79,0.69,1.0,1.0,0.65
+opt_official_v4_01,worst_at_6h,24,89.36,4.02,1.0,9.75,0.63,1.0,1.0,0.69
