@@ -99,3 +99,16 @@ variants:
     rationale: "Stress test of magazine depth: the package gives the swarm size (20-30, p.26) but not the spacing."
     excursion: true
     overrides: {owa_swarm_size: 30, owa_interval_h: 0.5}
+  # ---- Team gap list, 23 Dec (D-053) ---------------------------------------------------------------------
+  - id: combined_threat
+    name: "Excursion: Geran-2 swarms and jamming together"
+    description: "Four waves of 25 Geran-2 drones, starting 1 h before H-hour and 1 h apart, plus three Red jammers. Meant for the official_night_combined plan."
+    rationale: "Team gap list: night, swarm and jamming were only tested separately."
+    excursion: true
+    overrides: {owa_swarm_size: 25, owa_first_lead_h: 1.0, owa_interval_h: 1.0, red_ew_jammers: 3, red_ew_hold: 1}
+  - id: donovia_support
+    name: "Excursion: Donovia sends more supplies and intelligence"
+    description: "Red fires 30% more effective and Red drones 30% more numerous."
+    rationale: "The package says Donovia supplies Torrike with equipment and intelligence but no ground forces; the 30% is a team assumption."
+    excursion: true
+    overrides: {red_fires_mult: 1.3, red_uas_mult: 1.3}

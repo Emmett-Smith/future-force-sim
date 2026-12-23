@@ -38,7 +38,7 @@ from sim.core.schemas import RedCOA
 #: Search bounds (notional; chosen to span the COA library and plausible doctrine).
 BOUNDS: dict[str, tuple[float, float]] = {
     "reserve_fraction": (0.0, 0.35),
-    "h_hour_h": (2.0, 12.0),
+    "h_hour_h": (2.0, 24.0),  # any hour of the first day, so night attacks can be found (was 2-12)
     "prep_fires_h": (0.0, 3.0),
     "ew_intensity": (0.0, 1.0),
     "uas_intensity": (0.0, 1.0),
@@ -48,6 +48,8 @@ BOUNDS: dict[str, tuple[float, float]] = {
     "feint_fraction": (0.1, 0.3),
     "feint_t_offset_h": (-2.0, 0.0),
 }
+#: Plan settings carried through the search unchanged (they used to be dropped).
+KEEP = ("breakpoint", "adapt_on_stall", "reserve_route", "helo_delay_h", "helo_axis", "enabler_arrivals_h")
 MIN_SHARE = 0.05
 MAX_RESERVE_PLUS_FEINT = 0.45
 
@@ -96,7 +98,29 @@ def genome_from_coa(coa: RedCOA) -> dict[str, Any]:
                                                  "t_offset_h": float(coa.feint.t_offset_h)},
         "objective_priority": list(coa.objective_priority),
         "commit_reserve_on": coa.commit_reserve_on,
+        "assignments": dict(coa.assignments),
+        **{k: json.loads(json.dumps(getattr(coa, k))) for k in KEEP},
     }
+
+
+def swap_main(assignments: dict[str, str], old: str, new: str) -> dict[str, str]:
+    """Move the main effort: companies on the old main route and the new one trade places."""
+    swap = {old: new, new: old}
+    return {u: swap.get(g, g) for u, g in assignments.items()}
+
+
+def _company(unit_id: str) -> str:
+    """R_ME_IFV -> R_ME: a company's infantry, tanks and plow move together."""
+    return unit_id.rsplit("_", 1)[0]
+
+
+def _repair_assignments(assign: dict[str, str], main: str, feint: bool) -> dict[str, str]:
+    """Somebody must be on the main route, and only a plan with a feint can assign one."""
+    out = {u: ("reserve" if g == "feint" and not feint else g) for u, g in assign.items()}
+    if out and main not in out.values():
+        first = min(_company(u) for u in out)
+        out = {u: (main if _company(u) == first else g) for u, g in out.items()}
+    return out
 
 
 def coa_from_genome(g: dict[str, Any], coa_id: str, name: str | None = None) -> RedCOA:
@@ -107,6 +131,7 @@ def coa_from_genome(g: dict[str, Any], coa_id: str, name: str | None = None) -> 
         feint = None
     r = _clip("reserve_fraction", g["reserve_fraction"])
     f = _clip("feint_fraction", feint["fraction"]) if feint else 0.0
+    assign = _repair_assignments(dict(g.get("assignments") or {}), main, feint is not None)
     if r + f > MAX_RESERVE_PLUS_FEINT:
         k = MAX_RESERVE_PLUS_FEINT / (r + f)
         r, f = r * k, f * k
@@ -119,7 +144,8 @@ def coa_from_genome(g: dict[str, Any], coa_id: str, name: str | None = None) -> 
     tot = sum(w.values())
     avail = 1.0 - r - f
     split = {k: v / tot * avail for k, v in w.items()}
-    small = [k for k, v in split.items() if v < MIN_SHARE and k != main]
+    used = set(assign.values())  # a route with a company on it must stay in the plan
+    small = [k for k, v in split.items() if v < MIN_SHARE and k != main and k not in used]
     if small:
         for k in small:
             del split[k]
@@ -147,6 +173,8 @@ def coa_from_genome(g: dict[str, Any], coa_id: str, name: str | None = None) -> 
                                          "t_offset_h": round(_clip("feint_t_offset_h", feint["t_offset_h"]), 3)},
         "objective_priority": list(g.get("objective_priority") or []),
         "commit_reserve_on": g.get("commit_reserve_on", "main_axis_success"),
+        "assignments": assign,
+        **{k: g[k] for k in KEEP if k in g},
         "tags": ["adaptive"],
     }
     return RedCOA.model_validate(data)
@@ -181,7 +209,10 @@ class _Ops:
         g = json.loads(json.dumps(g))
         rng, p = self.rng, self.p
         if rng.random() < p:
+            old = g["main_axis"]
             g["main_axis"] = self.routes[int(rng.integers(len(self.routes)))]
+            if g.get("assignments"):
+                g["assignments"] = swap_main(g["assignments"], old, g["main_axis"])
             if g["main_axis"] in self.prio:
                 g["objective_priority"] = list(self.prio[g["main_axis"]])
         if rng.random() < p:  # perturb avenue weights on the simplex
@@ -199,6 +230,12 @@ class _Ops:
             if rng.random() < p:
                 lo, hi = BOUNDS[name]
                 g[name] = _clip(name, g[name] + float(rng.normal(0.0, 0.2 * (hi - lo))))
+        if g.get("assignments") and rng.random() < p:  # send one company somewhere else
+            cos = sorted({_company(u) for u in g["assignments"]})
+            co = cos[int(rng.integers(len(cos)))]
+            opts = [*self.routes, "reserve", *(["feint"] if g.get("feint") else [])]
+            to = opts[int(rng.integers(len(opts)))]
+            g["assignments"] = {u: (to if _company(u) == co else r) for u, r in g["assignments"].items()}
         if rng.random() < p * 0.5:
             g["attack_type"] = "hasty" if g["attack_type"] == "deliberate" else "deliberate"
         if rng.random() < p * 0.5:  # feint on/off / re-route
@@ -220,6 +257,8 @@ class _Ops:
             child[k] = json.loads(json.dumps(a[k] if self.rng.random() < 0.5 else b.get(k, a[k])))
         if child["objective_priority"] != a["objective_priority"] and child["main_axis"] in self.prio:
             child["objective_priority"] = list(self.prio[child["main_axis"]])
+        src = a if child["main_axis"] == a["main_axis"] else b  # task organisation goes with the main effort
+        child["assignments"] = dict(src.get("assignments") or {})
         return child
 
 

@@ -726,6 +726,19 @@ class RedCOA(Strict):
     # Thresholds are ModelParams A-RED-08..10. Default on: a commander who never re-plans
     # flatters the defender; set False to reproduce the scripted COA.
     adapt_on_stall: bool = True
+    # ---- optional plan settings (D-053); the defaults reproduce the plans as they were ----
+    # Route the reserve takes when it is committed (None = decided by commit_reserve_on).
+    reserve_route: str | None = None
+    # Attack helicopters: hours after H-hour before they are committed (None = doctrine RD-33), and
+    # the route whose lead they support (None = main effort).
+    helo_delay_h: float | None = Field(default=None, ge=0)
+    helo_axis: str | None = None
+    # Enabler approval (package p.5: requested from higher, may be refused, short windows). OOB unit id
+    # (or "all" for every enabler) -> hours after scenario start when it becomes available; None = refused.
+    # Units not listed are available from the start.
+    enabler_arrivals_h: dict[str, float | None] = Field(default_factory=dict)
+    # True = extra plan, run only when named; left out of "all" so study averages stay comparable.
+    excursion: bool = False
     tags: list[str] = Field(default_factory=list)
 
     @field_validator("force_split")

@@ -134,6 +134,26 @@ coas:
     prep_fires_h: 1.0
     uas_intensity: 0.6
     objective_priority: [OBJ_PORT, OBJ_CAMP, OBJ_AIRPORT, OBJ_CROSSINGS]
+  # ---- Extra plan (D-053): run only when named, not part of "all" ----
+  - id: official_night_combined
+    name: "Combined night attack: ground, drone swarms and jamming together"
+    description: "The package's ground plan at 20:00, after dark, with full drone, cyber and jamming effort. Run it with the combined_threat settings, which add Geran-2 swarms and three jammers, so all three threats act in the same hours."
+    excursion: true
+    main_axis: AA_SOUTH
+    force_split: {AA_SOUTH: 0.3, AA_NORTH: 0.3}
+    reserve_fraction: 0.4
+    assignments: {R_ME_IFV: AA_SOUTH, R_ME_TK: AA_SOUTH, R_ME_PLOW: AA_SOUTH,
+                  R_SE1_IFV: AA_NORTH, R_SE1_TK: AA_NORTH, R_SE1_PLOW: AA_NORTH}
+    commit_reserve_on: follow_and_assume
+    h_hour_h: 20
+    attack_type: deliberate
+    prep_fires_h: 2.0
+    ew_intensity: 0.9
+    uas_intensity: 1.0
+    cyber_intensity: 0.8
+    maritime_intensity: 0.6
+    objective_priority: [OBJ_PORT, OBJ_CAMP, OBJ_AIRPORT]
+    tags: [uas, ew, night]
 # Provenance (all COA parameters other than the standard COA's task organisation are assumptions):
 #  official_standard task organisation, main effort, objectives and reserve rule: SRC_FF_SCENARIO_PACKAGE pp.10-16.
 #  H-hour, prep-fire duration, intensities: assumption (package gives no timing; p.22 says swarms are nightly).

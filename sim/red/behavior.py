@@ -440,6 +440,7 @@ class RedBehaviorSystem:
             if key == "ew" and self.ew_hold:  # A-EW-15: silent from the first tick, see _release_jammer
                 for e in ents:
                     e.tags.add("emcon")
+        self._hold_enablers(world)
 
     def _take(self, world: Any, uid: str, ents: list[Entity], k: int) -> tuple[list[str], list[str]]:
         n = sum(e.health.count for e in ents)
@@ -605,6 +606,8 @@ class RedBehaviorSystem:
         for el in self.elements:
             self._tick_element(world, el, t, dt, tracks)
         self._update_lead()
+        if self.not_arrived:
+            self._enabler_arrivals(world, t)
         if t >= self.next_task_t:
             self.next_task_t = t + self.doc.tasking_interval_s
             self._task_support(world, t, tracks)
@@ -820,6 +823,8 @@ class RedBehaviorSystem:
         self._commit_reserve(world, t, target, rule)
 
     def _commit_reserve(self, world: Any, t: float, target: str, rule: str) -> None:
+        if self.coa.reserve_route and rule != "adapt":  # planned on another route (D-053)
+            target = self.coa.reserve_route
         self.reserve_committed = target
         n = 0
         for el in self.elements:
@@ -1052,7 +1057,8 @@ class RedBehaviorSystem:
         axes = self._axis_leads()
 
         def each(key: str):
-            return [e for i in self.support.get(key, []) if (e := ents.get(i)) is not None and e.alive]
+            return [e for i in self.support.get(key, []) if (e := ents.get(i)) is not None and e.alive
+                    and i not in self.not_arrived]
 
         # ---- ground followers along the main axis
         for key in ("engineer", "manpads", "air_defense", "mortar", "ew", "hq"):
@@ -1144,11 +1150,17 @@ class RedBehaviorSystem:
             else:
                 set_mission(e, MissionKind.RESERVE, t, params={"intensity": uas_i, "launch_rate_per_h": 0.0})
         # ---- attack helicopters
-        helo_on = t >= self.h_t + doc.helo_delay_h * 3600.0 and not culm
+        delay = doc.helo_delay_h if coa.helo_delay_h is None else float(coa.helo_delay_h)
+        helo_on = t >= self.h_t + delay * 3600.0 and not culm
+        h_axis, h_aim, h_prio = main, aim, prio
+        if coa.helo_axis and coa.helo_axis != main:  # supports another route (D-053)
+            h_axis = coa.helo_axis
+            h_aim = self.routes[h_axis].point_at(axes.get(h_axis, 0.0) + doc.strike_ahead_m)
+            h_prio = [tid for _, tid in sorted((math.hypot(x - h_aim[0], y - h_aim[1]), tid) for tid, x, y in tracks)][:8]
         for e in each("aviation"):
             if helo_on:
-                set_mission(e, MissionKind.STRIKE, t, area_id=main, target_xy=aim, radius_m=5000.0,
-                            params={"intensity": 1.0, "priority_targets": prio, "phase": phase, "axis": main})
+                set_mission(e, MissionKind.STRIKE, t, area_id=h_axis, target_xy=h_aim, radius_m=5000.0,
+                            params={"intensity": 1.0, "priority_targets": h_prio, "phase": phase, "axis": h_axis})
             else:
                 set_mission(e, MissionKind.RESERVE, t, params={"phase": phase})
         # ---- maritime group
@@ -1203,6 +1215,35 @@ class RedBehaviorSystem:
                 continue
             out[el.route_id] = max(out.get(el.route_id, 0.0), el.s)
         return dict(sorted(out.items(), key=lambda kv: (kv[0] != self.main, kv[0])))
+
+    def _hold_enablers(self, world: Any) -> None:
+        """Late enablers (``coa.enabler_arrivals_h``, D-053) stay out of the fight until their hour: in
+        reserve, no mission, sensors off. Refused ones were already removed (sim/core/engine.py)."""
+        self.not_arrived: dict[str, float] = {}
+        arr = dict(self.coa.enabler_arrivals_h or {})
+        for e in world.entities.values() if arr else ():
+            if e.side is not Side.RED or "enabler" not in e.tags:
+                continue
+            h = arr.get(e.unit_id, arr.get("all"))
+            if h is not None and h > 0:
+                self.not_arrived[e.id] = float(h) * 3600.0
+                set_mission(e, MissionKind.RESERVE, world.t, params={"waiting_for_approval": True, "cyber_intensity": 0.0})
+                e.status = EntityStatus.RESERVE
+                for s in e.sensors:
+                    s.active = False
+
+    def _enabler_arrivals(self, world: Any, t: float) -> None:
+        due = sorted(i for i, at in self.not_arrived.items() if t >= at)
+        for i in due:
+            del self.not_arrived[i]
+            e = world.entities.get(i)
+            if e is None or not e.alive:
+                continue
+            e.status = EntityStatus.ACTIVE
+            for s in e.sensors:
+                s.active = True
+            self.next_task_t = t  # task it now
+            emit(world, EventType.NOTE, side=Side.RED, actor=i, text=f"Red enabler available: {e.name}", kind="enabler_arrival")
 
     def _release_jammer(self, e: Entity, prep_on: bool) -> bool:
         """A-EW-15: jammers stay put and silent (EMCON) until the preparatory fires, then move up;

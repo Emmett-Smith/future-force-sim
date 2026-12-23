@@ -56,6 +56,19 @@ def _with_red_ew_excursion(oob: Any, params: Any, coa: Any = None) -> Any:
     return oob.model_copy(update={"units": [*oob.units, unit]})
 
 
+def _refuse_enablers(oob: Any, coa: Any) -> Any:
+    """Drop the enabler units this plan's higher headquarters refused (``enabler_arrivals_h`` = None)."""
+    arr = dict(getattr(coa, "enabler_arrivals_h", None) or {})
+    if not arr:
+        return oob
+    ids = {u.id for u in oob.units if u.enabler}
+    unknown = set(arr) - ids - {"all"}
+    if unknown:
+        raise KeyError(f"enabler_arrivals_h: not enabler units of {oob.id}: {sorted(unknown)}")
+    keep = [u for u in oob.units if not (u.enabler and arr.get(u.id, arr.get("all", 0.0)) is None)]
+    return oob if len(keep) == len(oob.units) else oob.model_copy(update={"units": keep})
+
+
 def build_world(spec: RunSpec, design: ForceDesign | dict | None = None, providers: list[str] | None = None,
                 *, strict: bool = True, catalog: dict[str, Any] | None = None) -> World:
     """Build a ready-to-run world. ``strict=False`` skips unknown platform ids / invalid catalog
@@ -66,7 +79,7 @@ def build_world(spec: RunSpec, design: ForceDesign | dict | None = None, provide
     if spec.coa_id not in coas:
         raise KeyError(f"unknown Red COA {spec.coa_id!r}; known: {sorted(coas)}")
     coa = apply_coa_overrides(coas[spec.coa_id], spec.coa_overrides)
-    oob = _with_red_ew_excursion(get_red_oob(scenario), params, coa)
+    oob = _with_red_ew_excursion(_refuse_enablers(get_red_oob(scenario), coa), params, coa)
     if design is None:
         design = get_design(spec.design_id, spec.scenario_id)
     elif isinstance(design, dict):

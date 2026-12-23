@@ -119,7 +119,7 @@ def get_red_oob() -> dict[str, Any]:
 
 @router.get("/api/red/coas")
 def get_red_coas() -> list[dict[str, Any]]:
-    return [c.model_dump(mode="json") for c in cat.get_coas(scenario()).values()]
+    return [c.model_dump(mode="json") for c in cat.get_coas(scenario()).values() if not c.excursion]
 
 
 @router.get("/api/variants")

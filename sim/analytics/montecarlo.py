@@ -100,7 +100,7 @@ def resolve_coas(coas: str | Sequence[str], scenario: Any | None = None) -> list
     scenario = scenario or load_scenario()
     if isinstance(coas, str):
         if coas == "all":
-            return list(load_coas(scenario))
+            return [k for k, c in load_coas(scenario).items() if not c.excursion]
         if coas == "standard":
             return [scenario.standard_coa]
         return [c.strip() for c in coas.split(",") if c.strip()]

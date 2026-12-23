@@ -32,6 +32,8 @@ def main() -> None:
     ap.add_argument("--budget", type=int, default=24)
     ap.add_argument("--seeds", type=int, default=4)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--workers", type=int, default=os.cpu_count())
+    ap.add_argument("--out", default=None, help="sub-directory of results/ (default: adaptive or adaptive_<scenario>)")
     a = ap.parse_args()
     from sim.core.schemas import load_coas, load_scenario
     from sim.red.adaptive import search_worst_coa
@@ -40,9 +42,9 @@ def main() -> None:
     from sim.core.scenario_select import default_scenario_id
 
     sid = default_scenario_id()
-    out_dir = ROOT / "results" / ("adaptive" if sid == "oland_notional" else f"adaptive_{sid.removeprefix('oland_')}")
+    out_dir = ROOT / "results" / (a.out if a.out else "adaptive" if sid == "oland_notional" else f"adaptive_{sid.removeprefix('oland_')}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(max_workers=os.cpu_count()) as ex:
+    with ProcessPoolExecutor(max_workers=a.workers) as ex:
         for d in a.designs.split(","):
             t0 = time.time()
             calls = [0]
@@ -55,7 +57,7 @@ def main() -> None:
                 return sum(vals) / len(vals)
 
             std = evaluate(coas[scen.standard_coa])
-            res = search_worst_coa(evaluate, list(coas.values()), budget=a.budget, seed=a.seed)
+            res = search_worst_coa(evaluate, [c for c in coas.values() if not c.excursion], budget=a.budget, seed=a.seed)
             worst = res.coa.model_dump(mode="json")
             rec = {"design": d, "standard_coa": scen.standard_coa, "standard_score": std,
                    "worst_score": res.score, "worst_coa": worst, "evaluations": calls[0],

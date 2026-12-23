@@ -216,11 +216,14 @@ def plan_allocation(
 def _plan_assigned(coa: Any, pools: list[Pool], assign: dict[str, str], existing: set[str]) -> AllocationPlan:
     """Explicit task organisation (``coa.assignments``): whole units to named groups.
 
-    Group ids are route ids (attack groups) or ``"reserve"``; the COA's main axis is the "main"
+    Group ids are route ids (attack groups), ``"feint"`` (uses ``coa.feint``) or ``"reserve"``; the COA's main axis is the "main"
     group, other routes are "support". Shares are the actual platform fractions. Unlisted units
     go to the reserve.
     """
     main = coa.main_axis
+    feint = getattr(coa, "feint", None)
+    if "feint" in assign.values() and feint is None:
+        raise ValueError(f"COA {coa.id}: units assigned to a feint but no feint is defined")
     counts: dict[str, int] = {}
     pulls: list[Pull] = []
     for p in pools:
@@ -232,8 +235,9 @@ def _plan_assigned(coa: Any, pools: list[Pool], assign: dict[str, str], existing
     order = [main] + sorted(g for g in counts if g not in (main, "reserve")) + ["reserve"]
     groups = []
     for gid in order:
-        kind = "main" if gid == main else ("reserve" if gid == "reserve" else "support")
-        groups.append(Group(id=gid, kind=kind, route_id=None if gid == "reserve" else gid,
+        kind = "main" if gid == main else (gid if gid in ("reserve", "feint") else "support")
+        route = None if gid == "reserve" else (feint.route if gid == "feint" else gid)
+        groups.append(Group(id=gid, kind=kind, route_id=route,
                             share=counts.get(gid, 0) / total))
     plan = AllocationPlan(groups=groups, quotas={g.id: counts.get(g.id, 0) for g in groups}, pulls=pulls)
     plan.elements = _element_specs(plan, pools, existing)

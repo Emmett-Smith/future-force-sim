@@ -7,7 +7,7 @@ and only against Blue units Red was tracking.
 Plain-language model:
 
 * **Waves.** ``owa_swarm_size`` drones leave the launch area together ``owa_first_lead_h`` before H-hour and
-  then every ``owa_interval_h`` until the stock (100) is gone. A wave waits while the weather grounds it.
+  then every ``owa_interval_h`` until the stock (100) is gone. A wave waits while the weather grounds it or the drones are not released yet.
   The stock is reserved for waves: the one-at-a-time launches stop.
 * **Targets.** Fixed coordinates, no Blue track needed: the port and the fuel, power and comms sites that keep
   it running, split by ``weight`` in ``scenario/owa_targets.yaml``.
@@ -112,7 +112,7 @@ class SwarmSystem:
         if not ready:
             self.next_t = math.inf
             return
-        if all(e.status is EntityStatus.GROUNDED for e in ready):
+        if all(e.status in (EntityStatus.GROUNDED, EntityStatus.RESERVE) for e in ready):  # weather, or not approved yet
             return
         n = min(self.size, sum(e.health.count for e in ready))
         x0, y0 = ready[0].pos.x, ready[0].pos.y
