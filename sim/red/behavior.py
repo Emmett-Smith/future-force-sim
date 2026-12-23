@@ -85,6 +85,7 @@ from sim.core.contracts import (
     Side,
     WeaponKind,
 )
+from sim.domains.cyber_ew.common import jam_radius
 from sim.red.coa import (
     MANEUVER_ROLES,
     plan_allocation,
@@ -386,6 +387,7 @@ class RedBehaviorSystem:
         self.adapt_on = bool(getattr(self.coa, "adapt_on_stall", False))
         self.adapted = False
         self.intensity_boost = 0.0
+        self.ew_hold = float(getattr(prm, "red_ew_hold", 0.0)) > 0.0
         self.adapt_stall_s = float(getattr(prm, "red_adapt_stall_min", 60.0)) * 60.0
         self.adapt_margin = float(getattr(prm, "red_adapt_strength_margin", 0.0))
         self._prog_s = -INF
@@ -435,6 +437,9 @@ class RedBehaviorSystem:
             else:
                 key = role
             self.support.setdefault(key, []).extend(e.id for e in ents)
+            if key == "ew" and self.ew_hold:  # A-EW-15: silent from the first tick, see _release_jammer
+                for e in ents:
+                    e.tags.add("emcon")
 
     def _take(self, world: Any, uid: str, ents: list[Entity], k: int) -> tuple[list[str], list[str]]:
         n = sum(e.health.count for e in ents)
@@ -1053,6 +1058,8 @@ class RedBehaviorSystem:
         for key in ("engineer", "manpads", "air_defense", "mortar", "ew", "hq"):
             gap = doc.follow_gap_m.get(key, 2000.0)
             for e in each(key):
+                if key == "ew" and self.ew_hold and not self._release_jammer(e, prep_on):
+                    continue
                 self._follow(world, e, main, self.lead_s - gap, hold=culm)
         for e in each("recon"):
             if t < self.h_t - doc.recon_lead_h * 3600.0:
@@ -1196,6 +1203,15 @@ class RedBehaviorSystem:
                 continue
             out[el.route_id] = max(out.get(el.route_id, 0.0), el.s)
         return dict(sorted(out.items(), key=lambda kv: (kv[0] != self.main, kv[0])))
+
+    def _release_jammer(self, e: Entity, prep_on: bool) -> bool:
+        """A-EW-15: jammers stay put and silent (EMCON) until the preparatory fires, then move up;
+        they start radiating once the lead company is within their jamming radius and stay on."""
+        if not prep_on:
+            return False
+        if math.hypot(e.pos.x - self.lead_xy[0], e.pos.y - self.lead_xy[1]) <= jam_radius(e):
+            e.tags.discard("emcon")
+        return True
 
     def _follow(self, world: Any, e: Entity, rid: str, s_des: float, hold: bool = False) -> None:
         """Move a follower toward arc length s_des on route rid; halt when there (hysteresis)."""

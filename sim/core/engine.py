@@ -35,8 +35,9 @@ from sim.fidelity.ensemble import apply_coa_overrides, params_for
 _DIRTY_PHASES = (Phase.MOVEMENT, Phase.DAMAGE, Phase.LOGISTICS)
 
 
-def _with_red_ew_excursion(oob: Any, params: Any) -> Any:
-    """A-EW-11 (excursion red_ew): add n Red jammers to an OOB that has no EW element."""
+def _with_red_ew_excursion(oob: Any, params: Any, coa: Any = None) -> Any:
+    """A-EW-11 (excursion red_ew): add n Red jammers to an OOB that has no EW element. They start
+    with the battalion HQ, or with the COA's main effort when they are held for it (A-EW-15)."""
     n = int(round(float(getattr(params, "red_ew_jammers", 0.0))))
     if n <= 0 or any(u.role == "ew" for u in oob.units):
         return oob
@@ -44,6 +45,10 @@ def _with_red_ew_excursion(oob: Any, params: Any) -> Any:
 
     hq = next((u for u in oob.units if u.role == "hq"), None)
     start = hq.start if hq else oob.units[0].start
+    if float(getattr(params, "red_ew_hold", 0.0)) > 0.0 and coa is not None:
+        lead = next((u for u in oob.units if u.role in ("maneuver", "armor")
+                     and coa.assignments.get(u.id) == coa.main_axis), None)
+        start = PositionRef(named=lead.start.named) if lead and lead.start.named else start
     unit = RedUnit(id="R_EW_EXC", name=f"EW excursion: {n} jammers (assumption, not in the package)",
                    platform="red_ew_vehicle", quantity=n, role="ew", echelon="platoon",
                    parent=hq.id if hq else None, start=PositionRef.model_validate(start.model_dump()), enabler=True,
@@ -61,7 +66,7 @@ def build_world(spec: RunSpec, design: ForceDesign | dict | None = None, provide
     if spec.coa_id not in coas:
         raise KeyError(f"unknown Red COA {spec.coa_id!r}; known: {sorted(coas)}")
     coa = apply_coa_overrides(coas[spec.coa_id], spec.coa_overrides)
-    oob = _with_red_ew_excursion(get_red_oob(scenario), params)
+    oob = _with_red_ew_excursion(get_red_oob(scenario), params, coa)
     if design is None:
         design = get_design(spec.design_id, spec.scenario_id)
     elif isinstance(design, dict):

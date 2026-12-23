@@ -882,6 +882,8 @@ class ModelParams(Strict):
     # ---- EW / cyber / space ----------------------------------------------------------
     red_ew_jammers: float = P(0.0, "A-EW-11", "Red EW excursion: number of red_ew_vehicle jammers added to an OOB that has no EW element (they follow the main axis like the notional EW platoon)", 0.0, 6.0,
                               "The official package lists no Red jammers (no_red_ew); VALIDATION.md §6.3 asks for one excursion where Red has EW so ew_contested bites. Assumption, not package content; excursion red_ew uses 3", group="cyber_ew")
+    red_ew_hold: float = P(0.0, "A-EW-15", "Red EW emission control: 1 = Red jammers wait silent in the main effort's assembly area until the preparatory fires, then follow the lead company and jam once it is within jamming radius; 0 = they start with the battalion HQ and move and jam from the start", 0.0, 1.0,
+                           "Jammers that radiate early are located and hit long before the attack (VALIDATION.md §6.1); a planned attack protects them until needed. Used by the Red EW excursions; notional", group="ew")
     ew_intensity_mult: float = P(1.0, "A-EW-01", "Scales the intensity of all jamming zones", 0.5, 2.0,
                                  "Adversary EW capability is uncertain and contested", group="ew")
     jam_comms_effect: float = P(0.6, "A-EW-02", "Link-quality reduction at jamming intensity 1.0", 0.3, 0.9,

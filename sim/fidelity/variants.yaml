@@ -58,10 +58,10 @@ variants:
     overrides: {red_breakpoint_sd: 0.07}
   - id: red_ew
     name: "Excursion: Red has an EW platoon"
-    description: "Three Red jammers (red_ew_vehicle) follow the main axis and jam Blue radios, drone links and GNSS (A-EW-11 = 3). The official package lists no Red EW: this is an assumption."
+    description: "Three Red jammers (red_ew_vehicle) wait silent with the main effort until the preparatory fires (A-EW-15 = 1), then follow it and jam Blue radios, drone links and GNSS (A-EW-11 = 3). The official package lists no Red EW: this is an assumption."
     rationale: "VALIDATION.md §6.3: give the official Red an EW element in one excursion so that network dependence is tested against real emitters, not only the ew_contested multipliers."
     excursion: true
-    overrides: {red_ew_jammers: 3}
+    overrides: {red_ew_jammers: 3, red_ew_hold: 1}
   - id: prepared_doctrine
     name: "Excursion: preparation takes 16 h"
     description: "Blue positions need 16 h (not 4 h) to become fully prepared (A-ATT-04 = 16)."
@@ -73,13 +73,13 @@ variants:
     description: "Night halving, stochastic break-points, a Red EW platoon and 16 h preparation at once."
     rationale: "Shows whether the design ranking survives the full set of doctrine-direction changes."
     excursion: true
-    overrides: {night_opposed_speed_mult: 0.5, red_breakpoint_sd: 0.07, red_ew_jammers: 3, prepare_time_h: 16}
+    overrides: {night_opposed_speed_mult: 0.5, red_breakpoint_sd: 0.07, red_ew_jammers: 3, red_ew_hold: 1, prepare_time_h: 16}
   - id: ew_link_budget
     name: "Excursion: EW link budget (burn-through) with Red EW"
     description: "Red has 3 jammers (A-EW-11) and jamming follows a link budget: short radio links burn through, long ones fail first (A-EW-12 = 1)."
     rationale: "NEXT_STEPS realism item: EW link budget. Rewards dense relays and short links over long-haul ones."
     excursion: true
-    overrides: {red_ew_jammers: 3, jam_burnthrough: 1.0}
+    overrides: {red_ew_jammers: 3, red_ew_hold: 1, jam_burnthrough: 1.0}
   - id: ad_saturation
     name: "Excursion: air-defence saturation"
     description: "Stress test: AD and counter-drone Pk falls when more enemy aircraft and drones (incl. in-flight loitering munitions) are in range than the shooter can track, at one track per platform (A-EW-13 = 1, A-EW-14 = 1). With 4 tracks per platform no Blue AD saturated in test runs."
