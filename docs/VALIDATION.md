@@ -321,7 +321,7 @@ Orchestrator should correct the sentence.
 
 ---
 
-## 6. What would move the "higher" verdicts (recommendations, not implemented)
+## 6. What would move the "higher" verdicts (recommendations; tested in §6.1)
 
 These are for the team and the Orchestrator. Each is a parameter or variant change within the
 existing mechanisms (D-005). Re-run the official grid after any of them.
@@ -342,6 +342,74 @@ existing mechanisms (D-005). Re-run the official grid after any of them.
 5. **Reporting.** Quote casualties, durations and advance rates as *relative* between designs, never
    as forecasts, until 1 and 2 are done.
 
+### 6.1 What the calibration and realism excursions show (study `calibration_excursions`, 22 Dec 2026)
+
+Items 1 to 3 are already in the defaults since D-044 (break-points 0.7, Red approach and
+assault speeds quartered, Blue LM armour Pk halved), except the opposed-advance night effect,
+the stochastic break-point and Red EW. Those, item 4 and two realism items ran as named excursions, off by
+default (D-048, D-049): 960 runs = 5 designs × 8 settings × 8 official Red COAs × 3 paired seeds,
+aggregate mode, no failures. The excursion baseline matches the published v4 runs exactly on all
+102 shared design/COA/seed cells, so the new code did not move any v4 number.
+
+Mean score, and change from baseline on paired seeds. **Bold** = the 95% interval excludes zero
+(bootstrap over the 8 COAs). Tables: `results/summary/calibration_excursions/`.
+
+| Setting | opt_official_v4_01 | autonomy_max | sensor_strike_mesh | hybrid_resilient | baseline_balanced |
+|---|---|---|---|---|---|
+| Baseline (score) | 92.1 | 85.4 | 81.7 | 75.7 | 67.1 |
+| Opposed advance halved at night | **+0.2** | **+1.9** | **+0.9** | **+1.0** | −0.2 |
+| Stochastic Red break-points | **−0.9** | **−2.3** | **−4.4** | **−5.6** | **−2.4** |
+| Red EW platoon (3 jammers) | −0.0 | +0.1 | **−4.6** | **+2.4** | **−6.6** |
+| 16 h preparation | **−0.2** | −0.2 | **−0.1** | **−2.0** | **−2.0** |
+| All four together | **−1.2** | **−1.7** | **−7.9** | **−5.4** | **−8.2** |
+| Red EW + link budget | −0.0 | +0.1 | **−4.6** | **+2.4** | **−7.0** |
+| Air-defence saturation (stress) | 0.0 | −0.1 | **−0.4** | **−0.8** | −1.9 |
+
+**What holds.**
+
+- The optimizer design is first and `autonomy_max` second in every setting. The optimizer design is
+  first against every Red COA in every setting, and wins all 192 of its runs. `baseline_balanced`
+  is last in every setting.
+- `hybrid_resilient` and `sensor_strike_mesh` trade third and fourth place in the two Red EW rows. Do
+  not claim an order between those two.
+- `hybrid_resilient` still wins 99% of its runs. Its score falls most when Red's break-points vary,
+  because some attacks then press on longer and Blue takes more casualties.
+
+**What moved toward the literature, and what did not.**
+
+- Night halving slows the PL BRAVO to PL CHARLIE leg from a median 2.3 h to 2.8 h.
+- Stochastic break-points are centred on the same mean, so they do **not** close the "Red loses too
+  much" gap in §4.2. Red's median combat-power loss rises from 0.50 to 0.56, most likely because the attacks
+  that press on lose more. All four changes together give 0.57. This is still a relative model.
+- Median culmination moves from 1.2 h after H-hour to 2.1 h with all four changes.
+
+**The Red EW rows do not show robustness to jamming.** Blue communications uptime is the same with
+and without the jammers (median 0.93). The jammers start with the Red HQ 22 km
+behind the front, radiate from the start and drive forward at once, so they are within 1 km of the
+front line after an hour. Blue detects them in about a minute and starts firing artillery and
+rockets at them half an hour in, more than 5 h before H-hour. In a check on the standard COA (5 designs
+× 3 seeds, 22 Dec), `opt_official_v4_01`, `autonomy_max` and `hybrid_resilient` destroyed them
+within about 1 h every time. Rerunning with every electronic effect set to zero kept most of the
+loss for the two designs it hurts, and a bit under half of the gain for `hybrid_resilient`:
+
+| Design (standard COA, 3 seeds) | Change with Red EW | Same, electronic effects off |
+|---|---|---|
+| opt_official_v4_01 | +0.1 | −0.1 |
+| autonomy_max | −0.1 | −0.1 |
+| sensor_strike_mesh | −3.4 | −2.3 |
+| hybrid_resilient | +3.4 | +1.5 |
+| baseline_balanced | −8.8 | −7.6 |
+
+So these rows largely measure three extra high-value targets near the front drawing Blue fires, not
+jamming. The link-budget row is almost the same as the Red EW row for the same reason. To test
+jamming properly, keep the jammers back and silent until the preparatory fires, then re-run
+`red_ew`, `ew_link_budget` and `calibrated_all` (360 runs). Until then the EW limitation in §7
+stands.
+
+**How to quote this.** "The top two designs kept their rank under all seven calibration and
+realism changes we tried." Do not quote the individual point changes as predictions. Three
+seeds per cell is enough for the ranking, not for fine differences.
+
 ---
 
 ## 7. Known limitations that affect validity
@@ -354,8 +422,15 @@ existing mechanisms (D-005). Re-run the official grid after any of them.
   notional, with rationales (ASSUMPTIONS.md §7). Speeds and ranges of Red systems come from the
   Scenario Package threat matrix. The top-sensitivity assumptions (autonomy Pd/Pk, Red AD, C2
   processing time) have no public benchmark.
-- **Deterministic break-points.** These are exactly the assumption Helmbold calls suspect (§4.2).
-- **No opposed-rate or night movement effect** (§4.4).
+- **Deterministic break-points by default.** These are exactly the assumption Helmbold calls suspect
+  (§4.2). The `stochastic_breakpoints` excursion draws them per run (§6.1).
+- **No night movement effect by default** (§4.4). The `night_halving` excursion adds it (§6.1).
+- **The eight Red COAs are not eight independent tests.** `official_southbank` uses the same road as
+  `official_standard` until it reaches the city, so in 86% of v4 baseline runs the two are the same
+  battle (same casualties, losses, penetration and culmination time). `official_valley` moves only
+  the supporting effort, and gives the same battle as each of them in 44% of runs, mostly when Blue
+  stops the main effort early. Say "all eight Red plans", but do not treat them as eight
+  independent samples: averages over COAs lean toward the eastern-avenue attack.
 - **Terrain.** The official map is digitised from commercial imagery with an assumed scale of
   86 m per 150-dpi px (D-029). Land cover and LOS are representative, not surveyed. Urban terrain
   enters only through the urban-defender Pk factor (A-ATT-05).
@@ -364,7 +439,8 @@ existing mechanisms (D-005). Re-run the official grid after any of them.
   decoys and no misidentification of friend or foe. Positive ID is a quality threshold.
 - **Red without EW in the official OOB** (D-032). The ew_contested variant changes Blue comms,
   SATCOM and cyber, but there are no Red jamming zones for it to scale, so the "EW-contested"
-  robustness claim is weaker on the official scenario than on the notional one.
+  robustness claim is weaker on the official scenario than on the notional one. The `red_ew` excursion does
+  not fix this yet (§6.1).
 - **Stand-off enablers** (Su-34 FAB, Su-57) are fires points in sanctuary, not aircraft (D-032),
   and are assumed approved in the standard case.
 - **Scripted Red with one re-plan** (D-041). Adaptive worst-case Red searches COA parameters, not

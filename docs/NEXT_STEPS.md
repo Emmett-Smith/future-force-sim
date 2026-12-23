@@ -121,3 +121,8 @@ Order: the two fixes first, then A, then B in order, then the remaining calibrat
 10. Design advisor: plain-English tips from the weakest results. DONE 22 Dec (Design tips card on Results; `web/src/lib/advisor.ts`).
 
 **Then:** remaining calibration (night halving of opposed advance, stochastic break-points, Red EW excursion, prepared-defence timing) and realism items (fog of war / COP, decoys, civilians and ROE / infrastructure damage, layered air-defence saturation, EW link budget).
+
+**Status 22 Dec:** calibration items, air-defence saturation and EW link budget are DONE as excursions, off by default (D-048, D-049); results in docs/VALIDATION.md §6.1 (D-050). Still open:
+- Red EW excursion: hold the jammers back and silent until the preparatory fires, then re-run `red_ew`, `ew_link_budget`, `calibrated_all` (360 runs, under a new study name so old runs are not reused). Needs mains power.
+- Full fog of war: each side acts on perceived positions and false tracks.
+- More independent Red plans: `official_southbank` is the same battle as `official_standard` in 86% of v4 baseline runs (VALIDATION.md §7).

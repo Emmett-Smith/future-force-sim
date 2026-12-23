@@ -3,6 +3,11 @@
 **Current phase:** Wave 3 (docs/NEXT_STEPS.md) — P0 Scenario Package ingestion, started 2026-12-20 13:25
 **Last updated:** 2026-12-20 14:45
 
+## Wave 4 status — 2026-12-22 20:20
+- DONE: A (Pages viewer), B1..B10, calibration and realism excursions with results (D-048..D-050, VALIDATION.md §6.1),
+  click-through help tooltips; browser suites pass (main, views, basemap, viewer).
+- OPEN: see the end of docs/NEXT_STEPS.md (Red EW excursion fix + 360-run re-run on mains power; fog of war).
+
 ## Wave 4 queue (see docs/NEXT_STEPS.md "Wave 4") — 2026-12-20 22:20
 - DONE: D-043 translation split, D-044 recalibration (break-points 0.7, Red approach/assault speeds quartered, Blue LM
   armour Pk halved), D-045 speed score mean-ramp, D-046 official layouts canonical (data/designs/oland_official/).
