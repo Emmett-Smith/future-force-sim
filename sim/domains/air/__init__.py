@@ -16,10 +16,14 @@ from typing import Any
 from sim.core.contracts import WeaponKind
 from sim.domains.air.loitering import LoiteringSystem
 from sim.domains.air.sortie import AirBehaviorSystem, register_modifiers
+from sim.domains.air.swarm import SwarmSystem
 
 
 def provide_systems(world: Any) -> list[Any]:
     world.blackboard["air.behavior_installed"] = True
     world.claim_weapon_kind(WeaponKind.LOITERING, "air.loitering")
     register_modifiers(world)
-    return [AirBehaviorSystem(), LoiteringSystem()]
+    systems: list[Any] = [AirBehaviorSystem(), LoiteringSystem()]
+    if float(getattr(world.params, "owa_swarm_size", 0.0)) > 0:  # excursion geran_swarm (D-052)
+        systems.append(SwarmSystem())
+    return systems

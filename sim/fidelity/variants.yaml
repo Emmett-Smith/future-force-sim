@@ -86,3 +86,16 @@ variants:
     rationale: "NEXT_STEPS realism item 7: layered air defence with saturation. Penalises designs that rely on a thin AD layer against massed drones and Geran-2 strikes."
     excursion: true
     overrides: {ad_saturation_k: 1.0, ad_track_channels: 1}
+  # ---- Threat excursion (D-052) -------------------------------------------------------------------------
+  - id: geran_swarm
+    name: "Excursion: Geran-2 swarms at the port"
+    description: "The 100 Geran-2 drones attack the port, fuel, power and comms sites in four waves of 25, two hours apart, starting 3 h before H-hour, instead of leaving one at a time against Blue units."
+    rationale: "Scenario Package p.26: swarms of 20-30 to overload air defence. Measures intercepts, leakers and cost exchange (extras owa.*)."
+    excursion: true
+    overrides: {owa_swarm_size: 25}
+  - id: geran_surge
+    name: "Excursion: Geran-2 surge (stress)"
+    description: "The same 100 drones in waves of 30, only 30 minutes apart, so launchers cannot reload between waves."
+    rationale: "Stress test of magazine depth: the package gives the swarm size (20-30, p.26) but not the spacing."
+    excursion: true
+    overrides: {owa_swarm_size: 30, owa_interval_h: 0.5}

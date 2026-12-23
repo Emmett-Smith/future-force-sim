@@ -882,6 +882,22 @@ class ModelParams(Strict):
     # ---- EW / cyber / space ----------------------------------------------------------
     red_ew_jammers: float = P(0.0, "A-EW-11", "Red EW excursion: number of red_ew_vehicle jammers added to an OOB that has no EW element (they follow the main axis like the notional EW platoon)", 0.0, 6.0,
                               "The official package lists no Red jammers (no_red_ew); VALIDATION.md §6.3 asks for one excursion where Red has EW so ew_contested bites. Assumption, not package content; excursion red_ew uses 3", group="cyber_ew")
+    owa_swarm_size: float = P(0.0, "A-OWA-01", "Geran-2 drones per wave (0 = waves off: the stock leaves one at a time against tracked units, as before)", 0.0, 30.0,
+                              "Scenario Package p.26: swarms of 20-30; excursion geran_swarm uses 25", group="air")
+    owa_first_lead_h: float = P(3.0, "A-OWA-02", "First Geran-2 wave leaves this long before H-hour (h)", 0.0, 6.0,
+                                "Night strike ahead of the ground attack; the package says nightly swarms, not when", group="air")
+    owa_interval_h: float = P(2.0, "A-OWA-03", "Time between Geran-2 waves (h)", 0.5, 12.0,
+                              "Four waves of 25 use the 100-drone stock in one night; notional", group="air")
+    owa_altitude_m: float = P(100.0, "A-OWA-04", "Geran-2 cruise height above ground in a wave (m)", 60.0, 1000.0,
+                              "Low cruise inside the package's 60 m to 5,000 m band (p.26)", group="air")
+    owa_terrain_mask: float = P(0.5, "A-OWA-05", "Share of the flat-earth radar horizon left after hills, forest and buildings", 0.25, 1.0,
+                                "Low flyers are masked by terrain; notional", group="air")
+    owa_engage_cycle_s: float = P(60.0, "A-OWA-06", "Seconds for one air-defence channel to detect, fire at and assess one drone (guns and RF jammers four times faster)", 20.0, 180.0,
+                                  "Burst rate during a raid; the hourly catalog rates are sustained averages; notional", group="air")
+    owa_hit_prob: float = P(0.65, "A-OWA-07", "Chance that a drone that gets past air defence hits its target", 0.3, 0.9,
+                            "CSIS (Feb 2025): Shaheds hit their target less than 10% of the time overall; with roughly 85% shot down that is at most about two thirds of the leakers", group="air")
+    owa_unit_cost_usd: float = P(35000.0, "A-OWA-08", "Cost of one Geran-2 for the cost exchange (USD)", 20000.0, 50000.0,
+                                 "CSIS (Feb 2025) estimates $35,000 per Shahed; published estimates run $20,000 to $50,000", group="air")
     red_ew_hold: float = P(0.0, "A-EW-15", "Red EW emission control: 1 = Red jammers wait silent in the main effort's assembly area until the preparatory fires, then follow the lead company and jam once it is within jamming radius; 0 = they start with the battalion HQ and move and jam from the start", 0.0, 1.0,
                            "Jammers that radiate early are located and hit long before the attack (VALIDATION.md §6.1); a planned attack protects them until needed. Used by the Red EW excursions; notional", group="ew")
     ew_intensity_mult: float = P(1.0, "A-EW-01", "Scales the intensity of all jamming zones", 0.5, 2.0,

@@ -126,12 +126,13 @@ class LoiteringSystem:
 
     # ---- launch ------------------------------------------------------------------------
     def _launch(self, world: Any, dt: float) -> None:
+        reserved = world.blackboard.get("air.swarm_reserved") or ()  # Geran-2s held for waves (air.swarm)
         inflight: dict[str, int] = {}
         alive_ents: dict[str, int] = {}
         for f in self.flights:
             inflight[f["tid"]] = inflight.get(f["tid"], 0) + f["nsub"]
         for e in world.alive():
-            if not e.weapons or e.status in _NO_LAUNCH:
+            if not e.weapons or e.status in _NO_LAUNCH or e.id in reserved:
                 continue
             wi = next((i for i, ws in enumerate(e.weapons) if ws.spec.kind is WeaponKind.LOITERING), None)
             if wi is None:

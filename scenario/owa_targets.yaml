@@ -1,0 +1,19 @@
+# Fixed targets for Geran-2 / Shahed-136 waves (sim/domains/air/swarm.py, D-052).
+# objective: take the position from that scenario objective. weight: share of each wave.
+oland_official:
+  targets:
+    - {id: port,  name: "Port of Oland",        objective: OBJ_PORT,     weight: 0.5}
+    - {id: fuel,  name: "Port fuel and supply", pos: [20700, 6800],      weight: 0.2}
+    - {id: power, name: "Power plant",          objective: OBJ_POWER,    weight: 0.2}
+    - {id: comms, name: "Ramberget comms site", pos: [26500, 8700],      weight: 0.1}
+  provenance:
+    port_power: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.5 names ports, power generation and logistics hubs as likely Torrike targets"}
+    fuel_comms: {assumption: true, rationale: "Placed at the scenario's Port supply point and Ramberget relay; the package gives no fuel or comms site positions"}
+    weights: {assumption: true, rationale: "Port infrastructure is the main target; the rest keeps the port running"}
+oland_notional:
+  targets:
+    - {id: port,  name: "Port of Oland",       objective: OBJ_PORT,  weight: 0.6}
+    - {id: power, name: "Oland Power Station", objective: OBJ_POWER, weight: 0.3}
+    - {id: comms, name: "Hogberg Comms Site",  objective: OBJ_COMMS, weight: 0.1}
+  provenance:
+    all: {assumption: true, rationale: "Notional scenario objectives"}
