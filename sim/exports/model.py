@@ -409,7 +409,7 @@ def build_groups(design: Any, catalog: dict[str, Any], places: Places) -> tuple[
             nm = clean_name(n.name, places.short(pos_id) if pos_id else None, n.kind.replace("_", " ").upper())
         cleaned[n.id] = nm
         su = SubUnit(id=n.id, name=nm, platform_id=n.platform or "", platform=platform_label(p.name) if p else n.kind,
-                     abbr=ABBR.get(n.platform or "", n.kind), quantity=1, crew=int(p.crew) if p else 0,
+                     abbr=ABBR.get(n.platform or "", n.kind), quantity=1, crew=int(p.crew + p.dismounts) if p and p.crewed else 0,
                      kind="crewed" if (p is None or p.crewed) else "uncrewed",
                      autonomy="human_directed", relationship="ORGANIC", cp=_cp_tag(n.parent, design),
                      group="hq" if n.kind in ("main_cp", "tac_cp", "fires_cell", "ship") else "enablers",
@@ -431,7 +431,7 @@ def build_groups(design: Any, catalog: dict[str, Any], places: Places) -> tuple[
         groups[g].units.append(SubUnit(
             id=e.id, name=nm, platform_id=e.platform, platform=platform_label(p.name),
             abbr=ABBR.get(e.platform, " ".join(platform_label(p.name).split()[:2])), quantity=int(e.quantity),
-            crew=int(e.quantity) * int(p.crew), kind=_kind(p.crewed, level), autonomy=level.value,
+            crew=int(e.quantity) * (int(p.crew + p.dismounts) if p.crewed else 0), kind=_kind(p.crewed, level), autonomy=level.value,
             relationship=rel, cp=_cp_tag(e.parent, design), group=g, position_id=pos_id,
             xy=position_xy(places, e.position)))
     out = [g for g in groups.values() if g.units]

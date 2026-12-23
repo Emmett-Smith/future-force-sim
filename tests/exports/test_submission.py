@@ -251,3 +251,14 @@ def test_who_decides_mapping():
     assert by_dp["DP2"] == "Human on the loop"  # "JFN Commander (pre-delegated)"
     assert by_dp["DP3"] == "Autonomy"  # "Autonomous ISR manager (pre-delegated)"
     assert by_dp["DP1"] == "Human"  # "JFN Commander (Main CP)"
+
+
+def test_slide_personnel_matches_the_design_total():
+    """Slide 1 used to leave out dismounted infantry (520 on the slide, 754 in the thesis)."""
+    from sim.analytics.optimizer import design_cost_personnel
+    from sim.core.catalog import get_catalog, get_design
+    from sim.exports.model import build_submission
+
+    for d in ("hybrid_resilient", "autonomy_max"):
+        sub = build_submission(d, scenario_id="oland_official")
+        assert sub.stats["personnel"] == design_cost_personnel(get_design(d, "oland_official"), get_catalog())[1]
