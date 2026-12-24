@@ -445,7 +445,7 @@ platforms:
   - id: blue_cuas_interceptor_drone
     name: "Low-cost interceptor-drone launcher (Merops-class, notional)"
     side: blue
-    description: "Truck-launched small interceptor drones against one-way attack drones. Same engagement range and hit chance as the simulator's Coyote-class launcher, with more and much cheaper rounds. Not used by any saved design."
+    description: "Truck-launched small interceptor drones against one-way attack drones. Same engagement range and hit chance as the simulator's Coyote-class launcher, with more and much cheaper rounds. Used only by layered_v1."
     domain: land
     category: c_uas
     target_class: soft_vehicle
@@ -510,3 +510,37 @@ platforms:
     tags: [c_uas, rf_emitter]
     provenance:
       default: {notional: true, rationale: "Representative RF-defeat C-UAS team (programmes in SRC_CRS_IF11426); detection range and soft-kill probability notional"}
+
+  # ---------------------------------------------------------------- gap list 24 Dec (D-055): what-if edits only
+  - id: blue_cuas_laser
+    name: "30 kW-class laser counter-drone vehicle (notional)"
+    side: blue
+    description: "Short-range laser against small drones and one-way attack drones. Costs almost nothing per shot, but loses power in haze, rain and fog. Used only by the what-if edit 'lasers'."
+    domain: land
+    category: c_uas
+    target_class: light_armor
+    mobility_class: wheeled
+    crewed: true
+    crew: 3
+    speed_road_kph: 80
+    speed_xc_kph: 35
+    signature: 1.2
+    combat_value: 0.1
+    unit_cost_usd: 30000000
+    sensors:
+      - {kind: air_radar, range_m: 8000, pd: 0.8, scan_interval_s: 5, min_alt_target_m: 5, detects: [air]}
+    weapons:
+      - id: laser_30kw
+        kind: c_uas_kinetic
+        range_m: 3000
+        shots_per_hour: 60
+        ammo: 0
+        pk: {air_small: 0.6, air_medium: 0.4}
+        cost_per_shot_usd: 10
+    comms_range_m: 20000
+    autonomy_levels: [human_directed]
+    default_autonomy: human_directed
+    reliability_mtbf_h: 60
+    tags: [c_uas, emitter, laser, not_in_optimizer_menu]
+    provenance:
+      default: {notional: true, rationale: "Representative short-range laser class; range, hit chance, price, crew and reliability are team assumptions, no verified source"}

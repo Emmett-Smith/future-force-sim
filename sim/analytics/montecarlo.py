@@ -127,6 +127,11 @@ def load_designs(ids: Sequence[str]) -> dict[str, Any]:
 
     out: dict[str, Any] = {}
     for d in ids:
+        if "+" in d:  # what-if edits of a design (sim/core/design_edits.py)
+            from sim.core.catalog import get_design
+
+            out[d] = get_design(d)
+            continue
         p = find_design_path(d)
         out[d] = load_design(p) if p is not None else None
     return out
@@ -161,9 +166,8 @@ def build_plan(
     if include_scalability is None:
         include_scalability = include_resilience
     if (include_resilience or include_scalability) and (standard_coa is None or h_hour_h is None):
-        from sim.core.schemas import load_coas, load_scenario
-
         from sim.core.catalog import scenario_path
+        from sim.core.schemas import load_coas, load_scenario
 
         sc = load_scenario(scenario_path(scenario_id))
         standard_coa = standard_coa or sc.standard_coa

@@ -16,6 +16,12 @@ on:
       search:
         description: Instead of the sweep, search for each design's worst Red plan (arguments for scripts/adaptive_red.py)
         default: ""
+      search_designs:
+        description: Designs for the search, as a JSON list
+        default: '["hybrid_resilient", "opt_official_v4_01", "autonomy_max"]'
+      gap:
+        description: Instead of the sweep, fight the gap-list cases (arguments for scripts/gap_study.py)
+        default: ""
 
 permissions:
   contents: read
@@ -28,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        design: [hybrid_resilient, opt_official_v4_01, autonomy_max]
+        design: ${{ fromJSON(inputs.search_designs) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,11 +53,41 @@ jobs:
         run: .venv/bin/python scripts/adaptive_red.py --designs "$DESIGN" $ARGS --workers 4 --out search
       - uses: actions/upload-artifact@v4
         with:
-          name: search-${{ matrix.design }}
+          name: search-${{ matrix.design }}-${{ inputs.study }}
           path: results/search/*.json
 
+  gap:
+    if: inputs.gap != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python -e .
+      - name: Run this part
+        env:
+          FF_SCENARIO: official
+          ARGS: ${{ inputs.gap }}
+          STUDY: ${{ inputs.study }}
+          PART: ${{ matrix.part }}
+        run: .venv/bin/python scripts/gap_study.py $ARGS --study "$STUDY" --part "$PART/10" --workers 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: results/mc/${{ inputs.study }}/parts/*.parquet
+          if-no-files-found: error
+
   sweep:
-    if: inputs.search == ''
+    if: inputs.search == '' && inputs.gap == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:

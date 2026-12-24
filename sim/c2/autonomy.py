@@ -99,7 +99,7 @@ def legal_lost_link(level: AutonomyLevel, behavior: LostLinkBehavior) -> LostLin
 class RoeContext:
     """Pre-computed ROE geometry (zones, no-strike circles)."""
 
-    def __init__(self, spec: Any):
+    def __init__(self, spec: Any, town_buffer_m: float = -1.0):
         roe = getattr(spec, "roe", None)
         self.cap = roe.lethal_autonomy_max if roe else AutonomyLevel.AUTONOMOUS
         self.zones: list[list[XY]] = []
@@ -114,9 +114,18 @@ class RoeContext:
                     self.no_strike.append((float(o.pos[0]), float(o.pos[1]), float(o.radius_m)))
         self.urban_ok = bool(roe.urban_indirect_fire_allowed) if roe else True
         self.pid = bool(roe.require_pid_for_lethal) if roe else False
+        self.town_buffer_m = town_buffer_m
+        self.towns: Any = None
+        if town_buffer_m >= 0:  # A-ROE-01: cut the towns out of the autonomous area
+            from sim.domains.gaps.common import BuiltUp
+
+            self.towns = BuiltUp(spec, zones=self.zones)
+
+    def in_town(self, x: float, y: float) -> bool:
+        return self.towns is not None and self.towns.name_at(x, y, self.town_buffer_m) is not None
 
     def in_zone(self, x: float, y: float) -> bool:
-        return any(point_in_polygon(x, y, z) for z in self.zones)
+        return any(point_in_polygon(x, y, z) for z in self.zones) and not self.in_town(x, y)
 
 
 def effective_level(ctx: RoeContext, e: Any) -> AutonomyLevel:
@@ -128,6 +137,16 @@ def _connected(e: Any) -> bool:
     return True if e.comms is None else bool(e.comms.connected)
 
 
+def town_blocks(world: Any, shooter: Any, target: Any) -> bool:
+    """A-ROE-01: True if an autonomous-mode shooter may not hit ``target`` because it stands in (or within the
+    margin of) a town cut out of the autonomous area. Also asked by air.loitering when a munition arrives."""
+    if float(world.params.autonomy_town_buffer_m) < 0 or shooter.side is not Side.BLUE or shooter.crewed or shooter.autonomy is None:
+        return False
+    ctx = getattr(getattr(world, "c2", None), "roe_ctx", None)
+    return ctx is not None and target.platform.domain is Domain.LAND and \
+        effective_level(ctx, shooter) is AutonomyLevel.AUTONOMOUS and ctx.in_town(target.pos.x, target.pos.y)
+
+
 def roe_check(world: Any, shooter: Any, weapon: Any, target: Any) -> bool:
     """Blue ROE gate called by the engine (and domain resolvers) before an engagement."""
     if shooter.side is not Side.BLUE:
@@ -135,7 +154,7 @@ def roe_check(world: Any, shooter: Any, weapon: Any, target: Any) -> bool:
     rt = getattr(world, "c2", None)
     ctx: RoeContext | None = getattr(rt, "roe_ctx", None)
     if ctx is None:
-        ctx = RoeContext(scenario_spec(world))
+        ctx = RoeContext(scenario_spec(world), float(getattr(world.params, "autonomy_town_buffer_m", -1.0)))
         if rt is not None:
             rt.roe_ctx = ctx
     kind = weapon.kind
@@ -154,6 +173,8 @@ def roe_check(world: Any, shooter: Any, weapon: Any, target: Any) -> bool:
         if effective_level(ctx, shooter) is AutonomyLevel.AUTONOMOUS and not _connected(shooter):
             if not ctx.in_zone(tx, ty):
                 return False
+        if town_blocks(world, shooter, target):
+            return False
     if kind in NON_LETHAL_KINDS or not ctx.pid:
         return True
     return has_pid(world, shooter, target)
@@ -163,6 +184,9 @@ def has_pid(world: Any, shooter: Any, target: Any) -> bool:
     tracks = world.tracks.get(Side.BLUE, {}) if isinstance(world.tracks, dict) else {}
     tr = tracks.get(target.id)
     if tr is None:
+        return False
+    strict = float(getattr(world.params, "civ_pid_quality", 0.0))
+    if strict > 0 and target.platform.domain is Domain.LAND and tr.quality < strict:  # A-CIV-03
         return False
     if tr.sensor_entity == shooter.id:
         return True
@@ -186,7 +210,7 @@ class AutonomySystem:
         self._saved: dict[str, dict[str, Any]] = {}
 
     def setup(self, world: Any) -> None:
-        self.ctx = RoeContext(scenario_spec(world))
+        self.ctx = RoeContext(scenario_spec(world), float(getattr(world.params, "autonomy_town_buffer_m", -1.0)))
         self.rt.roe_ctx = self.ctx  # type: ignore[attr-defined]
         for eid in sorted(world.entities):
             e = world.entities[eid]

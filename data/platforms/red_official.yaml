@@ -986,3 +986,40 @@ platforms:
         speed_road_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 working speed 3 kts (= 5.556 km/h)"}
         speed_xc_kph: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 working speed 3 kts (= 5.556 km/h)"}
         endurance_h: {source: SRC_FF_SCENARIO_PACKAGE, note: "p.26 endurance 24 hours"}
+
+  # ---------------------------------------------------------------- gap list 24 Dec (D-055): only with sof_teams > 0
+  - id: red_sof_operator
+    name: "Special-forces operator (team of 8, notional)"
+    side: red
+    description: "Dismounted raider with small arms, a light anti-armour rocket and demolition charges. In no order of battle: added only by A-SOF-01."
+    domain: land
+    category: recon
+    target_class: personnel
+    mobility_class: foot
+    crewed: true
+    crew: 1
+    speed_road_kph: 4
+    speed_xc_kph: 3
+    signature: 0.05
+    combat_value: 0.0
+    unit_cost_usd: 100000
+    sensors:
+      - {kind: visual, range_m: 2000, pd: 0.5, scan_interval_s: 60, detects: [land]}
+    weapons:
+      - id: sof_small_arms
+        kind: direct_fire
+        range_m: 500
+        shots_per_hour: 10
+        pk: {personnel: 0.15, soft_vehicle: 0.1}
+        cost_per_shot_usd: 5
+      - id: sof_rocket
+        kind: direct_fire
+        range_m: 300
+        shots_per_hour: 2
+        ammo: 1
+        pk: {soft_vehicle: 0.5, light_armor: 0.3, structure: 0.3}
+        cost_per_shot_usd: 2000
+    comms_range_m: 10000
+    tags: [sof, passive]
+    provenance:
+      default: {notional: true, rationale: "The package (p.5) only says special forces may already be present; team size, weapons and signature are team assumptions"}

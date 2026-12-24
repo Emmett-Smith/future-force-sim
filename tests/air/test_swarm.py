@@ -78,7 +78,8 @@ def test_low_cost_interceptor_launcher_is_optional():
     w = next(w for w in p.weapons if w.kind is WeaponKind.C_UAS_KINETIC)
     assert w.cost_per_shot_usd == 15000
     designs = Path(__file__).resolve().parents[2] / "data" / "designs"
-    assert not any("blue_cuas_interceptor_drone" in f.read_text() for f in designs.rglob("*.yaml"))
+    users = {f.stem for f in designs.rglob("*.yaml") if "blue_cuas_interceptor_drone" in f.read_text()}
+    assert users == {"layered_v1"}  # the published final design; the earlier ones still have none
     from sim.analytics.optimizer import build_menu
 
     assert all(m["platform"] != p.id for m in build_menu(get_catalog(), 1.5e9))

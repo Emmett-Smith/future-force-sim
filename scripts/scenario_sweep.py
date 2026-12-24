@@ -125,10 +125,12 @@ def draw(n: int, seed: int) -> list[dict[str, Any]]:
     return [scenario_from_unit(dict(zip(DIMS, map(float, row)))) for row in x]
 
 
-def specs(designs: list[str], scen: list[dict[str, Any]], seeds: list[int], standard: str, lhs_seed: int) -> list[Any]:
+def specs(designs: list[str], scen: list[dict[str, Any]], seeds: list[int], standard: str, lhs_seed: int,
+          params: dict[str, Any] | None = None, design_params: dict[str, dict[str, Any]] | None = None) -> list[Any]:
     from sim.core.contracts import RunSpec
 
-    return [RunSpec(design_id=d, coa_id=standard, seed=s, coa_overrides=f["coa"], param_overrides=f["params"],
+    return [RunSpec(design_id=d, coa_id=standard, seed=s, coa_overrides=f["coa"],
+                    param_overrides={**f["params"], **(params or {}), **(design_params or {}).get(d, {})},
                     keep_events=False, tag=f"sweep:{lhs_seed}:{i:04d}")
             for i, f in enumerate(scen) for s in seeds for d in designs]
 
@@ -206,6 +208,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lhs-seed", type=int, default=53)
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--study", default="scenario_sweep")
+    ap.add_argument("--params", type=json.loads, default={}, help="JSON model parameters for every battle")
+    ap.add_argument("--design-params", type=json.loads, default={},
+                    help='JSON model parameters per design, for a standing order that is part of its concept: {"layered_v1": {"owa_costly_hold_km": 5}}')
     ap.add_argument("--report-only", action="store_true")
     ap.add_argument("--part", default=None, help="i/n: run only every n-th scenario starting at i, without a report (GitHub study workflow)")
     a = ap.parse_args(argv)
@@ -219,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     scen = draw(a.scenarios, a.lhs_seed)
     if not a.report_only:
         todo = specs([d for d in a.designs.split(",") if d], scen, [a.seed0 + i for i in range(a.runs)],
-                     get_scenario(sid).standard_coa, a.lhs_seed)
+                     get_scenario(sid).standard_coa, a.lhs_seed, a.params, a.design_params)
         if a.part:
             i, n = map(int, a.part.split("/"))
             todo = [t for t in todo if int(t.tag.rsplit(":", 1)[1]) % n == i]

@@ -24,8 +24,8 @@ Plain-language model:
   ``owa_costly_hold_km`` > 0 rounds that cost more than the drone wait until the group is that close to its target.
 * **Pk.** Catalog Pk against ``air_medium`` x ``pk_mult`` x the PK_SHOOTER modifiers. RF defeat works on the
   satellite-navigation and not on a control link, so it gets the same x 0.3 as in ``air.loitering`` (AIR-06).
-* **Leakers.** A drone that arrives hits with probability ``owa_hit_prob``. Hits are counted per site; they do not
-  change the Cycle 2 score (infrastructure damage is not modelled yet). What does reach the score is the Blue
+* **Leakers.** A drone that arrives hits with probability ``owa_hit_prob``. Hits are counted per site; they
+  change the Cycle 2 score only when ``owa_damage_per_hit`` > 0 (A-OWA-10; off by default). What does reach the score is the Blue
   ammunition spent on the drones, which is then missing against other air threats.
 * **Cost exchange.** Interceptor cost (catalog cost per shot, misses included) against drones launched x
   ``owa_unit_cost_usd``. Gun and missile costs are in the platform catalog.
@@ -43,6 +43,7 @@ import yaml
 from sim.core.contracts import EntityStatus, EventType, ModChannel, Phase, SensorKind, Side, WeaponKind
 from sim.domains.air.loitering import AD_KINDS, RF_NO_LINK_MULT, _air_sensor
 from sim.domains.air.sortie import NS
+from sim.domains.gaps.common import set_infra_damage, set_port_damage
 
 SUBSTEP_S = 10.0
 _FILE = Path(__file__).resolve().parents[3] / "scenario" / "owa_targets.yaml"
@@ -252,8 +253,23 @@ class SwarmSystem:
         self.st["hits"] += hits
         self.waves[g["wave"] - 1]["hits"] += hits
         self.st[f"hits_{g['site']['id']}"] += hits
+        self._damage(world)
         world.emit(EventType.NOTE, side=Side.RED, actor=self.src.id, kind="swarm_impact", site=g["site"]["id"],
                    text=f"Drone wave {g['wave']}: {n} got through to {g['site']['name']}, {hits} hit", leakers=n, hits=hits)
+
+    def _damage(self, world: Any) -> None:
+        """A-OWA-10/11: each hit destroys a share of what is left of its site; port throughput and the infrastructure
+        damage share follow. Off (no effect on the score) when ``owa_damage_per_hit`` = 0."""
+        d = float(world.params.owa_damage_per_hit)
+        if d <= 0:
+            return
+        lost = {s["id"]: 1.0 - (1.0 - d) ** self.st[f"hits_{s['id']}"] for s in self.targets}
+        dep = float(world.params.owa_port_dependence)
+        left = (1.0 - lost.get("port", 0.0)) * (1.0 - dep * lost.get("fuel", 0.0)) * (1.0 - dep * lost.get("power", 0.0))
+        set_port_damage(world, "drones", 1.0 - left)
+        set_infra_damage(world, "drones", sum(s["weight"] * lost[s["id"]] for s in self.targets) / sum(s["weight"] for s in self.targets))
+        for k, v in lost.items():
+            self.st[f"damage_{k}"] = v
 
     def _publish(self, world: Any) -> None:
         world.blackboard["air.swarms"] = [{"id": g["id"], "x": round(g["x"], 1), "y": round(g["y"], 1), "n": g["n"]}

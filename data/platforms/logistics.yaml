@@ -63,3 +63,43 @@ platforms:
     tags: [charging, turnaround_mult:0.6, charging_radius_m:3000]
     provenance:
       default: {notional: true, rationale: "Generator + battery-swap node; cost and effect size assumed"}
+
+  # ---------------------------------------------------------------- gap list 24 Dec (D-055): what-if edits only
+  - id: blue_uxs_support_section
+    name: "Uncrewed-systems launch and recovery section (one vehicle, notional)"
+    side: blue
+    description: "One vehicle and three people of the support company in the drafts: launch, recover and move drones. Used only by the what-if edit 'support_co'."
+    domain: land
+    category: logistics
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 3
+    speed_road_kph: 80
+    speed_xc_kph: 35
+    signature: 1.0
+    combat_value: 0.0
+    unit_cost_usd: 500000
+    comms_range_m: 15000
+    tags: [logistics, uxs_support, not_in_optimizer_menu]
+    provenance:
+      default: {notional: true, rationale: "50 of these and 20 maintenance teams make the drafts' 190 people, 70 vehicles and $35 million; the split is a team assumption"}
+  - id: blue_uxs_maintenance_team
+    name: "Uncrewed-systems maintenance team (one vehicle, notional)"
+    side: blue
+    description: "One vehicle and two people of the support company in the drafts: repair and rearm uncrewed systems. Used only by the what-if edit 'support_co'."
+    domain: land
+    category: logistics
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: true
+    crew: 2
+    speed_road_kph: 80
+    speed_xc_kph: 35
+    signature: 1.0
+    combat_value: 0.0
+    unit_cost_usd: 500000
+    comms_range_m: 15000
+    tags: [logistics, uxs_support, not_in_optimizer_menu]
+    provenance:
+      default: {notional: true, rationale: "See blue_uxs_support_section"}

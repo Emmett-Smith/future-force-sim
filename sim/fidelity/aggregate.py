@@ -247,9 +247,27 @@ def detect_matrix(world: Any, obs: ObsRows, tgt: TgtCols) -> tuple[np.ndarray, n
     allowed &= ~((tgt.dbit[None, :] == 2) & (tgt.z[None, :] < obs.min_alt[:, None]))
     p = (obs.pd * obs.fs * float(p_.pd_mult))[:, None] * curve * tgt.ft[None, :]
     p = np.where(allowed, np.clip(p, 0.0, 1.0), 0.0)
+    esm = obs.kind == KIND_INDEX[SensorKind.ESM]
+    if esm.any():
+        q = _esm_silent(world, tgt)
+        if q is not None:
+            p = np.where(esm[:, None], p * q[None, :], p)
     expo = (np.sqrt(obs.n) * obs.looks)[:, None] * np.sqrt(tgt.n)[None, :]
     P = 1.0 - np.power(1.0 - p, expo)
     return p, P
+
+
+def _esm_silent(world: Any, tgt: TgtCols) -> np.ndarray | None:
+    """Passive RF sensors against targets that do not radiate (A-EW-20): x ``esm_silent_factor``, or x 0 for a Red unit
+    keeping radio silence (A-EW-16). None = no change, which is the default and what every study before D-055 used."""
+    f = float(world.params.esm_silent_factor)
+    silence = bool(world.blackboard.get("red.radio_silence"))
+    if f >= 1.0 and not silence:
+        return None
+    from sim.domains.cyber_ew.common import rf_emitting
+
+    return np.fromiter((0.0 if silence and e.side.value == "red" and "emcon" in e.tags
+                        else (1.0 if f >= 1.0 or rf_emitting(world, e) else f) for e in tgt.ents), float, len(tgt.ents))
 
 
 def looks_per_tick(spec: SensorSpec, dt: float) -> float:

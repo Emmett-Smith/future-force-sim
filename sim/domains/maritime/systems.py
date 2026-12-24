@@ -294,6 +294,8 @@ class PortSystem:
         p_mines = mparam(world, "port_mine_weight") * (1.0 - keep)
         red_ctrl = getattr(world, "objective_control", {}).get(self.port.id) is Side.RED
         f = 0.0 if red_ctrl else min(1.0, max(0.0, 1.0 - p_craft - p_mines))
+        for v in world.blackboard.get("port.damage_factors", {}).values():  # drone hits, raids, cyber (D-055)
+            f *= float(v)
         world.blackboard["maritime.port_throughput"] = f
         world.blackboard["maritime.port_detail"] = {"red_craft": n_red, "p_craft": p_craft, "p_mines": p_mines,
                                                     "red_controls_port": red_ctrl, "factor": f}

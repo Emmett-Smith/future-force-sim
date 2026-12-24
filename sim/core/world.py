@@ -190,7 +190,10 @@ class World:
         if entity.autonomy is not None and not entity.platform.crewed:
             level = entity.autonomy.level
         base = float(getattr(self.params, _LATENCY_FIELD[level]))
-        return base * self.modifiers.factor(ModChannel.DECISION_LATENCY, entity)
+        extra = 0.0
+        if entity.side is Side.BLUE and level.ordinal <= 1:  # a human approves each shot (A-CY-05)
+            extra = float(self.blackboard.get("gaps.order_delay_s", 0.0))
+        return base * self.modifiers.factor(ModChannel.DECISION_LATENCY, entity) + extra
 
     def emit(self, type: EventType, *, side: Side | None = None, actor: str | None = None,
              target: str | None = None, **data: Any):

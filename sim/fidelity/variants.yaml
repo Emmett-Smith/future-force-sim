@@ -112,3 +112,100 @@ variants:
     rationale: "The package says Donovia supplies Torrike with equipment and intelligence but no ground forces; the 30% is a team assumption."
     excursion: true
     overrides: {red_fires_mult: 1.3, red_uas_mult: 1.3}
+  # ---- Team gap list, 24 Dec (D-055): one switch each -------------------------------------------------------
+  - id: town_cutout
+    name: "Excursion: no autonomous fire near towns"
+    description: "The five towns inside the engagement area are cut out of it, with a 500 m margin; nothing is assumed evacuated there."
+    rationale: "Gap list 'Autonomous fire near towns'."
+    excursion: true
+    overrides: {autonomy_town_buffer_m: 500}
+  - id: infrastructure_damage
+    name: "Excursion: drone hits damage the port, fuel and power"
+    description: "The Geran-2 surge, with each hit destroying 10% of what is left of its site; port throughput falls with it."
+    rationale: "Gap list 'Damage to port, fuel and power'. The surge is used because fewer drones leak through in the slower waves."
+    excursion: true
+    overrides: {owa_swarm_size: 30, owa_interval_h: 0.5, owa_damage_per_hit: 0.10}
+  - id: sof_raids
+    name: "Excursion: special-forces raids"
+    description: "Four teams of eight already hide near the Port and the airport and attack an hour before H-hour."
+    rationale: "Gap list 'Special Forces raids'; package p.5."
+    excursion: true
+    overrides: {sof_teams: 4}
+  - id: red_plus_25
+    name: "Excursion: Red 25% stronger"
+    description: "Every Red unit has 25% more vehicles, guns, aircraft and drones."
+    rationale: "Gap list 'Breaking point'."
+    excursion: true
+    overrides: {red_strength_mult: 1.25}
+  - id: red_plus_50
+    name: "Excursion: Red 50% stronger"
+    description: "Every Red unit has 50% more vehicles, guns, aircraft and drones."
+    rationale: "Gap list 'Breaking point'."
+    excursion: true
+    overrides: {red_strength_mult: 1.5}
+  - id: civilians
+    name: "Excursion: civilians and misidentification"
+    description: "30% of civilians have stayed; Blue ground fires can harm them by mistake, and harm lowers the score."
+    rationale: "Gap list 'Civilians and misidentification'."
+    excursion: true
+    overrides: {civ_present: 0.3}
+  - id: civilians_strict
+    name: "Excursion: civilians, with stricter identification"
+    description: "As 'civilians', but Blue fires at ground targets only on tracks of quality 0.7 or better."
+    rationale: "Shows what stricter identification saves and costs."
+    excursion: true
+    overrides: {civ_present: 0.3, civ_pid_quality: 0.7}
+  - id: red_hq_loss
+    name: "Excursion: Red headquarters destroyed at the start"
+    description: "Red's battalion HQ is lost 6 h into the scenario (H-hour of the standard plan) and Red needs 60 minutes to recover."
+    rationale: "Gap list 'Headquarters destroyed'."
+    excursion: true
+    overrides: {excursion_red_hq_loss_h: 6, red_hq_loss_delay_min: 60}
+  - id: cyber_real
+    name: "Excursion: cyber with real effect"
+    description: "Cyber effects on a command post add 15 minutes to every order and human approval, and attacks on the port's systems halve its throughput while they last."
+    rationale: "Gap list 'Cyber with real effect'."
+    excursion: true
+    overrides: {cyber_order_delay_min: 15, cyber_port_cut: 0.5}
+  - id: air_contested
+    name: "Excursion: Red contests the air"
+    description: "30% of Blue drone flights and loitering-munition launches are denied."
+    rationale: "Gap list 'Contest for the air'."
+    excursion: true
+    overrides: {blue_flight_denial: 0.3}
+  - id: underwater_attack
+    name: "Excursion: armed underwater drones (assumption)"
+    description: "Red's two underwater drones carry a charge and mines, against what p.26 of the package says of them."
+    rationale: "Gap list 'Underwater drones'; pages 19 and 26 of the package disagree."
+    excursion: true
+    overrides: {uuv_port_damage: 0.25, uuv_mine_intensity: 0.5}
+  - id: long_range_jamming
+    name: "Excursion: long-range jamming (assumption)"
+    description: "From the preparatory fires on, strong jamming covers 40 km around the front line from an emitter Blue cannot reach."
+    rationale: "Gap list 'long-range jamming'; the package lists no Red jammer."
+    excursion: true
+    overrides: {lr_jam_intensity: 0.8}
+  - id: jamming_blackout
+    name: "Excursion: jamming that cuts most links (stress)"
+    description: "Long-range jamming at full strength with a stronger effect on each link: most drones lose contact with their operators."
+    rationale: "Stress test for 'Autonomy when jammed': the weaker cases rarely cut a link, so nobody's veto was ever at stake."
+    excursion: true
+    overrides: {lr_jam_intensity: 1.0, jam_comms_effect: 0.9}
+  - id: radio_silence
+    name: "Excursion: enemy radio silence"
+    description: "Until H-hour Red's command posts and other emitters stay off the air and its linked drones stay down; Red's own sightings travel 30 minutes slower."
+    rationale: "Asked for by a teammate on 22 December."
+    excursion: true
+    overrides: {red_radio_silence: 1}
+  - id: esm_emitters_only
+    name: "Correction: passive radio sensors see only transmitters"
+    description: "ESM sensors detect command posts, radars, jammers and drones with a control link, not silent vehicles or men on foot (A-EW-20 = 0)."
+    rationale: "Model error found on 24 December: until then ESM saw everything within 25 to 40 km. Off by default so that published numbers stay reproducible."
+    excursion: true
+    overrides: {esm_silent_factor: 0}
+  - id: model_corrections
+    name: "Corrected model: both errors found on 24 December fixed"
+    description: "Passive radio sensors see only transmitters (A-EW-20 = 0), and Red's HQ and support vehicles stay with their companies instead of driving into Blue's lines before the attack (A-RED-15 = 1)."
+    rationale: "Use this next to the published setting for anything the team will quote."
+    excursion: true
+    overrides: {esm_silent_factor: 0, red_support_own_company: 1}

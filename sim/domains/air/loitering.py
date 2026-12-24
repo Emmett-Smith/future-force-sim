@@ -46,6 +46,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from sim.c2.autonomy import town_blocks
 from sim.core.contracts import (
     AutonomyLevel,
     EffectKind,
@@ -55,6 +56,7 @@ from sim.core.contracts import (
     ModChannel,
     Phase,
     SensorKind,
+    Side,
     WeaponKind,
 )
 from sim.core.engagement import mark_engaged
@@ -127,6 +129,7 @@ class LoiteringSystem:
     # ---- launch ------------------------------------------------------------------------
     def _launch(self, world: Any, dt: float) -> None:
         reserved = world.blackboard.get("air.swarm_reserved") or ()  # Geran-2s held for waves (air.swarm)
+        denied = float(world.params.blue_flight_denial)
         inflight: dict[str, int] = {}
         alive_ents: dict[str, int] = {}
         for f in self.flights:
@@ -154,6 +157,11 @@ class LoiteringSystem:
             n = int(E)
             if E - n > 0 and world.rng.stream("air.lm", e.id).random() < E - n:
                 n += 1
+            if n > 0 and denied > 0 and e.side is Side.BLUE:  # A-AIR-10: flights the enemy denies
+                k = int(world.rng.stream("gaps.air", e.id).binomial(n, denied))
+                n -= k
+                if k:
+                    self._stat(e.side, "denied_chances", k)
             if n <= 0:
                 continue
             cands = self._candidates(world, e, ws.spec, m)
@@ -240,6 +248,11 @@ class LoiteringSystem:
             if tg is None:
                 self._stat(side, "wasted", n)
                 return
+        if town_blocks(world, e, tg):  # A-ROE-01: the target has moved into a town since launch
+            self._stat(side, "aborted", n)
+            world.emit(EventType.NOTE, side=side, actor=e.id, target=tg.id, kind="town_abort",
+                       text="air: autonomous munition aborts, target is in a town")
+            return
         if spec.requires_link and not autonomous(e):
             jam = world.effects.intensity(EffectKind.JAMMING_COMMS, tg.pos.x, tg.pos.y, side, world.t)
             q = 1.0 - float(world.params.jam_comms_effect) * jam

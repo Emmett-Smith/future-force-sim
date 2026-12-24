@@ -16,13 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _score(args):
-    design_id, coa_dict, seed = args
+    design_id, coa_dict, seed, params = args
     from sim.analytics.scoring import score_run
     from sim.core.contracts import RunSpec
     from sim.core.engine import run
     base_id = coa_dict["id"] if coa_dict.get("_base") is None else coa_dict["_base"]
     overrides = {k: v for k, v in coa_dict.items() if k not in ("id", "name", "description", "_base")}
-    r = run(RunSpec(design_id=design_id, coa_id=base_id, seed=seed, coa_overrides=overrides, keep_events=False))
+    r = run(RunSpec(design_id=design_id, coa_id=base_id, seed=seed, coa_overrides=overrides, param_overrides=params, keep_events=False))
     return score_run(r).total
 
 
@@ -58,6 +58,9 @@ def main() -> None:
     ap.add_argument("--out", default=None, help="sub-directory of results/ (default: adaptive or adaptive_<scenario>)")
     ap.add_argument("--from-sweep", type=int, default=0,
                     help="also start from the design's N worst plans in the scenario sweep (results/summary/scenario_sweep_v2)")
+    ap.add_argument("--params", type=json.loads, default={}, help="JSON model parameters for every battle")
+    ap.add_argument("--confirm", type=int, default=0,
+                    help="re-fight the worst plan and the standard plan on this many fresh seeds (the search picks lucky seeds)")
     a = ap.parse_args()
     from sim.core.schemas import load_coas, load_scenario
     from sim.red.adaptive import search_worst_coa
@@ -77,7 +80,7 @@ def main() -> None:
                 calls[0] += 1
                 cd = coa.model_dump(mode="json")
                 cd["_base"] = coa.id if coa.id in coas else scen.standard_coa
-                vals = list(ex.map(_score, [(d, cd, 9000 + i) for i in range(a.seeds)]))
+                vals = list(ex.map(_score, [(d, cd, 9000 + i, a.params) for i in range(a.seeds)]))
                 return sum(vals) / len(vals)
 
             std = evaluate(coas[scen.standard_coa])
@@ -91,6 +94,13 @@ def main() -> None:
                    "seeds_per_eval": a.seeds, "wall_s": round(time.time() - t0, 1),
                    "history": [getattr(h, "__dict__", h) if not isinstance(h, (int, float, str, list, dict, tuple)) else h
                                for h in (res.history or [])][:200]}
+            if a.confirm:
+                cd = {**worst, "_base": scen.standard_coa}
+                sd = {**coas[scen.standard_coa].model_dump(mode="json"), "_base": scen.standard_coa}
+                for key, plan in (("confirmed_worst", cd), ("confirmed_standard", sd)):
+                    v = list(ex.map(_score, [(d, plan, 90000 + i, a.params) for i in range(a.confirm)]))
+                    rec[key] = {"seeds": a.confirm, "mean": round(sum(v) / len(v), 2), "lowest": round(min(v), 2)}
+                print(d, "fresh seeds:", rec["confirmed_worst"], rec["confirmed_standard"], flush=True)
             (out_dir / f"{d}.json").write_text(json.dumps(rec, indent=2, default=str))
             print(f"{d}: standard {std:.1f} -> adaptive worst {res.score:.1f} "
                   f"(main axis {worst.get('main_axis')}, h_hour {worst.get('h_hour_h')}) in {rec['wall_s']}s", flush=True)

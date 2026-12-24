@@ -673,7 +673,7 @@ class RedUnit(Strict):
     quantity: int = Field(ge=0)
     role: Literal[
         "hq", "recon", "maneuver", "armor", "fires", "air_defense", "ew", "uas", "strike_uas",
-        "engineer", "logistics", "aviation", "maritime", "cyber", "reserve",
+        "engineer", "logistics", "aviation", "maritime", "cyber", "reserve", "sof",
     ]
     echelon: Literal["team", "squad", "platoon", "company", "battery", "battalion", "detachment", "group"] = "company"
     parent: str | None = None
@@ -972,6 +972,57 @@ class ModelParams(Strict):
                                   "Sustainment throughput uncertain", group="logistics")
     battery_turnaround_mult: float = P(1.0, "A-LOG-02", "Scales recharge/turnaround time of uncrewed systems", 0.5, 2.0,
                                        "Charging infrastructure and spares uncertain", group="logistics")
+    # ---- Team gap list, 24 Dec (D-055): every default is "off" and leaves the event log unchanged ----
+    autonomy_town_buffer_m: float = P(-1.0, "A-ROE-01", "Towns inside the autonomous engagement area are cut out of it, with this margin around each (m): a system in autonomous mode may not fire on a target there, and a munition whose target has moved into one aborts (-1 = off: the whole area counts, as before)", -1.0, 2000.0,
+                                      "The area contains five towns; the margin covers the ~1 km accuracy of the digitised map only partly. Excursion town_cutout uses 500 m; notional", group="roe")
+    owa_damage_per_hit: float = P(0.0, "A-OWA-10", "Share of a site's remaining capacity (port, fuel, power, comms) destroyed by each Geran-2 hit (0 = hits are counted but do nothing, as before)", 0.0, 0.5,
+                                  "A ~50 kg warhead damages part of a port or plant, not all of it; excursion infrastructure_damage uses 0.10. Notional", group="air")
+    owa_port_dependence: float = P(0.3, "A-OWA-11", "Share of port throughput that depends on the fuel site, and again on the power site (used only when A-OWA-10 > 0)", 0.0, 0.5,
+                                   "Cranes and pumps need power and fuel but have some backup; notional", group="air")
+    sof_teams: float = P(0.0, "A-SOF-01", "Red special-forces teams already hiding near the Port and the airport, split evenly (0 = none)", 0.0, 8.0,
+                         "The package (p.5) says special forces may already be scouting critical infrastructure; it gives no number. Excursion sof_raids uses 4; team assumption", group="red")
+    sof_raid_lead_h: float = P(1.0, "A-SOF-02", "Raids start this long before H-hour (h)", 0.0, 6.0,
+                               "Timed with the preparatory fires; notional", group="red")
+    sof_sabotage_damage: float = P(0.15, "A-SOF-03", "Share of the site lost per team per 30 min of undisturbed work: port throughput at the Port, parked aircraft and munitions at the airport", 0.0, 0.5,
+                                   "A small team with demolition charges; notional", group="red")
+    red_strength_mult: float = P(1.0, "A-RED-13", "Multiplies the number of vehicles, guns, aircraft and drones in every Red unit (rounded so that totals per role are right)", 1.0, 3.0,
+                                 "Breaking-point test: the package fixes Red's strength, so this is not a forecast", group="red")
+    red_hq_loss_delay_min: float = P(0.0, "A-RED-14", "When Red's battalion HQ is destroyed, companies halt, the reserve cannot be committed and Red cannot re-plan for this many minutes (0 = off: only Red decision times double, A-C2-20)", 0.0, 180.0,
+                                     "Time for a deputy to take over by radio; excursion red_hq_loss uses 60. Notional", group="red")
+    red_support_own_company: float = P(0.0, "A-RED-15", "1 = Red's HQ stays at its assembly area and each company's engineers, observers and guns wait with that company and follow it on its own route; 0 = as in every study up to 23 Dec: from the first minute they all drive to the main effort's route, some of them past Blue's obstacle sites", 0.0, 1.0,
+                                       "Found on 24 Dec: Red's HQ drove into Blue's lines and died about 45 min into the battle, 5 h before the attack. The package places each element with its company (pp.11-16). Off so published numbers stay reproducible", group="red")
+    red_radio_silence: float = P(0.0, "A-EW-16", "Enemy radio silence: 1 = until H-hour Red command posts, signal vehicles and other emitters stay off the air, Red drones that need a control link stay down, and Red shares its sightings only after the delay A-EW-17 (0 = off)", 0.0, 1.0,
+                                 "Emission control before an attack is ordinary practice; asked for by the team", group="ew")
+    red_silence_share_delay_s: float = P(1800.0, "A-EW-17", "Extra time for Red to pass on a sighting while it keeps radio silence (runner or cable), in seconds", 300.0, 7200.0,
+                                         "The price of silence; notional", group="ew")
+    esm_silent_factor: float = P(1.0, "A-EW-20", "Passive radio sensors (ESM) against units that are not transmitting: detection chance x this. 1 = no difference, which is what every study up to 23 Dec used and is a model error (docs/model_notes/cyber_ew.md always said 0); 0 = they see only transmitters", 0.0, 1.0,
+                                 "Found on 24 Dec: the engine never told the rule which sensor was looking, so passive sensors saw silent tanks and men on foot at 25-40 km. Kept at 1 so published numbers stay reproducible; excursion esm_emitters_only uses 0, and 0.1 stands for ordinary radio traffic", group="ew")
+    lr_jam_intensity: float = P(0.0, "A-EW-18", "Long-range Red jamming of radio and drone links over the area within A-EW-19 of the front-line centre, from the preparatory fires on; the emitter is out of reach (0 = none)", 0.0, 1.0,
+                                "The package lists no Red jammer; an uncertain threat, labelled as an assumption. Excursion long_range_jamming uses 0.8", group="ew")
+    lr_jam_radius_m: float = P(40000.0, "A-EW-19", "Radius of the long-range jamming (m)", 10000.0, 80000.0,
+                               "Covers the front line and the city but not every satellite link; notional", group="ew")
+    cyber_order_delay_min: float = P(0.0, "A-CY-05", "While any Blue command post is under a cyber effect, every Blue order, staff decision and human engagement approval takes this many minutes longer (0 = off: only that post's own traffic suffers)", 0.0, 60.0,
+                                     "Staff fall back to voice and paper; excursion cyber_real uses 15. Notional", group="cyber")
+    cyber_port_cut: float = P(0.0, "A-CY-06", "Port throughput lost while a cyber attack on the port's systems lasts (2 to 12 h); attacks arrive at the rate A-CY-01 and succeed with A-CY-02 (0 = off)", 0.0, 0.8,
+                              "The package (p.5) says Torrike's cyber force attacks Arnland's ports; excursion cyber_real uses 0.5. Notional", group="cyber")
+    blue_flight_denial: float = P(0.0, "A-AIR-10", "Share of Blue flights that Red aircraft and air defence deny: loitering-munition launches that do not get through and drone sensor time lost (0 = off)", 0.0, 0.9,
+                                  "The model otherwise gives Blue drones free use of the air; notional", group="air")
+    red_jet_denial: float = P(0.0, "A-AIR-11", "Share of Red glide-bomb and missile strikes by jets that allied fighters stop (0 = off: jets cannot be stopped, as before)", 0.0, 0.9,
+                              "Allied fighters are outside the package; notional", group="air")
+    uuv_port_damage: float = P(0.0, "A-UUV-01", "Port throughput lost for good when one armed Red underwater drone reaches the berths (0 = unarmed, as the package describes them)", 0.0, 0.5,
+                               "Package p.26 says the Haishen is not known to carry weapons, p.19 gives it an attack task; optional worst case, excursion underwater_attack uses 0.25", group="maritime")
+    uuv_mine_intensity: float = P(0.0, "A-UUV-02", "Mine danger in the harbour laid by a Red underwater drone that reaches it (0 = none)", 0.0, 1.0,
+                                  "Optional worst case, same reason; excursion underwater_attack uses 0.5", group="maritime")
+    civ_present: float = P(0.0, "A-CIV-01", "Share of civilians who have not left the combat area (0 = civilians not modelled)", 0.0, 1.0,
+                           "Neither the package nor any source says how many leave; excursion civilians uses 0.3", group="civil")
+    civ_id_error: float = P(0.05, "A-CIV-02", "Chance that one Blue engagement of a barely identified ground target (track quality 0.5) in a fully populated town hits civilians instead or as well; falls to 0 as quality rises to 1", 0.0, 0.2,
+                            "Misidentification is documented but not at a rate that can be used here; notional", group="civil")
+    civ_area_harm: float = P(0.1, "A-CIV-05", "Chance that one mortar, artillery or rocket mission on a target in a fully populated town harms civilians, whatever the identification", 0.0, 0.5,
+                             "Area weapons cannot be aimed at one vehicle; notional", group="civil")
+    civ_pid_quality: float = P(0.0, "A-CIV-03", "Stricter identification: Blue may fire at a ground target only if the track quality is at least this, its own sightings included (0 = the standing rule: 0.5 for shared tracks)", 0.0, 0.95,
+                               "A firing rule Blue could choose; it costs shots", group="civil")
+    civ_harm_ref: float = P(10.0, "A-CIV-04", "Civilian-harm incidents at which the harm index reaches 63% (index = 1 - exp(-incidents / this))", 2.0, 50.0,
+                            "Scale only; the framework gives none", group="civil")
     # ---- Fidelity switches (not sensitivity parameters) ---------------------------------
     aggregate_dt_s: float = Field(default=60.0, description="Aggregate-mode tick (s)")
     entity_dt_s: float = Field(default=10.0, description="Entity-mode tick (s)")
@@ -981,6 +1032,13 @@ class ModelParams(Strict):
         default=-1.0, description="If >= 0, the Blue main CP is destroyed at this hour (node-loss resilience excursion)")
     excursion_isr_loss_frac: float = Field(
         default=0.0, description="Fraction of Blue ISR platforms lost at Red H-hour (sensor-attrition excursion)")
+    # Loss of one key capability at H-hour (D-055); fractions of what is there, 0 = no loss
+    excursion_relay_loss_frac: float = Field(default=0.0, description="Fraction of Blue relays (ground and aerostat) lost at Red H-hour")
+    excursion_space_loss: bool = Field(default=False, description="Blue satellite support (imagery and SATCOM) lost from Red H-hour")
+    excursion_interceptor_loss_frac: float = Field(default=0.0, description="Fraction of Blue missile and interceptor launchers lost at Red H-hour")
+    excursion_strike_loss_frac: float = Field(default=0.0, description="Fraction of Blue attack drones and loitering munitions lost at Red H-hour")
+    excursion_red_hq_loss_h: float = Field(default=-1.0, description="If >= 0, Red's battalion HQ stays hidden until this hour and is destroyed then (a number past the end = it survives)")
+    task_measures: bool = Field(default=False, description="Record one measure set per key task (kt.*) and the engagement audit (roe.*); observes only")
 
     @classmethod
     def assumption_table(cls) -> list[dict[str, Any]]:

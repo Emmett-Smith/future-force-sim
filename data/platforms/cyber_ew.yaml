@@ -163,3 +163,25 @@ platforms:
     tags: [esm, passive, sensor_node]
     provenance:
       default: {notional: true, rationale: "Generic unattended passive RF sensor class; range, Pd, cost and reliability are order-of-magnitude placeholders, no verified source"}
+
+  # ---------------------------------------------------------------- gap list 24 Dec (D-055): what-if edits only
+  - id: blue_decoy_set
+    name: "Decoy set: dummy vehicles and emitters (notional)"
+    side: blue
+    description: "Inflatable vehicles and small emitters that draw enemy fire away from the units around them (DECOY zone, A-EW-10). Used only by the what-if edit 'decoys'."
+    domain: land
+    category: engineer
+    target_class: soft_vehicle
+    mobility_class: wheeled
+    crewed: false
+    speed_road_kph: 60
+    speed_xc_kph: 25
+    signature: 1.5
+    combat_value: 0.0
+    unit_cost_usd: 500000
+    comms_range_m: 10000
+    autonomy_levels: [human_directed, human_in_the_loop]
+    default_autonomy: human_directed
+    tags: [decoy, "decoy_radius_m:1500", not_in_optimizer_menu]
+    provenance:
+      default: {notional: true, rationale: "Price, radius and signature are team assumptions; the effect is the existing decoy model"}

@@ -223,3 +223,22 @@ platforms:
     status: near_term
     rationale: "Jam-resistant GNSS receivers and inertial/alternative navigation are fielding; retrofitting the whole force by 2031 is reasonable"
     assumption: true
+
+  # ------------------------------------------------------------------ what-if edits of the gap list (D-055)
+  blue_cuas_laser:
+    status: near_term
+    contested: true
+    rationale: "Prototype laser vehicles of this class have been tried by the Army; reliability in the field is disputed"
+    assumption: true
+  blue_uxs_support_section:
+    status: fielded
+    rationale: "Ordinary trucks and drone crews"
+    assumption: true
+  blue_uxs_maintenance_team:
+    status: fielded
+    rationale: "Ordinary trucks and maintainers"
+    assumption: true
+  blue_decoy_set:
+    status: fielded
+    rationale: "Inflatable vehicle decoys and radio emitters are in service with many armies"
+    assumption: true

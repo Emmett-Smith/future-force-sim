@@ -243,6 +243,11 @@ class IndirectFiresSystem:
                 shots += 1
         if math.isfinite(ws.ammo):
             shots = min(shots, int(ws.ammo * cnt + 1e-9))
+        jets = float(getattr(world.params, "red_jet_denial", 0.0))
+        if jets > 0 and shots > 0 and e.side is Side.RED and "crewed_aircraft" in e.platform.tags:  # A-AIR-11
+            stopped = int(world.rng.stream("gaps.jets", e.id).binomial(shots, jets))
+            world.metrics.extra["air.red_jet_strikes_stopped"] = world.metrics.extra.get("air.red_jet_strikes_stopped", 0.0) + stopped
+            shots -= stopped
         if shots <= 0:
             return 0
         if math.isfinite(ws.ammo):

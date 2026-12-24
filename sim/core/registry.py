@@ -30,6 +30,7 @@ PROVIDERS = [
     "sim.domains.logistics",
     "sim.c2",
     "sim.red",
+    "sim.domains.gaps",
 ]
 
 

@@ -349,11 +349,10 @@ def _comp(cfg: dict[str, Any], name: str, parts: dict[str, float]) -> float:
 
 
 def _civilian_harm(m: RunMetrics, cfg: dict[str, Any]) -> float | None:
-    for k in cfg.get("civilian_harm_keys") or []:
-        v = (m.extra or {}).get(k)
-        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)):
-            return clip01(float(v))
-    return None
+    """The worst of the recorded harm keys (civilians, infrastructure); None if a run records neither."""
+    seen = [clip01(float(v)) for k in cfg.get("civilian_harm_keys") or []
+            if isinstance(v := (m.extra or {}).get(k), (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))]
+    return max(seen) if seen else None
 
 
 def _mission_four_conditions(m: RunMetrics, scenario: Any, refs: dict[str, float],

@@ -67,6 +67,8 @@ class FusionSystem:
                             continue
                         lat = C2_CONSTANTS.red_share_latency_s * float(self.rt.red_c2_factor)
                         t0 = tr.t_first
+                        if world.blackboard.get("red.radio_silence"):  # A-EW-16/17
+                            lat += float(p.red_silence_share_delay_s)
                         tr.t_shared = t0 + lat
                     self._pending[key] = t0
                 if key in self._pending and t >= tr.t_shared - 1e-9:

@@ -186,6 +186,11 @@ def design_path(design_id: str, scenario_id: str | None = None) -> Path:
 
 
 def get_design(design_id: str, scenario_id: str | None = None) -> ForceDesign:
+    if "+" in design_id and not Path(design_id).suffix:  # what-if edits (sim/core/design_edits.py, D-055)
+        from sim.core.design_edits import apply_edits
+
+        base, *names = design_id.split("+")
+        return apply_edits(get_design(base, scenario_id), names)
     p = design_path(design_id, scenario_id)
     if not p.exists():
         raise KeyError(f"design {design_id!r} not found ({p})")

@@ -34,7 +34,7 @@ propagation and no exploit modelling. Both sides use the same mechanics.
   - platforms with an active radar;
   - uncrewed aircraft (datalinks).
 
-  Anything under EMCON, or tagged `passive`, is silent. The rule is enforced in the DETECT_TARGET modifier when the engine passes the observing `SensorSpec` as `spec`. It is also exposed as `blackboard["cyber_ew.esm_can_detect"]`.
+  Anything under EMCON, or tagged `passive`, is silent. **Correction, 24 December (D-055):** the engine never passed the observing sensor to this rule, so in every study up to 23 December ESM sensors also saw silent units. The rule now works through `esm_silent_factor` (A-EW-20): 1 = as in those studies (default), 0 = as written here. It is also exposed as `blackboard["cyber_ew.esm_can_detect"]`.
 
 ## 3. Cyber attacks on C2 nodes (`CyberSystem`, Phase C2)
 - **Attack tempo:** `T = Σ intensity × platforms` over the attacker's live offensive cyber teams.

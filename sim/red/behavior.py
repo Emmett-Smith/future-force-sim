@@ -393,6 +393,9 @@ class RedBehaviorSystem:
         self._prog_s = -INF
         self._prog_t = self.h_t
         self._setup_support(world)
+        self.hq_delay_s = 60.0 * float(getattr(prm, "red_hq_loss_delay_min", 0.0))  # A-RED-14
+        self.hq_lost_t: float | None = None
+        self._start_silence(world)
         for el in self.elements:
             self._mark(world, el, el.state)
             for e in self._members(world, el):
@@ -437,6 +440,8 @@ class RedBehaviorSystem:
             else:
                 key = role
             self.support.setdefault(key, []).extend(e.id for e in ents)
+            if key == "sof":  # moved by gaps.raids
+                continue
             if key == "ew" and self.ew_hold:  # A-EW-15: silent from the first tick, see _release_jammer
                 for e in ents:
                     e.tags.add("emcon")
@@ -600,6 +605,10 @@ class RedBehaviorSystem:
             self._note(world, "h", f"Red H-hour: attack begins on {self.main}", coa=self.coa.id)
         tracks = self._blue_ground_tracks(world)
         self._update_elements(world, t)
+        if self.hq_delay_s > 0 and self.hq_lost_t is None:
+            self._check_hq(world, t)
+        if self.silent and t >= self.h_t:
+            self._end_silence(world)
         frac = self._check_force_culmination(world, t)
         self._check_adapt(world, t, frac)
         self._check_reserve(world, t)
@@ -701,7 +710,7 @@ class RedBehaviorSystem:
     def _check_adapt(self, world: Any, t: float, frac: float) -> None:
         """One-time re-plan when the main effort stalls or the battalion nears its break-point
         (see module docstring)."""
-        if not self.adapt_on or self.adapted or self.force_culminated or t < self.h_t:
+        if not self.adapt_on or self.adapted or self.force_culminated or t < self.h_t or self._leaderless(t):
             return
         mains = [el for el in self.elements if el.kind == "main" and not el.dead]
         if any(el.state == "consolidate" for el in mains) or self._prog_s == -INF:
@@ -787,7 +796,7 @@ class RedBehaviorSystem:
              observed_blue=round(blue_new, 3), reserve_committed=committed, coa=self.coa.id)
 
     def _check_reserve(self, world: Any, t: float) -> None:
-        if self.reserve_committed or self.force_culminated or t < self.h_t:
+        if self.reserve_committed or self.force_culminated or t < self.h_t or self._leaderless(t):
             return
         rule = (self.coa.commit_reserve_on or "main_axis_success").strip()
         attackers = [el for el in self.elements if not el.dead and el.kind in ("main", "support")]
@@ -1060,14 +1069,21 @@ class RedBehaviorSystem:
             return [e for i in self.support.get(key, []) if (e := ents.get(i)) is not None and e.alive
                     and i not in self.not_arrived]
 
+        own = float(getattr(world.params, "red_support_own_company", 0.0)) > 0  # A-RED-15
+        if own:
+            self._follow_own_company(world, t, tracks, each, hold=culm)
         # ---- ground followers along the main axis
         for key in ("engineer", "manpads", "air_defense", "mortar", "ew", "hq"):
             gap = doc.follow_gap_m.get(key, 2000.0)
             for e in each(key):
+                if own and self._own_company(e) is not None:
+                    continue
                 if key == "ew" and self.ew_hold and not self._release_jammer(e, prep_on):
                     continue
                 self._follow(world, e, main, self.lead_s - gap, hold=culm)
         for e in each("recon"):
+            if own and self._own_company(e) is not None:
+                continue
             if t < self.h_t - doc.recon_lead_h * 3600.0:
                 continue
             near = min((math.hypot(x - e.pos.x, y - e.pos.y) for _, x, y in tracks), default=INF)
@@ -1079,6 +1095,8 @@ class RedBehaviorSystem:
             set_mission(e, MissionKind.SCREEN, t, route_id=main, target_xy=poly.point_at(s_des),
                         params={"role": "recon", "axis": main})
         for e in each("artillery"):
+            if own and (t < self.h_t or self._own_company(e) is not None):
+                continue
             rng = max((w.spec.range_m for w in e.weapons if w.spec.kind is WeaponKind.INDIRECT), default=20_000.0)
             st = e.scratch(NS)
             if not culm and math.hypot(e.pos.x - self.lead_xy[0], e.pos.y - self.lead_xy[1]) > doc.fires_displace_frac * rng:
@@ -1117,7 +1135,7 @@ class RedBehaviorSystem:
         # ---- ISR UAS: screen ahead of each axis' lead
         uas_level = min(1.0, float(coa.uas_intensity) + boost) if boost > 0 else float(coa.uas_intensity)
         uas_i = min(1.0, uas_level * float(world.params.red_uas_mult))
-        isr_on = t >= max(0.0, self.prep_t - doc.isr_lead_h * 3600.0)
+        isr_on = t >= max(0.0, self.prep_t - doc.isr_lead_h * 3600.0) and not self.silent
         screens = []
         for rid, s_lead in axes.items():
             screens.append({"route": rid, "xy": list(self.routes[rid].point_at(s_lead + doc.isr_ahead_m))})
@@ -1143,7 +1161,7 @@ class RedBehaviorSystem:
         # ---- loitering munitions
         rate = doc.lm_max_launch_rate_per_h * uas_level * float(world.params.red_uas_mult)
         for e in each("strike_uas"):
-            if prep_on and uas_i > 0:
+            if prep_on and uas_i > 0 and not ("emcon" in e.tags and self.silent):
                 set_mission(e, MissionKind.STRIKE, t, area_id=main, target_xy=aim, radius_m=5000.0,
                             params={"intensity": uas_i, "launch_rate_per_h": rate, "priority_targets": prio,
                                     "target_policy": "blue_tracks", "phase": phase, "axes": axes})
@@ -1244,6 +1262,75 @@ class RedBehaviorSystem:
                 s.active = True
             self.next_task_t = t  # task it now
             emit(world, EventType.NOTE, side=Side.RED, actor=i, text=f"Red enabler available: {e.name}", kind="enabler_arrival")
+
+    # ------------------------------------------------------------------ support stays with its company (A-RED-15)
+    def _own_company(self, e: Entity) -> str | None:
+        """Company prefix of a support unit (``R_SE1_ENG`` -> ``R_SE1``), "" for the HQ, None if it belongs to neither."""
+        if "role:hq" in e.tags:
+            return ""
+        pre = e.unit_id.rsplit("_", 1)[0]
+        return pre if any(el.unit_id.rsplit("_", 1)[0] == pre for el in self.elements) else None
+
+    def _follow_own_company(self, world: Any, t: float, tracks: list, each: Any, hold: bool) -> None:
+        """HQ stays; engineers, observers and guns wait until their company moves, then keep their usual distance."""
+        for key in ("engineer", "manpads", "air_defense", "mortar", "recon", "artillery"):
+            for e in each(key):
+                pre = self._own_company(e)
+                if not pre:
+                    continue
+                els = [el for el in self.elements if el.unit_id.rsplit("_", 1)[0] == pre and not el.dead]
+                lead = max((el for el in els if el.route_id and el.state not in ("assembly", "reserve", "culminated", "withdrawing")),
+                           key=lambda el: el.s, default=None)
+                if lead is None:
+                    continue
+                gap = self.doc.follow_gap_m.get(key, 2000.0)
+                if key == "artillery":
+                    gap = self.doc.fires_standoff_frac * max((w.spec.range_m for w in e.weapons), default=20_000.0)
+                self._follow(world, e, lead.route_id, max(0.0, lead.s - gap), hold=hold)
+
+    # ------------------------------------------------------------------ HQ loss and radio silence (D-055)
+    def _leaderless(self, t: float) -> bool:
+        return self.hq_lost_t is not None and t < self.hq_lost_t + self.hq_delay_s
+
+    def _check_hq(self, world: Any, t: float) -> None:
+        hq = [e for e in world.entities.values() if e.side is Side.RED and "role:hq" in e.tags and e.platform.category is Category.C2]
+        if not hq or any(e.alive for e in hq):
+            return
+        self.hq_lost_t = t
+        for el in self.elements:
+            if el.state == "assembly" and t <= el.depart_t < INF:
+                el.depart_t = max(el.depart_t, t + self.hq_delay_s)
+            elif not el.dead:
+                el.hold_until = max(el.hold_until, t + self.hq_delay_s)
+        emit(world, EventType.NOTE, side=Side.RED, actor="RED_FORCE", kind="red_hq_lost",
+             text=f"Red battalion HQ destroyed: companies halt for {self.hq_delay_s / 60:.0f} min until a deputy takes over")
+
+    def _start_silence(self, world: Any) -> None:
+        """A-EW-16: emitters off the air and drones on the ground until H-hour. Geran-2s need no link and still fly."""
+        self.silent: list[str] = []
+        if float(getattr(world.params, "red_radio_silence", 0.0)) <= 0 or self.h_t <= 0:
+            return
+        for e in world.entities.values():
+            if e.side is Side.RED and "emcon" not in e.tags and "swarm" not in e.platform.tags:
+                e.tags.add("emcon")
+                self.silent.append(e.id)
+                if e.platform.crewed:  # radars off
+                    for s in e.sensors:
+                        if "radar" in s.spec.kind.value:
+                            s.active = False
+        world.blackboard["red.radio_silence"] = True
+
+    def _end_silence(self, world: Any) -> None:
+        for i in self.silent:
+            e = world.entities[i]
+            e.tags.discard("emcon")
+            if i not in self.not_arrived:
+                for s in e.sensors:
+                    s.active = True
+        self.silent = []
+        self.next_task_t = world.t
+        world.blackboard["red.radio_silence"] = False
+        emit(world, EventType.NOTE, side=Side.RED, actor="RED_FORCE", kind="radio_silence_ends", text="Red breaks radio silence at H-hour")
 
     def _release_jammer(self, e: Entity, prep_on: bool) -> bool:
         """A-EW-15: jammers stay put and silent (EMCON) until the preparatory fires, then move up;

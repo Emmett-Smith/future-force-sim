@@ -72,7 +72,7 @@ class SatcomSystem:
 
     def _publish(self, world: Any, a: float) -> None:
         bb = world.blackboard
-        bb["space.satcom_available"] = self.up
+        bb["space.satcom_available"] = self.up and not bb.get("excursion.space_lost")
         bb["space.satcom_latency_s"] = float(space_param(world, "satcom", "pleo_latency_s" if self.pleo else "latency_s"))
         bb["space.satcom_availability"] = a
         bb["space.pleo_satcom"] = self.pleo

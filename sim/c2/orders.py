@@ -185,6 +185,7 @@ class OrdersSystem:
                     continue
                 else:
                     due = max(msg.t_issued, self.rt.connected_since.get(eid, msg.t_issued)) + float(e.comms.latency_s)
+                due += float(world.blackboard.get("gaps.order_delay_s", 0.0))  # A-CY-05
                 if t + 1e-9 < due:
                     still.append(eid)
                     continue

@@ -20,11 +20,12 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 from sim.core.builder import build_entities, round_half_up
 from sim.core.catalog import catalog_errors, get_catalog, get_coas, get_design, get_red_oob, get_scenario
-from sim.core.contracts import Category, EventType, Fidelity, Phase, RunResult, RunSpec, Side
+from sim.core.contracts import Category, EventType, Fidelity, Phase, RunResult, RunSpec, Side, TargetClass
 from sim.core.frames import make_frame
 from sim.core.metrics import MetricsCollector
 from sim.core.registry import collect_systems
@@ -69,6 +70,21 @@ def _refuse_enablers(oob: Any, coa: Any) -> Any:
     return oob if len(keep) == len(oob.units) else oob.model_copy(update={"units": keep})
 
 
+def _scale_red(oob: Any, mult: float) -> Any:
+    """A-RED-13: every Red unit x ``mult``, rounded so that each role's running total is right."""
+    if mult == 1.0:
+        return oob
+    run: dict[str, tuple[float, int]] = {}
+    units = []
+    for u in oob.units:
+        want, given = run.get(u.role, (0.0, 0))
+        want += u.quantity * mult
+        n = max(0, round_half_up(want) - given)
+        run[u.role] = (want, given + n)
+        units.append(u.model_copy(update={"quantity": n}))
+    return oob.model_copy(update={"units": units})
+
+
 def build_world(spec: RunSpec, design: ForceDesign | dict | None = None, providers: list[str] | None = None,
                 *, strict: bool = True, catalog: dict[str, Any] | None = None) -> World:
     """Build a ready-to-run world. ``strict=False`` skips unknown platform ids / invalid catalog
@@ -80,6 +96,11 @@ def build_world(spec: RunSpec, design: ForceDesign | dict | None = None, provide
         raise KeyError(f"unknown Red COA {spec.coa_id!r}; known: {sorted(coas)}")
     coa = apply_coa_overrides(coas[spec.coa_id], spec.coa_overrides)
     oob = _with_red_ew_excursion(_refuse_enablers(get_red_oob(scenario), coa), params, coa)
+    oob = _scale_red(oob, float(params.red_strength_mult))
+    if params.sof_teams > 0:
+        from sim.domains.gaps.systems import sof_units
+
+        oob = oob.model_copy(update={"units": [*oob.units, *sof_units(params, scenario)]})
     if design is None:
         design = get_design(spec.design_id, spec.scenario_id)
     elif isinstance(design, dict):
@@ -116,12 +137,57 @@ def _schedule_excursions(world: World) -> None:
     if p.excursion_isr_loss_frac > 0:
         h = float(getattr(world.coa, "h_hour_h", 0.0) or 0.0) * 3600.0
         world.schedule(h, _isr_loss, float(p.excursion_isr_loss_frac))
+    # ---- loss of one key capability at H-hour, and of Red's HQ (D-055)
+    h = float(getattr(world.coa, "h_hour_h", 0.0) or 0.0) * 3600.0
+    for frac, name in ((p.excursion_relay_loss_frac, "relay"), (p.excursion_interceptor_loss_frac, "interceptor"),
+                       (p.excursion_strike_loss_frac, "strike")):
+        if frac > 0:
+            world.schedule(h, _capability_loss, name, float(frac))
+    if p.excursion_space_loss:
+        world.schedule(h, _space_loss)
+    if p.excursion_red_hq_loss_h >= 0:
+        hq = next((e for e in world.entities.values() if e.side is Side.RED and "role:hq" in e.tags and e.platform.category is Category.C2), None)
+        if hq is not None:  # hidden until then: Blue's munitions otherwise kill it hours before the attack
+            platform, hq.platform = hq.platform, replace(hq.platform, target_class=TargetClass.NONE)
+            world.schedule(p.excursion_red_hq_loss_h * 3600.0, _lose_red_hq, hq.id, platform)
 
 
 def _kill_node(world: World, eid: str) -> None:
     e = world.entities.get(eid)
     if e is not None and e.alive:
         world.queue_damage(eid, e.health.count, actor=None, cause="excursion:cp_loss")
+
+
+_LOSS = {  # which Blue entities a named capability loss takes away
+    "relay": lambda e: "c2:relay" in e.tags or "c2:aerostat" in e.tags,
+    "interceptor": lambda e: any(w.spec.kind.value in ("sam", "c_uas_kinetic") for w in e.weapons),
+    "strike": lambda e: any(w.spec.kind.value in ("loitering", "air_to_ground") for w in e.weapons) and not e.crewed,
+}
+
+
+def _capability_loss(world: World, name: str, frac: float) -> None:
+    hit = [e for e in world.entities.values() if e.side is Side.BLUE and e.alive and _LOSS[name](e)]
+    want = given = 0.0
+    for e in hit:  # running total, so that single launchers and relays are lost in the right number
+        want += frac * e.health.count
+        n = min(e.health.count, round_half_up(want - given))
+        given += n
+        world.queue_damage(e.id, n, actor=None, cause=f"excursion:{name}_loss")
+
+
+def _space_loss(world: World) -> None:
+    """Satellite support stops: imagery services end and SATCOM links go down (nothing is counted as a combat loss)."""
+    world.blackboard["excursion.space_lost"] = True
+    for e in world.entities.values():
+        if e.side is Side.BLUE and e.platform.domain.value == "space":
+            sc = e.scratch("reliability")  # booked like a failure, not a kill (D-023)
+            sc["failed"] = int(sc.get("failed", 0) or 0) + e.health.count
+            world.queue_damage(e.id, e.health.count, actor=None, cause="excursion:space_loss")
+
+
+def _lose_red_hq(world: World, eid: str, platform: Any) -> None:
+    world.entities[eid].platform = platform
+    _kill_node(world, eid)
 
 
 def _isr_loss(world: World, frac: float) -> None:

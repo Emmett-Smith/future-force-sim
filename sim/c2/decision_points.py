@@ -183,7 +183,7 @@ class DecisionPointSystem:
                 s.mode = "contingency"
                 s.t_decide = t + dtime * C2_CONSTANTS.contingency_delay_mult
             else:
-                s.t_decide = t + self._staff_time(dtime, s.node)
+                s.t_decide = t + self._staff_time(dtime, s.node) + float(world.blackboard.get("gaps.order_delay_s", 0.0))
 
     def _staff_time(self, dtime: float, node: str) -> float:
         mult = C2_CONSTANTS.alt_cp_decision_mult if (self.rt.root_id != self.rt.primary_root) else 1.0
