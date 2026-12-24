@@ -12,6 +12,8 @@ either cited to a verified public source (`data/sources.yaml`) or flagged notion
 and the original synthetic Baltic-littoral analogue `scenario/oland_notional.yaml`. Select with
 `FF_SCENARIO=official|notional` (default notional).
 
+**Our final design and drafts (not submitted):** https://emmett-smith.github.io/future-force-sim/#final (`layered_v1`; files in `exports/layered_v1/`).
+
 ## Read-only viewer (no install)
 **https://emmett-smith.github.io/future-force-sim/** shows the saved official-scenario results (production
 Monte Carlo study, compare, sensitivity, optimizer front, worst-case Red, translation loss, decision matrices,

@@ -8,6 +8,7 @@ import { Button, Callout, Classes, Dialog, DialogBody, Icon, Tooltip } from "@bl
 import { cloneElement, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import runLocallyMd from "../../../../docs/RUN_LOCALLY.md?raw";
 import { INSTALL_ONE_LINER, VIEWER, VIEWER_BANNER, VIEWER_TIP } from "../../api/viewer";
+import { FINAL_HASH } from "../../lib/finalDesign";
 import { Markdown } from "../../lib/markdown";
 import { toastSuccess } from "../../lib/toast";
 
@@ -82,6 +83,9 @@ export function ViewerBanner() {
     <Callout intent="primary" icon="eye-open" className="ffs-viewer-banner" data-testid="viewer-banner">
       <b>{VIEWER_BANNER}</b>
       <span className={Classes.TEXT_MUTED}> · showing the saved official-scenario study, optimizer, sensitivity and replays.</span>
+      <a href={FINAL_HASH} className="ffs-viewer-banner-link" data-testid="viewer-final">
+        <Icon icon="endorsed" size={12} /> Our final design and drafts
+      </a>
       <a href={HASH} className="ffs-viewer-banner-link" data-testid="viewer-run-locally">
         <Icon icon="desktop" size={12} /> Run on your computer
       </a>

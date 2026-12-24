@@ -355,9 +355,9 @@ def export_routes(ex: Exporter) -> dict[str, Any]:
     return {"scenario": scen, "designs": resolved, "latest": latest}
 
 
-# Replays shown on the site: the recommended design (hybrid_resilient, the only one that wins under both
-# Red calibrations), the best optimizer design on the recalibrated model, then the production ranking.
-REPLAY_FIRST = ["hybrid_resilient", "opt_official_v4_01"]
+# Replays shown on the site: our final design (layered_v1), then hybrid_resilient (the only production design that
+# wins under both Red calibrations), the best optimizer design on the recalibrated model, then the production ranking.
+REPLAY_FIRST = ["layered_v1", "hybrid_resilient", "opt_official_v4_01"]
 
 
 def pick_replay_designs(latest: dict[str, Any] | None, designs: list[dict[str, Any]], n: int,

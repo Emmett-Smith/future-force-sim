@@ -8,7 +8,10 @@ import { AnchorButton, Button, Callout, HTMLSelect, Spinner, Tag } from "@bluepr
 import type { IconName } from "@blueprintjs/icons";
 import { useEffect, useMemo, useState } from "react";
 import { VIEWER, withBase } from "../../api/viewer";
+import { FINAL_DESIGN_ID } from "../../lib/finalDesign";
 import { Markdown } from "../../lib/markdown";
+import { loadReplayIndex } from "../../api/viewer";
+import { useStore } from "../../store";
 import { Empty } from "../common";
 
 export interface ProductRow {
@@ -18,10 +21,12 @@ export interface ProductRow {
   bytes: number;
 }
 
-export type ProductKind = "thesis" | "abstract" | "conops" | "slide" | "dsm" | "questions" | "figure" | "video" | "script" | "other";
+export type ProductKind = "start" | "pdf" | "thesis" | "abstract" | "conops" | "slide" | "dsm" | "questions" | "figure" | "video" | "script" | "other";
 
 function productKind(r: ProductRow): ProductKind {
   const n = r.name.toLowerCase();
+  if (n === "start_here.md") return "start";
+  if (n.endsWith(".pdf")) return "pdf";
   if (n === "thesis_draft.md") return "thesis";
   if (n === "abstract_draft.md") return "abstract";
   if (n === "anticipated_questions.md") return "questions";
@@ -35,6 +40,8 @@ function productKind(r: ProductRow): ProductKind {
 }
 
 const KIND: Record<ProductKind, { label: string; icon: IconName; order: number }> = {
+  start: { label: "Start here: results and to-do", icon: "flag", order: 0 },
+  pdf: { label: "Thesis draft (PDF)", icon: "document", order: 2 },
   thesis: { label: "Thesis draft", icon: "document", order: 1 },
   abstract: { label: "Abstract draft", icon: "align-left", order: 2 },
   conops: { label: "CONOPS slides (.pptx)", icon: "presentation", order: 3 },
@@ -65,11 +72,47 @@ function cleanDoc(md: string): string {
 }
 
 function prettyDesign(id: string): string {
+  if (id === FINAL_DESIGN_ID) return "Layered Autonomous Defense (our pick)";
   return id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function fmtBytes(b: number): string {
   return b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`;
+}
+
+/** Open the final design in the Force Builder, or (on the website) load its saved battle on the map. */
+function FinalDesignActions() {
+  const goStep = useStore((s) => s.goStep);
+  const loadDesign = useStore((s) => s.loadDesignIntoBuilder);
+  const loadReplay = useStore((s) => s.loadPrecomputedReplay);
+  const [busy, setBusy] = useState(false);
+  const watch = async () => {
+    setBusy(true);
+    try {
+      const r = (await loadReplayIndex()).replays.find((x) => x.design_id === FINAL_DESIGN_ID);
+      if (!r) return;
+      await loadDesign(FINAL_DESIGN_ID);
+      goStep("map");
+      await loadReplay(r.run_id);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <span className="ffs-products-actions">
+      {VIEWER && <Button small intent="success" icon="play" loading={busy} text="Watch it fight" onClick={() => void watch()} data-testid="final-watch" />}
+      <Button
+        small
+        icon="build"
+        text="See the force"
+        onClick={() => {
+          void loadDesign(FINAL_DESIGN_ID);
+          goStep("builder");
+        }}
+        data-testid="final-builder"
+      />
+    </span>
+  );
 }
 
 export default function FinalProductsPanel() {
@@ -92,7 +135,7 @@ export default function FinalProductsPanel() {
     const ids = [...new Set((rows ?? []).map((r) => r.design_id).filter(Boolean))];
     // the recommended design first, then the other full packages (with a thesis draft), then the rest
     const full = (id: string) => (rows ?? []).some((r) => r.design_id === id && productKind(r) === "thesis");
-    const rank = (id: string) => (id === "hybrid_resilient" ? 2 : 0) + (full(id) ? 1 : 0);
+    const rank = (id: string) => (id === FINAL_DESIGN_ID ? 4 : 0) + (id === "hybrid_resilient" ? 2 : 0) + (full(id) ? 1 : 0);
     return ids.sort((a, b) => rank(b) - rank(a) || a.localeCompare(b));
   }, [rows]);
   const d = design || designs[0] || "";
@@ -104,9 +147,9 @@ export default function FinalProductsPanel() {
     [rows, d],
   );
 
-  // open the thesis (or the first document) of the chosen design by default
+  // open the start page, else the thesis (or the first document), of the chosen design by default
   useEffect(() => {
-    const first = files.find((f) => productKind(f) === "thesis") ?? files.find((f) => f.name.endsWith(".md")) ?? null;
+    const first = files.find((f) => productKind(f) === "start") ?? files.find((f) => productKind(f) === "thesis") ?? files.find((f) => f.name.endsWith(".md")) ?? null;
     setOpen(first);
   }, [files]);
 
@@ -133,7 +176,7 @@ export default function FinalProductsPanel() {
     );
 
   const docs = files.filter((f) => f.name.endsWith(".md"));
-  const downloads = files.filter((f) => ["conops", "dsm", "video"].includes(productKind(f)));
+  const downloads = files.filter((f) => ["conops", "dsm", "video", "pdf"].includes(productKind(f)));
   const video = files.find((f) => productKind(f) === "video");
   const images = files.filter((f) => ["slide", "figure"].includes(productKind(f)));
 
@@ -159,9 +202,16 @@ export default function FinalProductsPanel() {
           </HTMLSelect>
         </label>
       </div>
-      <Callout intent="warning" icon="edit" compact className="ffs-products-note">
-        Drafts: the team is still editing these, so numbers and wording will change before the Feb 17 submission.
-      </Callout>
+      {d === FINAL_DESIGN_ID ? (
+        <Callout intent="success" icon="endorsed" compact className="ffs-products-note" data-testid="final-pick">
+          <b>Our pick.</b> Drafts for the team, not submitted.
+          <FinalDesignActions />
+        </Callout>
+      ) : (
+        <Callout intent="warning" icon="history" compact className="ffs-products-note" data-testid="earlier-design">
+          <b>Earlier design, kept for comparison.</b> This is not our pick, and its drafts are out of date.
+        </Callout>
+      )}
 
       <div className="ffs-products-cols">
         <div className="ffs-products-list">

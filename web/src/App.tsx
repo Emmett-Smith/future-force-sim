@@ -10,6 +10,7 @@ import { StepBar, TopBar } from "./components/TopBar";
 import { Tour } from "./components/tour/Tour";
 import { BriefingPlayer } from "./components/BriefingPlayer";
 import { Workspace } from "./layout/Workspace";
+import { FINAL_HASH } from "./lib/finalDesign";
 import { setToaster } from "./lib/toast";
 import { useStore } from "./store";
 
@@ -63,9 +64,19 @@ export function App() {
   const goStep = useStore((s) => s.goStep);
 
   useEffect(() => {
+    // a shared link to the final drafts (…/#final) opens them straight away, without the tour
+    const openFinal = () => {
+      if (window.location.hash === FINAL_HASH) goStep("products");
+    };
+    window.addEventListener("hashchange", openFinal);
+    if (window.location.hash === FINAL_HASH) {
+      openFinal();
+      return () => window.removeEventListener("hashchange", openFinal);
+    }
     // first visit: start on step 1 and offer the guided tour (replayable from Help)
     goStep("scenario");
     if (!tourDone() && !new URLSearchParams(window.location.search).has("briefing")) openTour();
+    return () => window.removeEventListener("hashchange", openFinal);
   }, [goStep, openTour, tourDone]);
 
   return (

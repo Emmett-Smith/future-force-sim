@@ -1,0 +1,99 @@
+{
+  "design_id": "layered_v1",
+  "design_title": "Layered Autonomous Defense",
+  "scenario_id": "oland_official",
+  "date": "2026-12-23",
+  "note": "DRAFT, not submitted",
+  "files": {
+    "dsm": "TeamName_DSM_20261223.xlsx",
+    "pptx": "TeamName_CONOPS_20261223.pptx",
+    "pngs": [
+      "TeamName_CONOPS_20261223_slide0_cover.png",
+      "TeamName_CONOPS_20261223_slide1_force_design.png",
+      "TeamName_CONOPS_20261223_slide2_concept.png",
+      "TeamName_CONOPS_20261223_slide3_decision_index.png"
+    ]
+  },
+  "decisions": [
+    {
+      "dp_no": 1,
+      "name": "Commence Phase 2 (main defense)",
+      "who": "Human",
+      "proposed": true
+    },
+    {
+      "dp_no": 2,
+      "name": "Commit the reserve",
+      "who": "Human",
+      "proposed": false
+    },
+    {
+      "dp_no": 3,
+      "name": "Withdraw (main defense)",
+      "who": "Human",
+      "proposed": false
+    },
+    {
+      "dp_no": 4,
+      "name": "Release autonomous engagement",
+      "who": "Human on the loop",
+      "proposed": false
+    },
+    {
+      "dp_no": 5,
+      "name": "Retask ISR to restore coverage",
+      "who": "Autonomy",
+      "proposed": false
+    },
+    {
+      "dp_no": 6,
+      "name": "Transfer command to the alternate CP",
+      "who": "Human",
+      "proposed": false
+    },
+    {
+      "dp_no": 7,
+      "name": "Activate the obstacle belt",
+      "who": "Human",
+      "proposed": false
+    },
+    {
+      "dp_no": 8,
+      "name": "Commence Phase 3 (consolidate)",
+      "who": "Human",
+      "proposed": true
+    },
+    {
+      "dp_no": 9,
+      "name": "Clear indirect fire into a built-up area",
+      "who": "Human",
+      "proposed": true
+    },
+    {
+      "dp_no": 10,
+      "name": "Hold missiles against one-way attack drones",
+      "who": "Autonomy",
+      "proposed": true
+    }
+  ],
+  "stats": {
+    "elements": 33,
+    "c2_nodes": 11,
+    "platforms": 910,
+    "crewed": 77,
+    "uncrewed": 806,
+    "autonomous": 27,
+    "personnel": 401,
+    "cost_usd": 664290000.0,
+    "budget_cap_usd": 1500000000.0,
+    "decisions": 10,
+    "who": {
+      "Human": 7,
+      "Human on the loop": 1,
+      "Autonomy": 2
+    },
+    "proposed": 4
+  },
+  "people_with_support_company": 590,
+  "cost_musd_with_support_company": 700
+}

@@ -122,3 +122,49 @@ test("viewer mode works from static data only", async ({ page, baseURL }) => {
   expect(liveApi, `requests to a live backend: ${liveApi.join(", ")}`).toEqual([]);
   expect(failed, `failed same-origin requests: ${failed.join(", ")}`).toEqual([]);
 });
+
+test("the shared #final link opens our pick, its drafts and its battle", async ({ page }) => {
+  await page.goto("./#final");
+  await expect(page.getByTestId("final-pick")).toBeVisible();
+  const doc = page.getByTestId("product-doc");
+  await expect(doc).toContainText("Team to-do");
+  await expect(doc).toContainText("Nothing here has been submitted");
+  await page.waitForTimeout(1500);
+  await shot(page, "final");
+  for (const [id, text] of [
+    ["product-thesis", "The mission and the problem"],
+    ["product-abstract", "Joint Force Next must hold"],
+    ["product-script", "Recording notes"],
+  ]) {
+    await page.getByTestId(id).click();
+    await expect(doc).toContainText(text);
+  }
+  for (const id of ["product-pdf", "product-conops", "product-dsm"]) {
+    const href = await page.getByTestId(id).getAttribute("href");
+    const r = await page.request.get(new URL(href!, page.url()).href);
+    expect(r.status(), `${id} ${href}`).toBe(200);
+    expect((await r.body()).length).toBeGreaterThan(5000);
+  }
+  // an earlier design is labelled as such
+  await page.getByTestId("products-design").selectOption("hybrid_resilient");
+  await expect(page.getByTestId("earlier-design")).toBeVisible();
+  await page.getByTestId("products-design").selectOption("layered_v1");
+  // its saved battle plays on the map
+  await page.getByTestId("final-watch").click();
+  await expect(page.getByTestId("run-status")).toHaveAttribute("data-phase", "done", { timeout: 180_000 });
+  await expect(page.getByTestId("timeline")).toContainText(/\d+ frames · \d+ events/);
+  await expect(page.locator('[data-testid="map"] canvas').first()).toBeVisible();
+  const track = page.locator(".ffs-track");
+  const box = await track.boundingBox();
+  if (box) await page.mouse.click(box.x + box.width * 0.4, box.y + box.height / 2);
+  await page.waitForTimeout(4000);
+  await shot(page, "final_battle");
+});
+
+test("the final page is readable on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#final");
+  await expect(page.getByTestId("product-doc")).toContainText("Team to-do");
+  await page.waitForTimeout(1500);
+  await shot(page, "final_phone");
+});

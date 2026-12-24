@@ -375,7 +375,7 @@ export const HELP: Record<string, HelpEntry> = {
   },
   step_products: {
     term: "8. Final products",
-    what: "The submission package built from the simulator for each design: thesis and abstract drafts, CONOPS slides, the Decision Support Matrix workbook and anticipated judge questions. Read them here or download them.",
+    what: "Our final design (Layered Autonomous Defense) with its results and the team to-do list, plus the drafts for each design: thesis and abstract drafts, CONOPS slides, the Decision Support Matrix workbook and anticipated judge questions. Read them here or download them.",
     group: "Workstation",
   },
   step_export: {
