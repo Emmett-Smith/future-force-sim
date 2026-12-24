@@ -7,7 +7,9 @@ through the same tools as any design and can never be mistaken for the design it
 tighten        A lost link means weapons tight. Every element in autonomous mode holds when cut off, and a decision
                point that would have released autonomy when the network degrades takes it back instead.
 no_swarm       Without the autonomous swarm packages.
-swarm_fwd      Swarm packages launch from BP Central 2 instead of the Camp (from the Camp no target is in reach).
+no_robots      Without the armed ground robots.
+robots_to_inf  Eight infantry squads at the three obstacle sites instead of the armed ground robots (the drafts' comparison).
+swarm_fwd      Swarm packages launch from BP Central 2 instead of the Camp (from the Camp almost no target is in reach).
 lm_fwd         Small loitering munitions launch from BP Central 2 instead of the Camp (same reason).
 coyote         Coyote-class interceptor launchers in place of the low-cost ones (one for one).
 security       A security unit: four infantry squads at the Port and four more at the airport (72 people).
@@ -80,9 +82,18 @@ def _add(*rows: tuple) -> Callable[[dict[str, Any]], None]:
     return f
 
 
+def _robots_to_infantry(d: dict[str, Any]) -> None:
+    _drop("blue_ugv_armed_medium")(d)
+    tac = next((n["id"] for n in d["c2_nodes"] if n["kind"] == "tac_cp"), _root(d))
+    d["elements"] += [_el(f"X_INF_{i}", "Infantry at obstacle site", "blue_inf_squad", n, "defend", p, tac)
+                      for i, (p, n) in enumerate((("OBS_N", 3), ("OBS_S", 2), ("OBS_C", 3)))]
+
+
 EDITS: dict[str, Callable[[dict[str, Any]], None]] = {
     "tighten": _tighten,
     "no_swarm": _drop("blue_uas_swarm"),
+    "no_robots": _drop("blue_ugv_armed_medium"),
+    "robots_to_inf": _robots_to_infantry,
     "swarm_fwd": _move("blue_uas_swarm", "BP_C2"),
     "lm_fwd": _move("blue_lm_small", "BP_C2"),
     "coyote": _swap("blue_cuas_interceptor_drone", "blue_cuas_kinetic"),

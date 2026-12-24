@@ -1,0 +1,9 @@
+variant,design,case,launchers_swapped,launched,intercepted,leakers,hits,missiles,interceptors,cost_usd_m,cost_ratio,leakers_max,battles,cost_usd_m_sd
+geran_surge,layered_v1,cheap,0.0,100.0,100.0,0.0,0.0,117.8,10.2,53.163,15.189,0.0,10,1.593
+geran_surge,layered_v1,cheap_hold,0.0,100.0,100.0,0.0,0.0,38.2,140.6,19.299,5.514,0.0,10,1.843
+geran_surge,layered_v1,coyote,5.0,100.0,99.5,0.5,0.4,116.5,11.5,53.575,15.307,5.0,10,1.77
+geran_surge,layered_v1,coyote_hold,5.0,100.0,95.2,4.8,3.4,74.5,54.5,38.975,11.136,15.0,10,1.225
+geran_swarm,layered_v1,cheap,0.0,100.0,100.0,0.0,0.0,124.7,0.0,56.115,16.033,0.0,10,2.419
+geran_swarm,layered_v1,cheap_hold,0.0,100.0,100.0,0.0,0.0,36.7,145.0,18.69,5.34,0.0,10,1.76
+geran_swarm,layered_v1,coyote,5.0,100.0,100.0,0.0,0.0,124.7,0.0,56.115,16.033,0.0,10,2.419
+geran_swarm,layered_v1,coyote_hold,5.0,100.0,100.0,0.0,0.0,60.1,97.2,36.765,10.504,0.0,10,2.263

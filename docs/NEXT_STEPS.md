@@ -133,3 +133,8 @@ Order: the two fixes first, then A, then B in order, then the remaining calibrat
 - **New model behaviour, not started:** Special Forces behind the lines and rear security, Red slowed by headquarters or signal losses, cyber that reaches tracks, orders and the port, contest for the air, low-cost US attack drones, camouflage and decoys, 30 kW lasers (needs weather limits), casualty-evacuation robots.
 - **Needs a source or an answer first:** long-range jamming; armed or mine-laying underwater drones (pages 19 and 26 of the package conflict: ask the organizers).
 - Re-optimise at $1.0 and $2.0 billion.
+
+**Team gap list of 24 Dec, status** (D-055, VALIDATION.md §6.4). All rows built and run, plus enemy radio silence. Open:
+- **Team decisions:** quote the corrected model or the published one; small loitering munitions and swarms (move or cut); security unit; what cut-off systems do when jammed. A changed design needs a new final-test set.
+- **Not done:** re-tune any design on the corrected model; make the corrections the default and re-run the published studies; rewrite the drafts, slides and workbook.
+- **Known gaps in the new features:** docs/model_notes/gaps.md §5.

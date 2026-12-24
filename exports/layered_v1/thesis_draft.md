@@ -1,5 +1,7 @@
 # THESIS DRAFT: Layered Autonomous Defense
 
+**24 December: several results below no longer hold.** We corrected two errors in our simulator after this was written. See "Start here" for what to change before using any number.
+
 **Draft for the team, not submitted (23 Dec 2026).** First drafted with an AI tool from our simulator's results. The team must check every claim and rewrite it in its own voice. The rules allow 5 to 10 double-spaced pages; this is about 9. Notes in [[double brackets]] are for the team.
 
 ## Cover information (Submission Template p. 1)

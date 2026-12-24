@@ -1,5 +1,7 @@
 # ABSTRACT DRAFT: Layered Autonomous Defense
 
+**24 December: several results below no longer hold.** We corrected two errors in our simulator after this was written. See "Start here" for what to change before using any number.
+
 **Draft for the team, not submitted (23 Dec 2026).** First drafted with an AI tool. Check every claim, rewrite it in your own voice, and disclose AI use. 495 words; the limit is 500.
 
 <!-- ABSTRACT START -->

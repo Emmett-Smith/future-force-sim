@@ -1,0 +1,9 @@
+design,score_with_our_weights,ranked_first,score_mean,score_5th_percentile,largest_gap_to_first,study
+layered_v1,93.07,0.995,92.61,90.74,0.16,final_test_published
+opt_official_v4_01,92.59,0.0045,92.13,90.28,1.08,final_test_published
+autonomy_max,88.79,0.0005,88.47,85.25,8.09,final_test_published
+hybrid_resilient,81.59,0.0,81.42,76.51,19.21,final_test_published
+layered_v1,89.4,0.8745,89.07,86.49,3.08,final_test_corrected
+opt_official_v4_01,88.98,0.0015,88.65,86.0,3.66,final_test_corrected
+autonomy_max,86.74,0.124,86.6,83.37,7.41,final_test_corrected
+hybrid_resilient,79.46,0.0,79.57,74.82,16.6,final_test_corrected

@@ -1,0 +1,376 @@
+{
+  "study": "final_test_published",
+  "lhs_seed": 2412,
+  "scenarios": 200,
+  "runs": 2400,
+  "designs": {
+    "autonomy_max": {
+      "mean": 88.79,
+      "worst_10pct_mean": 85.83,
+      "min": 78.0,
+      "share_won": 1.0,
+      "p_win_runs": 1.0,
+      "ranked_first": 0.0,
+      "worst_scenarios": [
+        10,
+        85,
+        16,
+        19,
+        133,
+        61,
+        103,
+        88,
+        116,
+        62,
+        106,
+        11,
+        25,
+        53,
+        134,
+        180,
+        69,
+        136,
+        83,
+        89
+      ],
+      "worst_factors": [
+        {
+          "factor": "enablers_missing",
+          "setting": "0 to 2",
+          "n": 115,
+          "mean": 88.55,
+          "diff_vs_rest": -0.56,
+          "se": 0.17,
+          "share_of_worst": 0.8,
+          "share_of_all": 0.57
+        },
+        {
+          "factor": "en_undersea_drones",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 88.57,
+          "diff_vs_rest": -0.54,
+          "se": 0.17,
+          "share_of_worst": 0.75,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "en_geran",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 88.59,
+          "diff_vs_rest": -0.5,
+          "se": 0.18,
+          "share_of_worst": 0.65,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "start_h",
+          "setting": "2.093 to 9.317",
+          "n": 67,
+          "mean": 88.33,
+          "diff_vs_rest": -0.69,
+          "se": 0.25,
+          "share_of_worst": 0.65,
+          "share_of_all": 0.34
+        },
+        {
+          "factor": "second",
+          "setting": "AA_NORTH",
+          "n": 51,
+          "mean": 88.39,
+          "diff_vs_rest": -0.53,
+          "se": 0.22,
+          "share_of_worst": 0.45,
+          "share_of_all": 0.26
+        },
+        {
+          "factor": "main",
+          "setting": "AA_SOUTH",
+          "n": 50,
+          "mean": 88.29,
+          "diff_vs_rest": -0.66,
+          "se": 0.29,
+          "share_of_worst": 0.45,
+          "share_of_all": 0.25
+        }
+      ]
+    },
+    "hybrid_resilient": {
+      "mean": 81.59,
+      "worst_10pct_mean": 77.07,
+      "min": 71.83,
+      "share_won": 1.0,
+      "p_win_runs": 1.0,
+      "ranked_first": 0.0,
+      "worst_scenarios": [
+        10,
+        24,
+        73,
+        17,
+        62,
+        88,
+        116,
+        7,
+        133,
+        53,
+        124,
+        16,
+        192,
+        50,
+        174,
+        160,
+        61,
+        103,
+        11,
+        106
+      ],
+      "worst_factors": [
+        {
+          "factor": "second",
+          "setting": "AA_CENTRAL",
+          "n": 49,
+          "mean": 79.69,
+          "diff_vs_rest": -2.51,
+          "se": 0.32,
+          "share_of_worst": 0.4,
+          "share_of_all": 0.24
+        },
+        {
+          "factor": "main",
+          "setting": "AA_SOUTHBANK",
+          "n": 50,
+          "mean": 79.89,
+          "diff_vs_rest": -2.27,
+          "se": 0.3,
+          "share_of_worst": 0.4,
+          "share_of_all": 0.25
+        },
+        {
+          "factor": "main",
+          "setting": "AA_SOUTH",
+          "n": 50,
+          "mean": 79.78,
+          "diff_vs_rest": -2.41,
+          "se": 0.36,
+          "share_of_worst": 0.6,
+          "share_of_all": 0.25
+        },
+        {
+          "factor": "second",
+          "setting": "AA_NORTH",
+          "n": 51,
+          "mean": 79.97,
+          "diff_vs_rest": -2.17,
+          "se": 0.33,
+          "share_of_worst": 0.6,
+          "share_of_all": 0.26
+        },
+        {
+          "factor": "enablers_missing",
+          "setting": "0 to 2",
+          "n": 115,
+          "mean": 81.2,
+          "diff_vs_rest": -0.91,
+          "se": 0.32,
+          "share_of_worst": 0.85,
+          "share_of_all": 0.57
+        },
+        {
+          "factor": "reserve",
+          "setting": "follow_and_assume",
+          "n": 27,
+          "mean": 80.65,
+          "diff_vs_rest": -1.09,
+          "se": 0.4,
+          "share_of_worst": 0.2,
+          "share_of_all": 0.14
+        }
+      ]
+    },
+    "layered_v1": {
+      "mean": 93.07,
+      "worst_10pct_mean": 91.28,
+      "min": 89.73,
+      "share_won": 1.0,
+      "p_win_runs": 1.0,
+      "ranked_first": 0.875,
+      "worst_scenarios": [
+        85,
+        28,
+        97,
+        24,
+        10,
+        88,
+        83,
+        180,
+        136,
+        197,
+        20,
+        106,
+        124,
+        62,
+        153,
+        169,
+        167,
+        22,
+        192,
+        188
+      ],
+      "worst_factors": [
+        {
+          "factor": "start_h",
+          "setting": "2.093 to 9.317",
+          "n": 67,
+          "mean": 92.56,
+          "diff_vs_rest": -0.76,
+          "se": 0.12,
+          "share_of_worst": 0.55,
+          "share_of_all": 0.34
+        },
+        {
+          "factor": "en_undersea_drones",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 92.9,
+          "diff_vs_rest": -0.42,
+          "se": 0.12,
+          "share_of_worst": 0.8,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "second",
+          "setting": "AA_CENTRAL",
+          "n": 49,
+          "mean": 92.76,
+          "diff_vs_rest": -0.41,
+          "se": 0.14,
+          "share_of_worst": 0.35,
+          "share_of_all": 0.24
+        },
+        {
+          "factor": "main",
+          "setting": "AA_SOUTH",
+          "n": 50,
+          "mean": 92.76,
+          "diff_vs_rest": -0.4,
+          "se": 0.14,
+          "share_of_worst": 0.4,
+          "share_of_all": 0.25
+        },
+        {
+          "factor": "en_attack_boats",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 92.93,
+          "diff_vs_rest": -0.35,
+          "se": 0.13,
+          "share_of_worst": 0.75,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "sea",
+          "setting": "0.667 to 0.998",
+          "n": 67,
+          "mean": 92.84,
+          "diff_vs_rest": -0.35,
+          "se": 0.14,
+          "share_of_worst": 0.55,
+          "share_of_all": 0.34
+        }
+      ]
+    },
+    "opt_official_v4_01": {
+      "mean": 92.59,
+      "worst_10pct_mean": 90.61,
+      "min": 86.89,
+      "share_won": 1.0,
+      "p_win_runs": 1.0,
+      "ranked_first": 0.125,
+      "worst_scenarios": [
+        85,
+        188,
+        88,
+        97,
+        24,
+        69,
+        118,
+        83,
+        169,
+        153,
+        149,
+        103,
+        10,
+        127,
+        22,
+        21,
+        89,
+        28,
+        106,
+        136
+      ],
+      "worst_factors": [
+        {
+          "factor": "enablers_missing",
+          "setting": "0 to 2",
+          "n": 115,
+          "mean": 92.37,
+          "diff_vs_rest": -0.52,
+          "se": 0.13,
+          "share_of_worst": 0.9,
+          "share_of_all": 0.57
+        },
+        {
+          "factor": "en_undersea_drones",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 92.4,
+          "diff_vs_rest": -0.49,
+          "se": 0.13,
+          "share_of_worst": 0.9,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "en_geran",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 92.4,
+          "diff_vs_rest": -0.47,
+          "se": 0.14,
+          "share_of_worst": 0.7,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "en_attack_boats",
+          "setting": "on_time",
+          "n": 120,
+          "mean": 92.44,
+          "diff_vs_rest": -0.39,
+          "se": 0.13,
+          "share_of_worst": 0.8,
+          "share_of_all": 0.6
+        },
+        {
+          "factor": "start_h",
+          "setting": "2.093 to 9.317",
+          "n": 67,
+          "mean": 92.31,
+          "diff_vs_rest": -0.43,
+          "se": 0.15,
+          "share_of_worst": 0.35,
+          "share_of_all": 0.34
+        },
+        {
+          "factor": "main",
+          "setting": "AA_SOUTH",
+          "n": 50,
+          "mean": 92.27,
+          "diff_vs_rest": -0.43,
+          "se": 0.16,
+          "share_of_worst": 0.35,
+          "share_of_all": 0.25
+        }
+      ]
+    }
+  }
+}

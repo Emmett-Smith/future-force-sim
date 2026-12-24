@@ -1,5 +1,7 @@
 # VIDEO BRIEFING SCRIPT + SHOT LIST: Layered Autonomous Defense
 
+**24 December: several results below no longer hold.** We corrected two errors in our simulator after this was written. See "Start here" for what to change before using any number.
+
 **Draft for the team, not recorded or submitted (23 Dec 2026).** The limit is 3:00, MP4, 16:9, at least 1280x720, clear English narration. This is about 390 spoken words, roughly 2:45. Split the speakers as you like and rewrite it in your own words.
 
 | Time | Speaker | Narration | On screen |

@@ -1,0 +1,341 @@
+design,factor,setting,n,mean,diff_vs_rest,se,share_of_worst,share_of_all
+autonomy_max,helo_delay_h,0.012 to 1.33,67,86.05,-1.05,0.4,0.6,0.34
+autonomy_max,main,AA_NORTH,50,86.26,-0.65,0.27,0.4,0.25
+autonomy_max,enablers_missing,0 to 2,115,86.48,-0.62,0.27,0.8,0.57
+autonomy_max,en_jets,on_time,120,86.54,-0.5,0.27,0.75,0.6
+autonomy_max,en_undersea_drones,on_time,120,86.55,-0.49,0.27,0.9,0.6
+autonomy_max,start_h,9.473 to 16.627,66,86.31,-0.65,0.38,0.4,0.33
+autonomy_max,en_attack_boats,on_time,120,86.57,-0.44,0.27,0.65,0.6
+autonomy_max,jam_intensity,0.001 to 0.333,67,86.35,-0.59,0.37,0.45,0.34
+autonomy_max,night_start,False,70,86.41,-0.52,0.37,0.45,0.35
+autonomy_max,red_fires,1.201 to 1.299,67,86.42,-0.48,0.37,0.45,0.34
+autonomy_max,jammers,3,50,86.4,-0.46,0.36,0.4,0.25
+autonomy_max,reserve_delay_h,0.563 to 2.84,14,85.8,-1.02,0.81,0.1,0.07
+autonomy_max,swarm_gap_h,0.511 to 1.175,34,86.12,-0.75,0.62,0.2,0.17
+autonomy_max,drones,0.668 to 0.999,67,86.43,-0.47,0.39,0.45,0.34
+autonomy_max,en_geran,late,40,86.2,-0.68,0.57,0.25,0.2
+autonomy_max,sea,0.667 to 0.998,67,86.54,-0.31,0.3,0.5,0.34
+autonomy_max,main,AA_SOUTH,50,86.52,-0.3,0.32,0.3,0.25
+autonomy_max,se2,mass,50,86.52,-0.29,0.31,0.35,0.25
+autonomy_max,second,AA_NORTH,51,86.46,-0.38,0.46,0.2,0.26
+autonomy_max,start_h,2.093 to 9.317,67,86.58,-0.24,0.3,0.55,0.34
+autonomy_max,se2,reserve,100,86.63,-0.22,0.3,0.5,0.5
+autonomy_max,en_helicopters,on_time,120,86.66,-0.2,0.28,0.7,0.6
+autonomy_max,reserve_other_route,True,29,86.48,-0.31,0.44,0.15,0.14
+autonomy_max,reserve,follow_and_assume,27,86.34,-0.46,0.73,0.15,0.14
+autonomy_max,en_long_artillery,on_time,120,86.68,-0.16,0.29,0.55,0.6
+autonomy_max,swarm_size,24 to 30,65,86.61,-0.2,0.37,0.25,0.33
+autonomy_max,jammers,1,50,86.59,-0.21,0.44,0.25,0.25
+autonomy_max,prep_h,0.007 to 1.001,67,86.62,-0.18,0.38,0.35,0.34
+autonomy_max,cyber,0.337 to 0.663,66,86.66,-0.13,0.32,0.4,0.33
+autonomy_max,sea,0.004 to 0.334,67,86.64,-0.15,0.37,0.35,0.34
+autonomy_max,swarm,False,100,86.68,-0.12,0.3,0.6,0.5
+autonomy_max,attack,deliberate,100,86.69,-0.11,0.3,0.6,0.5
+autonomy_max,speed,1.101 to 1.249,67,86.7,-0.07,0.3,0.3,0.34
+autonomy_max,main,AA_SOUTHBANK,50,86.67,-0.1,0.45,0.2,0.25
+autonomy_max,reserve,time,40,86.68,-0.08,0.36,0.1,0.2
+autonomy_max,red_fires,1 to 1.099,67,86.71,-0.06,0.32,0.45,0.34
+autonomy_max,en_geran,on_time,120,86.72,-0.06,0.33,0.7,0.6
+autonomy_max,speed,0.801 to 0.95,67,86.71,-0.06,0.37,0.4,0.34
+autonomy_max,feint,False,150,86.73,-0.04,0.32,0.65,0.75
+autonomy_max,drones,0.338 to 0.661,66,86.72,-0.03,0.28,0.35,0.33
+autonomy_max,prep_h,1.008 to 1.993,66,86.72,-0.03,0.29,0.4,0.33
+autonomy_max,second,AA_CENTRAL,49,86.73,-0.02,0.3,0.3,0.24
+autonomy_max,cyber,0.668 to 0.997,67,86.76,0.02,0.27,0.3,0.34
+autonomy_max,feint,True,50,86.78,0.04,0.32,0.35,0.25
+autonomy_max,en_long_artillery,late,40,86.78,0.04,0.31,0.15,0.2
+autonomy_max,second,AA_SOUTH,49,86.78,0.04,0.29,0.3,0.24
+autonomy_max,en_undersea_drones,late,40,86.79,0.06,0.32,0.1,0.2
+autonomy_max,reserve,main_axis_success,33,86.81,0.08,0.34,0.25,0.17
+autonomy_max,cyber,0.005 to 0.331,67,86.82,0.11,0.36,0.3,0.34
+autonomy_max,attack,hasty,100,86.8,0.11,0.3,0.4,0.5
+autonomy_max,swarm,True,100,86.8,0.12,0.3,0.4,0.5
+autonomy_max,en_helicopters,late,40,86.85,0.13,0.31,0.15,0.2
+autonomy_max,en_attack_boats,refused,40,86.84,0.12,0.28,0.2,0.2
+autonomy_max,speed,0.952 to 1.098,66,86.83,0.13,0.28,0.3,0.33
+autonomy_max,jam_intensity,0.666 to 0.998,67,86.83,0.13,0.27,0.25,0.34
+autonomy_max,en_long_artillery,refused,40,86.9,0.19,0.38,0.3,0.2
+autonomy_max,swarm_size,0 to 23,135,86.81,0.2,0.37,0.75,0.68
+autonomy_max,swarm_gap_h,2.062 to 2.996,33,86.89,0.17,0.3,0.1,0.17
+autonomy_max,en_helicopters,refused,40,86.88,0.17,0.28,0.15,0.2
+autonomy_max,reserve_other_route,False,171,86.79,0.31,0.44,0.85,0.85
+autonomy_max,reserve,none,100,86.85,0.22,0.3,0.5,0.5
+autonomy_max,prep_h,1.996 to 2.988,67,86.89,0.22,0.27,0.25,0.34
+autonomy_max,jammers,0,50,86.97,0.31,0.29,0.2,0.25
+autonomy_max,reserve_delay_h,4.873 to 5.956,13,87.07,0.35,0.3,0.0,0.07
+autonomy_max,second,AA_SOUTHBANK,51,87.01,0.36,0.29,0.2,0.26
+autonomy_max,enablers_missing,3 to 3,45,87.0,0.33,0.25,0.1,0.23
+autonomy_max,jammers,2,50,87.01,0.36,0.27,0.15,0.25
+autonomy_max,en_jets,refused,40,87.03,0.36,0.27,0.15,0.2
+autonomy_max,night_start,True,130,86.93,0.52,0.37,0.55,0.65
+autonomy_max,jam_intensity,0.337 to 0.663,66,87.05,0.46,0.29,0.3,0.33
+autonomy_max,reserve_delay_h,2.938 to 4.869,13,87.25,0.54,0.34,0.0,0.07
+autonomy_max,en_jets,late,40,87.05,0.39,0.24,0.1,0.2
+autonomy_max,sea,0.335 to 0.663,66,87.06,0.47,0.27,0.15,0.33
+autonomy_max,helo_delay_h,1.355 to 2.66,66,87.06,0.47,0.26,0.25,0.33
+autonomy_max,drones,0.001 to 0.332,67,87.07,0.49,0.25,0.2,0.34
+autonomy_max,enablers_missing,4 to 6,40,87.21,0.59,0.28,0.1,0.2
+autonomy_max,en_attack_boats,late,40,87.18,0.55,0.26,0.15,0.2
+autonomy_max,red_fires,1.101 to 1.198,66,87.11,0.54,0.25,0.1,0.33
+autonomy_max,se2,third_route,50,87.18,0.59,0.27,0.15,0.25
+autonomy_max,helo_delay_h,2.663 to 3.988,67,87.13,0.58,0.25,0.15,0.34
+autonomy_max,en_undersea_drones,refused,40,87.29,0.68,0.24,0.0,0.2
+autonomy_max,en_geran,refused,40,87.35,0.76,0.26,0.05,0.2
+autonomy_max,swarm_gap_h,1.189 to 1.998,33,87.42,0.81,0.26,0.1,0.17
+autonomy_max,start_h,16.678 to 23.931,67,87.34,0.89,0.25,0.05,0.34
+autonomy_max,main,AA_CENTRAL,50,87.54,1.06,0.27,0.1,0.25
+hybrid_resilient,se2,reserve,100,78.64,-1.64,0.44,0.7,0.5
+hybrid_resilient,helo_delay_h,0.012 to 1.33,67,78.43,-1.55,0.55,0.55,0.34
+hybrid_resilient,prep_h,1.996 to 2.988,67,78.6,-1.3,0.5,0.55,0.34
+hybrid_resilient,reserve,time,40,78.37,-1.36,0.54,0.3,0.2
+hybrid_resilient,en_helicopters,on_time,120,79.08,-0.96,0.42,0.85,0.6
+hybrid_resilient,start_h,16.678 to 23.931,67,78.69,-1.16,0.57,0.7,0.34
+hybrid_resilient,reserve_delay_h,4.873 to 5.956,13,77.9,-1.67,0.84,0.1,0.07
+hybrid_resilient,night_start,True,130,79.2,-0.75,0.43,0.85,0.65
+hybrid_resilient,main,AA_NORTH,50,78.86,-0.8,0.46,0.2,0.25
+hybrid_resilient,main,AA_SOUTH,50,78.79,-0.9,0.57,0.45,0.25
+hybrid_resilient,jammers,3,50,78.75,-0.95,0.61,0.4,0.25
+hybrid_resilient,reserve_delay_h,0.563 to 2.84,14,78.35,-1.2,0.78,0.1,0.07
+hybrid_resilient,reserve,main_axis_success,33,78.67,-0.94,0.65,0.25,0.17
+hybrid_resilient,drones,0.338 to 0.661,66,78.94,-0.78,0.54,0.5,0.33
+hybrid_resilient,second,AA_CENTRAL,49,78.87,-0.79,0.56,0.3,0.24
+hybrid_resilient,enablers_missing,3 to 3,45,78.8,-0.86,0.61,0.3,0.23
+hybrid_resilient,swarm_gap_h,2.062 to 2.996,33,78.47,-1.19,0.85,0.3,0.17
+hybrid_resilient,reserve_other_route,True,29,78.77,-0.81,0.6,0.25,0.14
+hybrid_resilient,sea,0.667 to 0.998,67,79.04,-0.64,0.49,0.4,0.34
+hybrid_resilient,en_geran,late,40,78.86,-0.76,0.6,0.25,0.2
+hybrid_resilient,en_attack_boats,refused,40,78.84,-0.78,0.62,0.25,0.2
+hybrid_resilient,jam_intensity,0.001 to 0.333,67,79.12,-0.51,0.5,0.4,0.34
+hybrid_resilient,speed,0.801 to 0.95,67,79.12,-0.51,0.51,0.5,0.34
+hybrid_resilient,en_attack_boats,late,40,78.97,-0.62,0.65,0.3,0.2
+hybrid_resilient,reserve,follow_and_assume,27,79.01,-0.52,0.6,0.15,0.14
+hybrid_resilient,red_fires,1 to 1.099,67,79.16,-0.45,0.53,0.45,0.34
+hybrid_resilient,reserve_delay_h,2.938 to 4.869,13,78.87,-0.63,0.97,0.1,0.07
+hybrid_resilient,cyber,0.337 to 0.663,66,79.25,-0.31,0.49,0.4,0.33
+hybrid_resilient,en_long_artillery,late,40,79.14,-0.4,0.64,0.2,0.2
+hybrid_resilient,drones,0.668 to 0.999,67,79.27,-0.29,0.48,0.35,0.34
+hybrid_resilient,jam_intensity,0.666 to 0.998,67,79.28,-0.27,0.5,0.35,0.34
+hybrid_resilient,en_jets,late,40,79.23,-0.29,0.56,0.2,0.2
+hybrid_resilient,en_jets,on_time,120,79.37,-0.22,0.46,0.7,0.6
+hybrid_resilient,speed,1.101 to 1.249,67,79.33,-0.2,0.47,0.2,0.34
+hybrid_resilient,attack,hasty,100,79.37,-0.19,0.46,0.4,0.5
+hybrid_resilient,swarm,False,100,79.38,-0.16,0.46,0.55,0.5
+hybrid_resilient,second,AA_NORTH,51,79.33,-0.18,0.53,0.35,0.26
+hybrid_resilient,feint,False,150,79.43,-0.13,0.42,0.95,0.75
+hybrid_resilient,en_undersea_drones,late,40,79.32,-0.17,0.7,0.25,0.2
+hybrid_resilient,en_undersea_drones,refused,40,79.35,-0.14,0.58,0.1,0.2
+hybrid_resilient,en_long_artillery,refused,40,79.37,-0.12,0.54,0.25,0.2
+hybrid_resilient,cyber,0.668 to 0.997,67,79.4,-0.1,0.52,0.35,0.34
+hybrid_resilient,red_fires,1.201 to 1.299,67,79.41,-0.08,0.45,0.35,0.34
+hybrid_resilient,main,AA_SOUTHBANK,50,79.41,-0.07,0.52,0.2,0.25
+hybrid_resilient,swarm_size,24 to 30,65,79.44,-0.03,0.53,0.35,0.33
+hybrid_resilient,se2,mass,50,79.47,0.01,0.61,0.3,0.25
+hybrid_resilient,swarm_size,0 to 23,135,79.47,0.03,0.53,0.65,0.68
+hybrid_resilient,feint,True,50,79.56,0.13,0.42,0.05,0.25
+hybrid_resilient,swarm,True,100,79.54,0.16,0.46,0.45,0.5
+hybrid_resilient,start_h,9.473 to 16.627,66,79.58,0.17,0.44,0.25,0.33
+hybrid_resilient,attack,deliberate,100,79.56,0.19,0.46,0.6,0.5
+hybrid_resilient,en_undersea_drones,on_time,120,79.54,0.21,0.49,0.65,0.6
+hybrid_resilient,en_geran,on_time,120,79.56,0.25,0.49,0.55,0.6
+hybrid_resilient,helo_delay_h,1.355 to 2.66,66,79.62,0.24,0.45,0.35,0.33
+hybrid_resilient,sea,0.335 to 0.663,66,79.64,0.27,0.48,0.25,0.33
+hybrid_resilient,enablers_missing,4 to 6,40,79.74,0.34,0.6,0.1,0.2
+hybrid_resilient,jammers,1,50,79.65,0.25,0.43,0.1,0.25
+hybrid_resilient,en_geran,refused,40,79.77,0.38,0.65,0.2,0.2
+hybrid_resilient,jammers,0,50,79.7,0.32,0.51,0.25,0.25
+hybrid_resilient,prep_h,0.007 to 1.001,67,79.67,0.32,0.49,0.3,0.34
+hybrid_resilient,second,AA_SOUTH,49,79.73,0.36,0.51,0.2,0.24
+hybrid_resilient,jammers,2,50,79.75,0.39,0.53,0.25,0.25
+hybrid_resilient,en_long_artillery,on_time,120,79.6,0.35,0.47,0.55,0.6
+hybrid_resilient,sea,0.004 to 0.334,67,79.71,0.37,0.47,0.35,0.34
+hybrid_resilient,enablers_missing,0 to 2,115,79.63,0.38,0.48,0.6,0.57
+hybrid_resilient,cyber,0.005 to 0.331,67,79.73,0.41,0.44,0.25,0.34
+hybrid_resilient,en_helicopters,late,40,79.84,0.47,0.44,0.1,0.2
+hybrid_resilient,en_jets,refused,40,79.95,0.62,0.54,0.1,0.2
+hybrid_resilient,red_fires,1.101 to 1.198,66,79.82,0.54,0.47,0.2,0.33
+hybrid_resilient,second,AA_SOUTHBANK,51,79.91,0.6,0.5,0.15,0.26
+hybrid_resilient,swarm_gap_h,1.189 to 1.998,33,79.96,0.6,0.49,0.05,0.17
+hybrid_resilient,reserve_other_route,False,171,79.58,0.81,0.6,0.75,0.85
+hybrid_resilient,speed,0.952 to 1.098,66,79.94,0.72,0.46,0.3,0.33
+hybrid_resilient,swarm_gap_h,0.511 to 1.175,34,80.17,0.85,0.49,0.1,0.17
+hybrid_resilient,night_start,False,70,79.95,0.75,0.43,0.15,0.35
+hybrid_resilient,jam_intensity,0.337 to 0.663,66,79.99,0.78,0.44,0.25,0.33
+hybrid_resilient,en_attack_boats,on_time,120,79.84,0.93,0.49,0.45,0.6
+hybrid_resilient,en_helicopters,refused,40,80.24,0.97,0.45,0.05,0.2
+hybrid_resilient,prep_h,1.008 to 1.993,66,80.12,0.99,0.44,0.15,0.33
+hybrid_resilient,start_h,2.093 to 9.317,67,80.12,0.99,0.42,0.05,0.34
+hybrid_resilient,drones,0.001 to 0.332,67,80.18,1.07,0.42,0.15,0.34
+hybrid_resilient,helo_delay_h,2.663 to 3.988,67,80.34,1.32,0.41,0.1,0.34
+hybrid_resilient,main,AA_CENTRAL,50,80.78,1.76,0.51,0.15,0.25
+hybrid_resilient,reserve,none,100,80.28,1.64,0.44,0.3,0.5
+hybrid_resilient,se2,third_route,50,81.09,2.18,0.37,0.0,0.25
+layered_v1,night_start,True,130,89.02,-1.08,0.36,0.75,0.65
+layered_v1,prep_h,0.007 to 1.001,67,88.69,-1.07,0.52,0.45,0.34
+layered_v1,reserve_delay_h,0.563 to 2.84,14,86.61,-3.0,1.86,0.2,0.07
+layered_v1,en_undersea_drones,on_time,120,89.14,-0.66,0.41,0.75,0.6
+layered_v1,reserve,time,40,88.55,-1.06,0.74,0.4,0.2
+layered_v1,second,AA_SOUTH,49,88.63,-1.02,0.73,0.4,0.24
+layered_v1,feint,True,50,88.81,-0.79,0.59,0.35,0.25
+layered_v1,en_attack_boats,on_time,120,89.2,-0.51,0.4,0.6,0.6
+layered_v1,start_h,2.093 to 9.317,67,89.01,-0.6,0.48,0.4,0.34
+layered_v1,en_jets,late,40,88.7,-0.88,0.74,0.25,0.2
+layered_v1,reserve_other_route,True,29,88.71,-0.81,0.69,0.25,0.14
+layered_v1,en_helicopters,late,40,88.91,-0.62,0.57,0.3,0.2
+layered_v1,helo_delay_h,0.012 to 1.33,67,89.09,-0.47,0.45,0.5,0.34
+layered_v1,jammers,2,50,88.95,-0.6,0.6,0.25,0.25
+layered_v1,en_attack_boats,late,40,89.03,-0.46,0.47,0.35,0.2
+layered_v1,red_fires,1.201 to 1.299,67,89.06,-0.51,0.53,0.35,0.34
+layered_v1,drones,0.668 to 0.999,67,89.06,-0.51,0.54,0.4,0.34
+layered_v1,main,AA_SOUTH,50,89.08,-0.43,0.46,0.3,0.25
+layered_v1,se2,mass,50,89.08,-0.42,0.5,0.3,0.25
+layered_v1,se2,reserve,100,89.25,-0.31,0.43,0.65,0.5
+layered_v1,cyber,0.668 to 0.997,67,89.18,-0.33,0.46,0.5,0.34
+layered_v1,second,AA_CENTRAL,49,89.17,-0.3,0.44,0.15,0.24
+layered_v1,sea,0.667 to 0.998,67,89.2,-0.31,0.48,0.4,0.34
+layered_v1,cyber,0.337 to 0.663,66,89.18,-0.33,0.52,0.25,0.33
+layered_v1,reserve_delay_h,2.938 to 4.869,13,88.97,-0.46,0.73,0.2,0.07
+layered_v1,en_helicopters,on_time,120,89.3,-0.26,0.42,0.7,0.6
+layered_v1,speed,1.101 to 1.249,67,89.21,-0.28,0.46,0.45,0.34
+layered_v1,swarm_size,0 to 23,135,89.32,-0.26,0.44,0.65,0.68
+layered_v1,jammers,0,50,89.18,-0.3,0.56,0.25,0.25
+layered_v1,en_geran,late,40,89.18,-0.28,0.54,0.2,0.2
+layered_v1,en_long_artillery,refused,40,89.1,-0.38,0.74,0.35,0.2
+layered_v1,swarm,False,100,89.29,-0.22,0.43,0.45,0.5
+layered_v1,start_h,16.678 to 23.931,67,89.24,-0.25,0.52,0.4,0.34
+layered_v1,main,AA_CENTRAL,50,89.2,-0.27,0.68,0.35,0.25
+layered_v1,en_undersea_drones,late,40,89.23,-0.22,0.56,0.25,0.2
+layered_v1,jam_intensity,0.001 to 0.333,67,89.3,-0.15,0.45,0.4,0.34
+layered_v1,attack,hasty,100,89.34,-0.12,0.43,0.55,0.5
+layered_v1,speed,0.952 to 1.098,66,89.31,-0.13,0.5,0.3,0.33
+layered_v1,sea,0.335 to 0.663,66,89.33,-0.11,0.52,0.25,0.33
+layered_v1,en_geran,on_time,120,89.37,-0.08,0.43,0.6,0.6
+layered_v1,enablers_missing,0 to 2,115,89.38,-0.06,0.42,0.55,0.57
+layered_v1,helo_delay_h,1.355 to 2.66,66,89.35,-0.07,0.5,0.25,0.33
+layered_v1,en_long_artillery,late,40,89.37,-0.04,0.48,0.15,0.2
+layered_v1,jam_intensity,0.337 to 0.663,66,89.38,-0.03,0.52,0.25,0.33
+layered_v1,enablers_missing,3 to 3,45,89.42,0.03,0.41,0.2,0.23
+layered_v1,enablers_missing,4 to 6,40,89.45,0.06,0.56,0.25,0.2
+layered_v1,swarm_gap_h,0.511 to 1.175,34,89.46,0.07,0.55,0.2,0.17
+layered_v1,swarm_gap_h,1.189 to 1.998,33,89.46,0.07,0.55,0.2,0.17
+layered_v1,prep_h,1.996 to 2.988,67,89.45,0.07,0.46,0.4,0.34
+layered_v1,red_fires,1 to 1.099,67,89.48,0.12,0.44,0.4,0.34
+layered_v1,attack,deliberate,100,89.46,0.12,0.43,0.45,0.5
+layered_v1,second,AA_NORTH,51,89.48,0.11,0.38,0.3,0.26
+layered_v1,reserve,main_axis_success,33,89.54,0.17,0.58,0.15,0.17
+layered_v1,jam_intensity,0.666 to 0.998,67,89.52,0.18,0.41,0.35,0.34
+layered_v1,swarm,True,100,89.51,0.22,0.43,0.55,0.5
+layered_v1,swarm_gap_h,2.062 to 2.996,33,89.62,0.26,0.5,0.15,0.17
+layered_v1,drones,0.338 to 0.661,66,89.55,0.23,0.44,0.3,0.33
+layered_v1,jammers,3,50,89.58,0.24,0.45,0.35,0.25
+layered_v1,swarm_size,24 to 30,65,89.58,0.26,0.44,0.35,0.33
+layered_v1,en_long_artillery,on_time,120,89.51,0.28,0.47,0.5,0.6
+layered_v1,main,AA_SOUTHBANK,50,89.58,0.23,0.36,0.15,0.25
+layered_v1,reserve,none,100,89.56,0.31,0.43,0.35,0.5
+layered_v1,drones,0.001 to 0.332,67,89.59,0.29,0.39,0.3,0.34
+layered_v1,en_jets,on_time,120,89.54,0.35,0.47,0.5,0.6
+layered_v1,en_jets,refused,40,89.68,0.35,0.42,0.25,0.2
+layered_v1,en_geran,refused,40,89.72,0.4,0.44,0.2,0.2
+layered_v1,speed,0.801 to 0.95,67,89.68,0.41,0.43,0.25,0.34
+layered_v1,red_fires,1.101 to 1.198,66,89.66,0.39,0.4,0.25,0.33
+layered_v1,main,AA_NORTH,50,89.75,0.46,0.46,0.2,0.25
+layered_v1,sea,0.004 to 0.334,67,89.68,0.42,0.38,0.35,0.34
+layered_v1,reserve_other_route,False,171,89.52,0.81,0.69,0.75,0.85
+layered_v1,helo_delay_h,2.663 to 3.988,67,89.76,0.54,0.43,0.25,0.34
+layered_v1,feint,False,150,89.6,0.79,0.59,0.65,0.75
+layered_v1,reserve,follow_and_assume,27,89.91,0.59,0.39,0.1,0.14
+layered_v1,cyber,0.005 to 0.331,67,89.84,0.66,0.39,0.25,0.34
+layered_v1,jammers,1,50,89.89,0.66,0.34,0.15,0.25
+layered_v1,se2,third_route,50,90.03,0.84,0.38,0.05,0.25
+layered_v1,reserve_delay_h,4.873 to 5.956,13,90.22,0.87,0.37,0.0,0.07
+layered_v1,start_h,9.473 to 16.627,66,89.97,0.85,0.36,0.2,0.33
+layered_v1,prep_h,1.008 to 1.993,66,90.07,1.0,0.36,0.15,0.33
+layered_v1,night_start,False,70,90.1,1.08,0.36,0.25,0.35
+layered_v1,en_helicopters,refused,40,90.21,1.01,0.31,0.0,0.2
+layered_v1,second,AA_SOUTHBANK,51,90.28,1.18,0.36,0.15,0.26
+layered_v1,en_attack_boats,refused,40,90.38,1.23,0.34,0.05,0.2
+layered_v1,en_undersea_drones,refused,40,90.37,1.21,0.32,0.0,0.2
+opt_official_v4_01,speed,1.101 to 1.249,67,88.28,-1.06,0.46,0.6,0.34
+opt_official_v4_01,en_undersea_drones,on_time,120,88.69,-0.72,0.36,0.65,0.6
+opt_official_v4_01,start_h,2.093 to 9.317,67,88.38,-0.91,0.46,0.55,0.34
+opt_official_v4_01,night_start,True,130,88.78,-0.59,0.35,0.7,0.65
+opt_official_v4_01,prep_h,0.007 to 1.001,67,88.55,-0.65,0.39,0.45,0.34
+opt_official_v4_01,second,AA_SOUTH,49,88.25,-0.97,0.59,0.45,0.24
+opt_official_v4_01,reserve_delay_h,0.563 to 2.84,14,87.58,-1.51,0.98,0.2,0.07
+opt_official_v4_01,en_helicopters,on_time,120,88.77,-0.54,0.36,0.75,0.6
+opt_official_v4_01,helo_delay_h,0.012 to 1.33,67,88.53,-0.68,0.46,0.45,0.34
+opt_official_v4_01,reserve_other_route,True,29,88.38,-0.7,0.48,0.25,0.14
+opt_official_v4_01,se2,mass,50,88.38,-0.81,0.57,0.3,0.25
+opt_official_v4_01,reserve,time,40,88.51,-0.59,0.48,0.35,0.2
+opt_official_v4_01,feint,True,50,88.59,-0.53,0.44,0.45,0.25
+opt_official_v4_01,en_jets,on_time,120,88.83,-0.38,0.37,0.65,0.6
+opt_official_v4_01,swarm_size,24 to 30,65,88.66,-0.47,0.46,0.35,0.33
+opt_official_v4_01,swarm_gap_h,2.062 to 2.996,33,88.41,-0.69,0.7,0.15,0.17
+opt_official_v4_01,en_attack_boats,late,40,88.68,-0.38,0.4,0.2,0.2
+opt_official_v4_01,sea,0.667 to 0.998,67,88.71,-0.42,0.45,0.35,0.34
+opt_official_v4_01,enablers_missing,0 to 2,115,88.85,-0.31,0.37,0.55,0.57
+opt_official_v4_01,main,AA_NORTH,50,88.76,-0.3,0.38,0.4,0.25
+opt_official_v4_01,red_fires,1.201 to 1.299,67,88.76,-0.33,0.46,0.2,0.34
+opt_official_v4_01,jam_intensity,0.001 to 0.333,67,88.81,-0.26,0.38,0.4,0.34
+opt_official_v4_01,en_attack_boats,on_time,120,88.89,-0.24,0.36,0.6,0.6
+opt_official_v4_01,swarm_gap_h,0.511 to 1.175,34,88.7,-0.34,0.52,0.25,0.17
+opt_official_v4_01,en_long_artillery,refused,40,88.71,-0.34,0.53,0.35,0.2
+opt_official_v4_01,prep_h,1.996 to 2.988,67,88.8,-0.28,0.46,0.45,0.34
+opt_official_v4_01,swarm,True,100,88.87,-0.22,0.38,0.5,0.5
+opt_official_v4_01,second,AA_CENTRAL,49,88.82,-0.21,0.38,0.15,0.24
+opt_official_v4_01,attack,deliberate,100,88.88,-0.2,0.38,0.5,0.5
+opt_official_v4_01,main,AA_SOUTH,50,88.85,-0.18,0.38,0.15,0.25
+opt_official_v4_01,en_jets,late,40,88.81,-0.22,0.48,0.3,0.2
+opt_official_v4_01,cyber,0.337 to 0.663,66,88.85,-0.2,0.46,0.25,0.33
+opt_official_v4_01,en_helicopters,late,40,88.84,-0.17,0.42,0.2,0.2
+opt_official_v4_01,en_geran,late,40,88.85,-0.16,0.41,0.25,0.2
+opt_official_v4_01,en_geran,on_time,120,88.93,-0.13,0.37,0.55,0.6
+opt_official_v4_01,drones,0.338 to 0.661,66,88.88,-0.15,0.45,0.3,0.33
+opt_official_v4_01,jammers,3,50,88.87,-0.15,0.55,0.25,0.25
+opt_official_v4_01,red_fires,1 to 1.099,67,88.96,-0.04,0.38,0.4,0.34
+opt_official_v4_01,drones,0.668 to 0.999,67,88.97,-0.03,0.4,0.4,0.34
+opt_official_v4_01,se2,reserve,100,88.97,-0.02,0.38,0.6,0.5
+opt_official_v4_01,jammers,1,50,88.97,-0.01,0.37,0.25,0.25
+opt_official_v4_01,reserve_delay_h,4.873 to 5.956,13,88.99,0.0,0.56,0.1,0.07
+opt_official_v4_01,reserve,none,100,88.99,0.02,0.38,0.4,0.5
+opt_official_v4_01,reserve_delay_h,2.938 to 4.869,13,89.04,0.06,0.61,0.05,0.07
+opt_official_v4_01,helo_delay_h,1.355 to 2.66,66,89.01,0.04,0.38,0.3,0.33
+opt_official_v4_01,jammers,2,50,89.02,0.05,0.43,0.3,0.25
+opt_official_v4_01,enablers_missing,3 to 3,45,89.03,0.06,0.36,0.2,0.23
+opt_official_v4_01,en_long_artillery,late,40,89.06,0.09,0.4,0.15,0.2
+opt_official_v4_01,start_h,16.678 to 23.931,67,89.05,0.09,0.39,0.25,0.34
+opt_official_v4_01,cyber,0.668 to 0.997,67,89.05,0.1,0.38,0.3,0.34
+opt_official_v4_01,cyber,0.005 to 0.331,67,89.05,0.1,0.37,0.45,0.34
+opt_official_v4_01,jam_intensity,0.337 to 0.663,66,89.07,0.13,0.46,0.25,0.33
+opt_official_v4_01,jammers,0,50,89.07,0.12,0.4,0.2,0.25
+opt_official_v4_01,jam_intensity,0.666 to 0.998,67,89.07,0.13,0.37,0.35,0.34
+opt_official_v4_01,en_long_artillery,on_time,120,89.05,0.16,0.39,0.5,0.6
+opt_official_v4_01,main,AA_SOUTHBANK,50,89.1,0.15,0.35,0.2,0.25
+opt_official_v4_01,drones,0.001 to 0.332,67,89.1,0.17,0.37,0.3,0.34
+opt_official_v4_01,reserve,main_axis_success,33,89.16,0.21,0.44,0.1,0.17
+opt_official_v4_01,sea,0.004 to 0.334,67,89.1,0.18,0.37,0.35,0.34
+opt_official_v4_01,second,AA_NORTH,51,89.11,0.18,0.36,0.2,0.26
+opt_official_v4_01,attack,hasty,100,89.08,0.2,0.38,0.5,0.5
+opt_official_v4_01,main,AA_CENTRAL,50,89.23,0.33,0.6,0.25,0.25
+opt_official_v4_01,swarm,False,100,89.09,0.22,0.38,0.5,0.5
+opt_official_v4_01,sea,0.335 to 0.663,66,89.14,0.24,0.39,0.3,0.33
+opt_official_v4_01,en_geran,refused,40,89.27,0.36,0.43,0.2,0.2
+opt_official_v4_01,enablers_missing,4 to 6,40,89.31,0.41,0.45,0.25,0.2
+opt_official_v4_01,swarm_size,0 to 23,135,89.14,0.47,0.46,0.65,0.68
+opt_official_v4_01,speed,0.952 to 1.098,66,89.24,0.39,0.38,0.2,0.33
+opt_official_v4_01,red_fires,1.101 to 1.198,66,89.23,0.37,0.36,0.4,0.33
+opt_official_v4_01,en_undersea_drones,late,40,89.34,0.44,0.41,0.2,0.2
+opt_official_v4_01,reserve,follow_and_assume,27,89.44,0.52,0.45,0.15,0.14
+opt_official_v4_01,feint,False,150,89.11,0.53,0.44,0.55,0.75
+opt_official_v4_01,reserve_other_route,False,171,89.08,0.7,0.48,0.75,0.85
+opt_official_v4_01,swarm_gap_h,1.189 to 1.998,33,89.51,0.64,0.38,0.1,0.17
+opt_official_v4_01,night_start,False,70,89.36,0.59,0.35,0.3,0.35
+opt_official_v4_01,en_undersea_drones,refused,40,89.49,0.64,0.37,0.15,0.2
+opt_official_v4_01,helo_delay_h,2.663 to 3.988,67,89.41,0.64,0.36,0.25,0.34
+opt_official_v4_01,en_attack_boats,refused,40,89.58,0.75,0.39,0.2,0.2
+opt_official_v4_01,speed,0.801 to 0.95,67,89.43,0.68,0.35,0.2,0.34
+opt_official_v4_01,en_jets,refused,40,89.62,0.79,0.35,0.05,0.2
+opt_official_v4_01,start_h,9.473 to 16.627,66,89.53,0.82,0.33,0.2,0.33
+opt_official_v4_01,se2,third_route,50,89.61,0.83,0.33,0.1,0.25
+opt_official_v4_01,second,AA_SOUTHBANK,51,89.71,0.97,0.38,0.2,0.26
+opt_official_v4_01,prep_h,1.008 to 1.993,66,89.61,0.93,0.33,0.1,0.33
+opt_official_v4_01,en_helicopters,refused,40,89.76,0.98,0.33,0.05,0.2

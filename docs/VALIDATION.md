@@ -485,7 +485,7 @@ cyber, sea, jammers, swarms, helicopter delay and approval of each enabler. 3 de
 - The averages are a little above the standard plan for some designs because most sweep scenarios take some of Red's
   enablers away. Compare designs within the sweep, not with other studies. The factor table is a screen, not proof.
 
-**Worst plan per design.** The first results are withdrawn; the corrected search is running.
+**Worst plan per design.** The first results are withdrawn; the corrected search is in §6.4 and `results/summary/worst_plan_search_v2/`.
 
 **Combined night attack** (`official_night_combined` with `combined_threat`: ground attack at 20:00, four waves of 25
 Geran-2s, three jammers). Compared with the same night attack without swarms and jammers, 24 seeds:
@@ -524,6 +524,115 @@ All fit $1.5 billion with ammunition included; hybrid_resilient only just. At $1
 fits. The people limit never binds, even at 1,000. Public prices checked: Merops about $15,000 (Army Secretary, April
 2026), Coyote 2C $125,000 ($75 million for 600, Army, February 2024) against $100,000 in the catalog. Re-optimising at
 $1.0 and $2.0 billion has not been done.
+
+### 6.4 Team gap list of 24 December: what the final design does under each case (D-055)
+
+Every case is an optional switch (`docs/model_notes/gaps.md`). `scripts/gap_study.py` fought each one with `layered_v1`
+on three Red plans (package plan, airport plan, night attack with swarms and jammers) and 8 new seeds: 24 battles per
+case and model, 2,400 in all (`results/summary/gap_study/cases.csv`). "±" is a 95% interval on the paired difference.
+
+**Two errors in our own model, found while building this.** Neither was known when the drafts were written.
+
+1. *Passive radio sensors saw silent units.* Blue's 12 ESM sets and 12 EW aircraft detected every Red vehicle and even
+   men on foot at 25 to 40 km, transmitting or not. Blue therefore saw all of Red's force in the first minutes.
+2. *Red's headquarters drove into our lines.* It and other support vehicles went to the main road at once, past our
+   obstacle sites, and the HQ died about 45 minutes in, five hours before the attack.
+
+Both are corrected by the switches in `model_corrections`. They stay off by default so that published numbers can be
+reproduced, and every result below is given for both. The truth about the first lies between the two columns: real
+companies do use their radios. With a tenth of the old chance against units that are not dedicated emitters, the base
+case scores 86.7 with 23 of 24 won.
+
+| `layered_v1`, three hard plans | Published model | Corrected model |
+|---|---|---|
+| Score, battles won | 92.4, 24 of 24 | **83.0, 16 of 24** |
+| Casualties, average and worst | 5, 13 | 18, 79 |
+| Camp and Port held at the end | 24 of 24 | 24 of 24 |
+| Red main-force units seen by H-hour | 100% | 43% |
+
+The eight losses are losses by our own rule: Red crossed our limit line (PL DELTA) before its attack stalled.
+
+**The one-time final test** (200 new random Red plans, Latin hypercube seed 2412, 3 seeds, run once;
+`results/summary/final_test_published`, `final_test_corrected`). `layered_v1` includes its hold-fire order. If the design
+changes, it needs a new set.
+
+| Design | Published: score / worst 10% of battles / lost of 600 | Corrected: same | Airport lost, corrected |
+|---|---|---|---|
+| **layered_v1** | 93.1 / 90.7 / 0 | 89.4 / 79.7 / **29** | **2 of 600** |
+| opt_official_v4_01 (best earlier) | 92.6 / 90.0 / 0 | 89.0 / 79.8 / 27 | 68 of 600 |
+| autonomy_max | 88.8 / 85.1 / 0 | 86.7 / 81.1 / 2 | 79 of 600 |
+| hybrid_resilient | 81.6 / 76.0 / 0 | 79.5 / 68.2 / 0 | 75 of 600 |
+
+`layered_v1` still has the best average in both models (+0.5 ± 0.1 and +0.4 ± 0.3 over the best earlier design). Corrected,
+it no longer has the better worst case: its lowest score is 39.8 against 61.0, it lost the Camp and Port in 2 battles, and
+`autonomy_max` and `hybrid_resilient`, which cost about twice as much and score lower, lose far fewer battles. What clearly survives is the airport guard.
+
+**Fix first**
+
+| Item | Result |
+|---|---|
+| Autonomous fire near towns | Cutting the five towns out (500 m margin) changes nothing measurable. No battle had an autonomous shot into a town except with swarms moved forward (2 shots in 24 battles, corrected model); with the cut-out there are none. The "largely evacuated" assumption can go. |
+| Autonomy when jammed | Moderate long-range jamming cuts few links. Strong jamming cuts about 70% and the design collapses: 1 of 24 won in either model. Then 9 (published) or 26 (corrected) autonomous shots per battle are fired with no link, so **nobody could have vetoed them**. Tightening removes every one, and costs a lot in the corrected model: 54 to 39 points, 204 to 336 casualties. |
+| Interceptor savings | Confirmed, and only with both parts. Per 100 drones: $56M as Coyote-class without the rule, $37 to 39M with the rule only, $53 to 56M with cheap launchers only, **$19M with both**, no leaker in 20 battles. Coyote-class plus the rule let up to 15 drones through (`cheap_interceptors_split.csv`). |
+| Swarm packages | They barely act: 0.3 of 9 packages launched per battle (1.5 corrected), because from the Camp almost no target is within 15 km. From BP Central 2 they launch 3 to 5 and the score does not change. Removing them does not change it either. **The 399 small loitering munitions have the same problem:** 0.2 launched per battle (0.6 corrected). |
+
+**Close next** (difference from the base case: score, casualties)
+
+| Item | Published | Corrected |
+|---|---|---|
+| Drone damage to port, fuel, power | about 0: almost no drone gets through | same. Without interceptors, 7 hits per battle cost 1.2 points and cut port throughput by about 8 points |
+| Lose the main command post | −2.8, +40 | −3.9, +45 |
+| Lose all relays | −2.4, 0 | **−10.0, +30** |
+| Lose all missile and interceptor launchers | **−4.9, +34** | **−21.1, +178** |
+| Lose half the sensors / half the attack drones / satellites | −0.1 / −0.2 / 0 | −1.3 / 0 / +0.4 (all inside the noise) |
+| Force at 75% | −0.5 ± 1.3; 23 of 24 won | −2.8 ± 3.5; 11 of 24 won, Camp and Port always held |
+| Force at 125% | −1.4 | +0.9 ± 2.4; 20 of 24 won |
+| Special-forces raids (4 teams) | +0.1: seen at once by the faulty sensors | **−7.7, +45**; 3.8 demolition tasks per battle |
+| Same, with a 72-person security unit | | **+7.0, −32** against the raids case |
+| Civilians, 30% stay | −0.3; 0.5 incidents per battle | −0.4; 0.75 incidents |
+| Same, stricter identification | fewer identification errors, −0.2 | errors 0.46 to 0.13, but −4.9 and +22 casualties |
+| Support company on the map | −0.4, +0.8 | −2.6, +24: they become targets |
+
+*Breaking point.* Published model: all won at +25% and +50%; at twice the strength 21 of 24, and the city crossings fall
+first. Corrected model: 15 of 24 at +25%, 5 of 24 at +50%, and the airport falls first (held in 71% at +25%).
+
+*Score weights.* With 2,000 random sets of inner weights `layered_v1` ranks first in 99.5% (published) and 87% (corrected;
+autonomy_max takes 12%) (`results/summary/score_weights.csv`). *Five key tasks:* `gap_study/key_tasks.csv`.
+
+**Added**
+
+| Item | Published | Corrected |
+|---|---|---|
+| Red HQ lost as the attack starts, against surviving | Red starts an hour later; score unchanged (+0.1 ± 0.4) | +0.6 ± 2.1 |
+| Maximum cyber against none, old model / with effect | 0.0 / −1.1 | +0.7 / −2.9 ± 3.1 |
+| 30% / 60% of our flights denied | −1.0 / −2.5 | −1.2 ± 2.4 / −3.9 |
+| Decoys / lasers in a drone surge | 0.0 / −0.8 (cost; nothing left to shoot) | +0.9 ± 2.7 / −0.6 |
+| Armed underwater drones (assumption) | −1.2 | −1.2 |
+| Moderate long-range jamming (assumption) | −0.7 | **−5.0, +17** |
+| Enemy radio silence | **−3.7, +4**: takes away the sight the faulty sensors gave | −0.6 ± 2.4: little left to hide |
+
+**The drafts' headline claims, re-fought on the corrected model** (`scripts/claim_check.py`, same plans and seeds as the
+published battles, 726 new battles; `gap_study/claim_check.csv`)
+
+| Claim | Published | Corrected |
+|---|---|---|
+| Night attack with swarms and jammers, 50 battles: ours against the best earlier design | 92.6 against 90.0; lowest 90.5 against 57.1; lost 0 against 1; casualties 5 against 15 | 87.5 against 86.2 (difference +1.2 ± 1.7); lowest 77.6 against 40.9; lost **14 against 15**; casualties 13 against 16 |
+| Official-style plans, 7 sets of assumptions, 168 battles | 91.5 against 91.3; lost 1 each | 85.2 against 84.6; lost **37 against 38**; airport held 98% against 76% |
+| Armed robots, 40 random plans: with / without / eight infantry squads instead | casualties 4 / 10 / 33; none lost | casualties **14 / 152 / 191**; lost **5 / 18 / 18** |
+| Without swarms, same plans | no change | no change (88.5 against 88.6) |
+| Attack 2 h in, against the same hour a day later | 91.0 and 14 casualties against 93.6 and 6 | 85.2 and 16 against 85.8 and 14: **no clear difference** |
+
+**Deeper worst-plan search** (300 tries per design and model, 3 seeds each, best plan re-fought on 20 fresh seeds;
+`results/summary/worst_plan_search_v3/`; Red companies keep to routes they can reach)
+
+| Design | Published: worst plan / package plan | Corrected: worst plan / package plan |
+|---|---|---|
+| layered_v1 | 86.6 / 91.6 (airport attack 2 h in) | **57.7 / 87.6** (attack down the Gota valley 2 h in) |
+| opt_official_v4_01 | 83.1 / 91.4 (airport attack 2 h in) | 66.3 / 86.5 (Gota valley 2 h in) |
+
+On that corrected plan `layered_v1` won 1 of 12 re-fought battles, with 168 casualties on average, and lost the Camp and
+the Port in 2 of them. The drafts' "about 91.0" came from 25 tries. An early attack down the valley is a real weak spot:
+random plans rarely combine the two.
 
 ---
 

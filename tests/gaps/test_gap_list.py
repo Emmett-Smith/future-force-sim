@@ -108,7 +108,7 @@ def test_interceptor_saving_needs_both_cheap_rounds_and_the_hold_fire_rule():
     assert cost["cheap", True] < 0.7 * cost["coyote", True]
 
 
-def test_swarms_never_launch_from_the_camp_but_do_from_a_forward_position():
+def test_swarms_stay_in_the_camp_on_the_package_plan_but_launch_from_a_forward_position():
     assert battle().x.get("el.launched.SWARM", 0.0) == 0.0
     x = battle("layered_v1+swarm_fwd").x
     assert x["el.launched.SWARM"] > 0 and "el.kills.SWARM" in x
@@ -315,6 +315,9 @@ def test_design_edits_do_not_touch_the_design():
     b = get_design("layered_v1+no_swarm+security", SID)
     assert b.id == "layered_v1+no_swarm+security" and not any(e.platform == "blue_uas_swarm" for e in b.elements)
     assert get_design("layered_v1", SID).model_dump_json() == before
+    c = get_design("layered_v1+robots_to_inf", SID)
+    assert not any(e.platform == "blue_ugv_armed_medium" for e in c.elements)
+    assert sum(e.quantity for e in c.elements if e.id.startswith("X_INF")) == 8
     with pytest.raises(KeyError):
         get_design("layered_v1+typo", SID)
 
